@@ -57,6 +57,7 @@ const MOCK_LIST = {
   itemCount: 2,
   totalEstimatedPrice: '42.00',
   displayCurrency: 'EUR' as const,
+  eventDate: null,
   deletedAt: null,
   createdAt: new Date('2024-01-01T00:00:00.000Z'),
   updatedAt: new Date('2024-01-01T00:00:00.000Z'),

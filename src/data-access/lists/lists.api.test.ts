@@ -41,6 +41,7 @@ const MOCK_LIST = {
   description: null,
   listStatus: 'active' as const,
   occasionTypeId: OCCASION_TYPE_ID,
+  eventDate: null,
   owner: MOCK_OWNER,
   tags: [],
   itemCount: 3,
@@ -73,6 +74,7 @@ const MOCK_LIST_ITEM = {
   sortOrder: 0,
   creatorNote: null,
   customName: null,
+  customUrl: null,
   createdAt: '2024-01-01T00:00:00.000Z',
   updatedAt: '2024-01-01T00:00:00.000Z',
   item: {
