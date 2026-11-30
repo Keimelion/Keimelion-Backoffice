@@ -129,7 +129,9 @@ export const SHOPS_LIST_RESPONSE: AdminShopsListResponseInput = {
   pagination: { ...SINGLE_PAGE, total: 0, totalPages: 0 },
 }
 
-export const ITEM_DETAIL_RESPONSE: AdminItemsGetResponseInput = { item: ITEM }
+export const ITEM_DETAIL_RESPONSE: AdminItemsGetResponseInput = {
+  item: { ...ITEM, contributions: [] },
+}
 
 const BIRTHDAY_OCCASION_TYPE_ID = '33333333-3333-4333-8333-333333333333'
 
@@ -146,6 +148,7 @@ export const LISTS_LIST_RESPONSE: AdminListsListResponseInput = {
       description: null,
       listStatus: 'active',
       occasionTypeId: BIRTHDAY_OCCASION_TYPE_ID,
+      eventDate: null,
       owner: OWNER_USER,
       tags: [],
       itemCount: 3,

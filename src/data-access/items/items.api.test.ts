@@ -46,6 +46,8 @@ const MOCK_ITEM = {
   reservationCount: 0,
 }
 
+const MOCK_ITEM_DETAIL = { ...MOCK_ITEM, contributions: [] }
+
 describe('listAdminItems', () => {
   let mock: ApiMock
 
@@ -105,7 +107,7 @@ describe('fetchAdminItem', () => {
   })
 
   it('returns the item on success', async () => {
-    mock.onGet('/admin/items/aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa').reply(HttpStatus.OK, { item: MOCK_ITEM })
+    mock.onGet('/admin/items/aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa').reply(HttpStatus.OK, { item: MOCK_ITEM_DETAIL })
     const item = await fetchAdminItem('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa')
     expect(item.id).toBe('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa')
   })
