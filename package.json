@@ -52,7 +52,7 @@
     "postcss": "^8.5.22"
   },
   "devDependencies": {
-    "@commitlint/cli": "^21.2.4",
+    "@commitlint/cli": "^21.3.0",
     "@commitlint/config-conventional": "^21.3.0",
     "@eslint/js": "^10.0.1",
     "@next/eslint-plugin-next": "^16.4.6",
