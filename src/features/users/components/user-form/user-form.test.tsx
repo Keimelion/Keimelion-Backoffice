@@ -49,12 +49,7 @@ const EMAIL_PLACEHOLDER = 'name@example.com'
 
 function renderCreateForm(onSubmit = vi.fn(), onDirtyChange = vi.fn()): void {
   renderWithQueryClient(
-    <UserForm
-      mode="create"
-      onSubmit={onSubmit}
-      onDirtyChange={onDirtyChange}
-      isPending={false}
-    />,
+    <UserForm mode="create" onSubmit={onSubmit} onDirtyChange={onDirtyChange} isPending={false} />,
   )
 }
 
@@ -125,12 +120,11 @@ describe('UserForm (create mode)', () => {
   })
 
   it('displays root error when setError is called with root', async () => {
-    const onSubmit = vi.fn((
-      _values: UserFormCreateValues,
-      setError: UseFormSetError<UserFormCreateValues>,
-    ) => {
-      setError('root', { message: 'Server error.' })
-    })
+    const onSubmit = vi.fn(
+      (_values: UserFormCreateValues, setError: UseFormSetError<UserFormCreateValues>) => {
+        setError('root', { message: 'Server error.' })
+      },
+    )
     renderCreateForm(onSubmit)
     await userEvent.type(screen.getByPlaceholderText(EMAIL_PLACEHOLDER), 'new@keimelion.app')
     await userEvent.click(screen.getByRole('button', { name: /create/i }))
@@ -233,12 +227,11 @@ describe('UserForm (edit mode)', () => {
   })
 
   it('shows root error via setError', async () => {
-    const onSubmit = vi.fn((
-      _values: UserFormEditValues,
-      setError: UseFormSetError<UserFormEditValues>,
-    ) => {
-      setError('root', { message: 'Update failed.' })
-    })
+    const onSubmit = vi.fn(
+      (_values: UserFormEditValues, setError: UseFormSetError<UserFormEditValues>) => {
+        setError('root', { message: 'Update failed.' })
+      },
+    )
     renderEditForm(MOCK_USER, onSubmit)
     const combobox = screen.getByRole('combobox')
     await userEvent.click(combobox)

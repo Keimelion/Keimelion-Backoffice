@@ -89,10 +89,7 @@ export function UsersPageContent(): React.JSX.Element {
       header: '',
       className: 'w-10',
       cell: (user) => (
-        <UserAvatar
-          src={user.avatar?.urls.sm ?? null}
-          name={user.username ?? user.email}
-        />
+        <UserAvatar src={user.avatar?.urls.sm ?? null} name={user.username ?? user.email} />
       ),
     },
     {
@@ -105,9 +102,7 @@ export function UsersPageContent(): React.JSX.Element {
       key: 'username',
       header: t('users.table.column.username'),
       sortable: true,
-      cell: (user) => (
-        <span className="text-muted-foreground">{user.username ?? '—'}</span>
-      ),
+      cell: (user) => <span className="text-muted-foreground">{user.username ?? '—'}</span>,
     },
     {
       key: 'role',
@@ -117,9 +112,7 @@ export function UsersPageContent(): React.JSX.Element {
     {
       key: 'status',
       header: t('users.table.column.status'),
-      cell: (user) => (
-        <UserStatusBadge status={user.status} />
-      ),
+      cell: (user) => <UserStatusBadge status={user.status} />,
     },
     {
       key: 'createdAt',
@@ -154,7 +147,9 @@ export function UsersPageContent(): React.JSX.Element {
                         : t('common.actions.update', { name: identifier })
                     }
                     disabled={isSelf}
-                    onClick={() => { setEditTarget(user) }}
+                    onClick={() => {
+                      setEditTarget(user)
+                    }}
                   >
                     <Pencil />
                   </IconButton>
@@ -166,7 +161,9 @@ export function UsersPageContent(): React.JSX.Element {
                     }
                     tone="destructive"
                     disabled={isSelf}
-                    onClick={() => { setDeleteTarget(user) }}
+                    onClick={() => {
+                      setDeleteTarget(user)
+                    }}
                   >
                     <Trash2 />
                   </IconButton>
@@ -178,11 +175,7 @@ export function UsersPageContent(): React.JSX.Element {
       : []),
   ]
 
-  const usersClearableParams = [
-    ...usersFilters.map((filter) => filter.paramName),
-    ROLE_PARAM,
-    'id',
-  ]
+  const usersClearableParams = [...usersFilters.map((filter) => filter.paramName), ROLE_PARAM, 'id']
 
   return (
     <>
@@ -193,7 +186,9 @@ export function UsersPageContent(): React.JSX.Element {
         error={usersQuery.error}
         emptyLabel={emptyLabel}
         skeletonRowCount={filters.limit}
-        onRetry={() => { void usersQuery.refetch() }}
+        onRetry={() => {
+          void usersQuery.refetch()
+        }}
         getRowClassName={resolveRowClassName}
         toolbar={
           <div className="flex flex-wrap items-end gap-3">
@@ -203,7 +198,12 @@ export function UsersPageContent(): React.JSX.Element {
             <ClearFiltersButton paramNames={usersClearableParams} />
             {isCurrentUserAdmin ? (
               <div className="ml-auto">
-                <Button size="sm" onClick={() => { setIsCreateOpen(true) }}>
+                <Button
+                  size="sm"
+                  onClick={() => {
+                    setIsCreateOpen(true)
+                  }}
+                >
                   <Plus className="mr-2 h-4 w-4" />
                   {t('users.actions.create_button')}
                 </Button>
@@ -211,20 +211,11 @@ export function UsersPageContent(): React.JSX.Element {
             ) : null}
           </div>
         }
-        footer={
-          <DataTablePagination
-            page={filters.page}
-            pageSize={filters.limit}
-            total={total}
-          />
-        }
+        footer={<DataTablePagination page={filters.page} pageSize={filters.limit} total={total} />}
       />
 
       {isCurrentUserAdmin ? (
-        <CreateUserDialog
-          open={isCreateOpen}
-          onOpenChange={setIsCreateOpen}
-        />
+        <CreateUserDialog open={isCreateOpen} onOpenChange={setIsCreateOpen} />
       ) : null}
 
       {editTarget !== null ? (

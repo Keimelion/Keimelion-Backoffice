@@ -182,7 +182,8 @@ export function CategoriesTree({
       dragged.category.parentId === null
         ? null
         : (nodeById.get(dragged.category.parentId)?.category ?? null)
-    const newParentCategory = newParentId === null ? null : (nodeById.get(newParentId)?.category ?? null)
+    const newParentCategory =
+      newParentId === null ? null : (nodeById.get(newParentId)?.category ?? null)
     const currentParentName =
       currentParentCategory === null ? null : resolveCategoryName(currentParentCategory, locale)
     const newParentName =
@@ -236,7 +237,9 @@ export function CategoriesTree({
           placeholder={t('categories.tree.search_placeholder')}
           aria-label={t('categories.tree.search_label')}
           value={searchQuery}
-          onChange={(event) => { setSearchQuery(event.target.value) }}
+          onChange={(event) => {
+            setSearchQuery(event.target.value)
+          }}
           className="max-w-sm"
         />
         <Button size="sm" onClick={onCreate} className="ml-auto">
@@ -422,11 +425,7 @@ function TreeNode({
     disabled: dropDisabledReason !== null || activeDragId === null,
   })
 
-  const {
-    attributes,
-    listeners,
-    setNodeRef: setDraggableRef,
-  } = useDraggable({ id: category.id })
+  const { attributes, listeners, setNodeRef: setDraggableRef } = useDraggable({ id: category.id })
 
   const showDropHighlight = isOver && dropDisabledReason === null
 
@@ -469,7 +468,9 @@ function TreeNode({
           {hasChildren ? (
             <button
               type="button"
-              onClick={() => { onToggleExpand(category.id) }}
+              onClick={() => {
+                onToggleExpand(category.id)
+              }}
               aria-label={
                 isExpanded
                   ? t('categories.tree.collapse_label', { name: resolvedName })
@@ -478,7 +479,11 @@ function TreeNode({
               aria-expanded={isExpanded}
               className="rounded-md p-1 text-muted-foreground hover:bg-muted hover:text-foreground"
             >
-              {isExpanded ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
+              {isExpanded ? (
+                <ChevronDown className="h-4 w-4" />
+              ) : (
+                <ChevronRight className="h-4 w-4" />
+              )}
             </button>
           ) : (
             <span className="w-6" aria-hidden="true" />
@@ -491,7 +496,9 @@ function TreeNode({
             {canAddChild ? (
               <IconButton
                 label={t('categories.tree.add_child_label', { name: resolvedName })}
-                onClick={() => { onAddChild(category.id) }}
+                onClick={() => {
+                  onAddChild(category.id)
+                }}
                 disabled={isMutating}
               >
                 <Plus />
@@ -501,7 +508,9 @@ function TreeNode({
             )}
             <IconButton
               label={t('common.actions.update', { name: resolvedName })}
-              onClick={() => { onEditCategory(category) }}
+              onClick={() => {
+                onEditCategory(category)
+              }}
               disabled={isMutating}
             >
               <Pencil />
@@ -509,7 +518,9 @@ function TreeNode({
             <IconButton
               label={t('common.actions.delete', { name: resolvedName })}
               tone="destructive"
-              onClick={() => { onDeleteCategory(category) }}
+              onClick={() => {
+                onDeleteCategory(category)
+              }}
               disabled={isMutating}
             >
               <Trash2 />

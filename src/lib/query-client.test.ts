@@ -120,8 +120,7 @@ describe('QueryClient MutationCache onError', () => {
   })
 
   it('redirects to /login on 401 and clears storage + cache', async () => {
-    const { createQueryClient, saveSession } =
-      await freshQueryClientModule()
+    const { createQueryClient, saveSession } = await freshQueryClientModule()
     const client = createQueryClient()
     saveSession('doomed-token', 'refresh-doomed', TEST_USER)
     client.setQueryData(['some', 'cached', 'data'], { value: 42 })
@@ -130,7 +129,14 @@ describe('QueryClient MutationCache onError', () => {
       .getMutationCache()
       .build(client, {
         mutationFn: () =>
-          Promise.reject(new ApiError({ code: 'UNAUTHORIZED', message: 'Unauthorized', status: 401, metadata: {} })),
+          Promise.reject(
+            new ApiError({
+              code: 'UNAUTHORIZED',
+              message: 'Unauthorized',
+              status: 401,
+              metadata: {},
+            }),
+          ),
       })
       .execute(undefined)
       .catch(() => undefined)
@@ -149,7 +155,14 @@ describe('QueryClient MutationCache onError', () => {
       .getMutationCache()
       .build(client, {
         mutationFn: () =>
-          Promise.reject(new ApiError({ code: 'UNAUTHORIZED', message: 'Unauthorized', status: 401, metadata: {} })),
+          Promise.reject(
+            new ApiError({
+              code: 'UNAUTHORIZED',
+              message: 'Unauthorized',
+              status: 401,
+              metadata: {},
+            }),
+          ),
       })
       .execute(undefined)
       .catch(() => undefined)
@@ -165,7 +178,14 @@ describe('QueryClient MutationCache onError', () => {
       .getMutationCache()
       .build(client, {
         mutationFn: () =>
-          Promise.reject(new ApiError({ code: 'INVALID_CREDENTIALS', message: 'Invalid credentials', status: 401, metadata: {} })),
+          Promise.reject(
+            new ApiError({
+              code: 'INVALID_CREDENTIALS',
+              message: 'Invalid credentials',
+              status: 401,
+              metadata: {},
+            }),
+          ),
         meta: { skipUnauthorizedRedirect: true },
       })
       .execute(undefined)
@@ -173,7 +193,12 @@ describe('QueryClient MutationCache onError', () => {
 
     expect(mockAssign).not.toHaveBeenCalled()
     expect(notifyError).toHaveBeenCalledWith(
-      new ApiError({ code: 'INVALID_CREDENTIALS', message: 'Invalid credentials', status: 401, metadata: {} }),
+      new ApiError({
+        code: 'INVALID_CREDENTIALS',
+        message: 'Invalid credentials',
+        status: 401,
+        metadata: {},
+      }),
     )
   })
 })

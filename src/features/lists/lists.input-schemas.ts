@@ -45,7 +45,9 @@ const descriptionSchema = z
 
 const occasionTypeIdSchema = z.uuid({ message: OCCASION_TYPE_INVALID_MESSAGE }).nullable()
 
-const tagsSchema = z.array(resourceTagNameSchema).max(MAX_TAGS_PER_RESOURCE, { message: TAGS_MAX_MESSAGE })
+const tagsSchema = z
+  .array(resourceTagNameSchema)
+  .max(MAX_TAGS_PER_RESOURCE, { message: TAGS_MAX_MESSAGE })
 
 const editableListFieldsShape = {
   title: titleSchema.optional(),

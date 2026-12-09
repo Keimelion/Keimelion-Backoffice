@@ -12,7 +12,12 @@ import {
   updateAdminUser,
 } from '@/data-access/users/admin-users.api'
 import type { ListUsersQuery } from '@/features/users/users.input-schemas'
-import type { AdminUserDetailParsed, AdminUsersCreateRequestInput, AdminUsersUpdateRequestInput, PaginatedResponse } from '@keimelion/sdk/schemas'
+import type {
+  AdminUserDetailParsed,
+  AdminUsersCreateRequestInput,
+  AdminUsersUpdateRequestInput,
+  PaginatedResponse,
+} from '@keimelion/sdk/schemas'
 
 type UsersListFilters = Partial<ListUsersQuery>
 
@@ -25,14 +30,20 @@ export function buildUsersListKey(
 
 const USERS_LIST_QUERY_KEY = [...ADMIN_USERS_QUERY_KEY, 'list'] as const
 
-export function useUsers(filters: UsersListFilters): UseQueryResult<PaginatedResponse<AdminUserDetailParsed>> {
+export function useUsers(
+  filters: UsersListFilters,
+): UseQueryResult<PaginatedResponse<AdminUserDetailParsed>> {
   return useQuery({
     queryKey: buildUsersListKey(filters),
     queryFn: () => listUsers(filters),
   })
 }
 
-export function useCreateAdminUser(): UseMutationResult<AdminUserDetailParsed, Error, AdminUsersCreateRequestInput> {
+export function useCreateAdminUser(): UseMutationResult<
+  AdminUserDetailParsed,
+  Error,
+  AdminUsersCreateRequestInput
+> {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: createAdminUser,
@@ -48,7 +59,11 @@ interface UpdateAdminUserVariables {
   input: AdminUsersUpdateRequestInput
 }
 
-export function useUpdateAdminUser(): UseMutationResult<AdminUserDetailParsed, Error, UpdateAdminUserVariables> {
+export function useUpdateAdminUser(): UseMutationResult<
+  AdminUserDetailParsed,
+  Error,
+  UpdateAdminUserVariables
+> {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: ({ id, input }) => updateAdminUser(id, input),
@@ -69,7 +84,11 @@ export function useDeleteAdminUser(): UseMutationResult<void, Error, string> {
   })
 }
 
-export function useResendStaffInvitation(): UseMutationResult<AdminUserDetailParsed, Error, string> {
+export function useResendStaffInvitation(): UseMutationResult<
+  AdminUserDetailParsed,
+  Error,
+  string
+> {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: resendStaffInvitation,

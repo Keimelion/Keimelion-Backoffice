@@ -70,7 +70,8 @@ export function ShopForm(props: ShopFormProps): React.JSX.Element {
   const t = useTranslate()
   const isEdit = mode === 'edit'
   const isPersistedAffiliated = props.mode === 'edit' && props.shop.isAffiliated
-  const [isDisableAffiliationDialogOpen, setIsDisableAffiliationDialogOpen] = useState<boolean>(false)
+  const [isDisableAffiliationDialogOpen, setIsDisableAffiliationDialogOpen] =
+    useState<boolean>(false)
 
   const form = useForm<ShopFormValues>({
     resolver: zodResolver(createShopInputSchema),

@@ -32,9 +32,7 @@ beforeEach(() => {
 describe('DeleteTagDialog', () => {
   it('calls deleteTag when the confirm button is clicked', async () => {
     const onOpenChange = vi.fn()
-    renderWithQueryClient(
-      <DeleteTagDialog open onOpenChange={onOpenChange} tag={MOCK_TAG} />,
-    )
+    renderWithQueryClient(<DeleteTagDialog open onOpenChange={onOpenChange} tag={MOCK_TAG} />)
     await userEvent.click(screen.getByRole('button', { name: /yes, delete tag/i }))
     await waitFor(() => {
       expect(deleteTagMock).toHaveBeenCalledWith(MOCK_TAG.id)
@@ -43,9 +41,7 @@ describe('DeleteTagDialog', () => {
 
   it('does not call deleteTag when the cancel button is clicked', async () => {
     const onOpenChange = vi.fn()
-    renderWithQueryClient(
-      <DeleteTagDialog open onOpenChange={onOpenChange} tag={MOCK_TAG} />,
-    )
+    renderWithQueryClient(<DeleteTagDialog open onOpenChange={onOpenChange} tag={MOCK_TAG} />)
     await userEvent.click(screen.getByRole('button', { name: /no, keep tag/i }))
     expect(deleteTagMock).not.toHaveBeenCalled()
   })

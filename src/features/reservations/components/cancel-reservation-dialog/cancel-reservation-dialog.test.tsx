@@ -79,11 +79,7 @@ beforeEach(() => {
 describe('CancelReservationDialog', () => {
   it('renders the reserver and item name in the description', () => {
     renderWithQueryClient(
-      <CancelReservationDialog
-        open
-        onOpenChange={vi.fn()}
-        reservation={RESERVATION}
-      />,
+      <CancelReservationDialog open onOpenChange={vi.fn()} reservation={RESERVATION} />,
     )
     expect(screen.getByText('Cancel reservation?')).toBeInTheDocument()
     expect(screen.getByText(/by reserver on "Weighted blanket"/)).toBeInTheDocument()
@@ -92,11 +88,7 @@ describe('CancelReservationDialog', () => {
   it('calls the delete mutation on confirm', async () => {
     const user = userEvent.setup()
     renderWithQueryClient(
-      <CancelReservationDialog
-        open
-        onOpenChange={vi.fn()}
-        reservation={RESERVATION}
-      />,
+      <CancelReservationDialog open onOpenChange={vi.fn()} reservation={RESERVATION} />,
     )
     await user.click(screen.getByRole('button', { name: 'Yes, cancel reservation' }))
     expect(mutateMock).toHaveBeenCalledWith(RESERVATION_ID, expect.any(Object))

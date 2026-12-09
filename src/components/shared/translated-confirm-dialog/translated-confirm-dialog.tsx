@@ -4,15 +4,23 @@ import { ConfirmDialog } from '@/components/shared/confirm-dialog'
 import type { MessageId } from '@/lib/i18n/messages/en'
 import { useTranslate } from '@/lib/i18n/use-translate'
 
-type NamespaceOf<Suffix extends string, Id extends string> =
-  Id extends `${infer Namespace}.${Suffix}` ? Namespace : never
+type NamespaceOf<
+  Suffix extends string,
+  Id extends string,
+> = Id extends `${infer Namespace}.${Suffix}` ? Namespace : never
 
 type NamespaceWithTitle = NamespaceOf<'title', Extract<MessageId, `${string}.title`>>
-type NamespaceWithDescription = NamespaceOf<'description', Extract<MessageId, `${string}.description`>>
+type NamespaceWithDescription = NamespaceOf<
+  'description',
+  Extract<MessageId, `${string}.description`>
+>
 type NamespaceWithConfirm = NamespaceOf<'confirm', Extract<MessageId, `${string}.confirm`>>
 type NamespaceWithCancel = NamespaceOf<'cancel', Extract<MessageId, `${string}.cancel`>>
 
-export type ConfirmDialogNamespace = NamespaceWithTitle & NamespaceWithDescription & NamespaceWithConfirm & NamespaceWithCancel
+export type ConfirmDialogNamespace = NamespaceWithTitle &
+  NamespaceWithDescription &
+  NamespaceWithConfirm &
+  NamespaceWithCancel
 
 interface TranslatedConfirmDialogProps {
   open: boolean

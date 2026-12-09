@@ -15,6 +15,7 @@ Synchronise Notion documentation with the implemented Backoffice code for ticket
 ## Step 0 — Context fetch (YOU do this, before delegating)
 
 Fetch the following and store their full content:
+
 1. The ticket: **$ARGUMENTS**
 2. Features spec page: `336355b4-4d03-8185-9406-c5b4502a20fe`
 3. MVP scope page: `336355b4-4d03-81d1-818e-e68530984a2a`
@@ -27,11 +28,13 @@ Fetch the following and store their full content:
 ## Step 1 — Doc Writer: Documentation update
 
 Delegate to the Doc Writer agent. Include in the delegation prompt:
+
 - The full ticket content (from Step 0)
 - The current content of the features spec, MVP scope, and architecture pages (from Step 0)
 - **Instruction: do NOT call `get-page` — all content is already provided. Only write to Notion via the wrapper (`set-property`, `add-comment`).**
 
 Doc Writer agent tasks:
+
 - Read every file listed in "Files Involved" on the ticket
 - Determine which Notion pages need updating based on what actually shipped:
   - **Features spec** — if a new screen, flow, or user-facing behaviour was added or changed
@@ -46,6 +49,7 @@ Doc Writer agent tasks:
 ## Output
 
 Present a summary of:
+
 1. Pages updated and what changed in each
 2. Pages skipped and why
 3. Link to the ticket

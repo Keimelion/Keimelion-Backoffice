@@ -20,12 +20,7 @@ import { useTranslate } from '@/lib/i18n/use-translate'
 import { ApiError } from '@keimelion/sdk/client'
 import type { AdminItemDetailParsed, AdminItemsUpdateRequestInput } from '@keimelion/sdk/schemas'
 
-const UPDATE_ITEM_ISSUE_PATHS = [
-  'name',
-  'description',
-  'categories',
-  'tags',
-] as const
+const UPDATE_ITEM_ISSUE_PATHS = ['name', 'description', 'categories', 'tags'] as const
 
 interface EditItemDialogProps {
   open: boolean
@@ -33,12 +28,12 @@ interface EditItemDialogProps {
   item: AdminItemDetailParsed
 }
 
-const EDITABLE_ITEM_FIELDS = ['name', 'description'] as const satisfies readonly (keyof ItemFormEditValues)[]
+const EDITABLE_ITEM_FIELDS = [
+  'name',
+  'description',
+] as const satisfies readonly (keyof ItemFormEditValues)[]
 
-function haveSameUnorderedValues(
-  before: readonly string[],
-  after: readonly string[],
-): boolean {
+function haveSameUnorderedValues(before: readonly string[], after: readonly string[]): boolean {
   if (before.length !== after.length) return false
   const sortedBefore = [...before].sort()
   const sortedAfter = [...after].sort()
@@ -86,7 +81,9 @@ export function EditItemDialog({
       { id: item.id, input: patch, image },
       {
         onSuccess: (updated) => {
-          notifySuccess({ title: translate('items.mutation.updated_toast', { name: updated.name }) })
+          notifySuccess({
+            title: translate('items.mutation.updated_toast', { name: updated.name }),
+          })
           onOpenChange(false)
         },
         onError: (error) => {
@@ -94,17 +91,11 @@ export function EditItemDialog({
             setError('name', { message: t('items.form.error.conflict') })
             return
           }
-          if (
-            error instanceof ApiError
-            && error.code === ErrorCode.CATEGORY_NOT_FOUND
-          ) {
+          if (error instanceof ApiError && error.code === ErrorCode.CATEGORY_NOT_FOUND) {
             setError('categories', { message: t('items.form.error.category_not_found') })
             return
           }
-          if (
-            error instanceof ApiError
-            && error.code === ErrorCode.TAG_INVALID_NAME
-          ) {
+          if (error instanceof ApiError && error.code === ErrorCode.TAG_INVALID_NAME) {
             setError('tags', { message: t('items.form.error.tag_invalid_name') })
             return
           }
@@ -113,10 +104,7 @@ export function EditItemDialog({
             setError('image', { message: t(imageErrorMessageId) })
             return
           }
-          if (
-            error instanceof ApiError
-            && error.code === ErrorCode.UNPROCESSABLE_ENTITY
-          ) {
+          if (error instanceof ApiError && error.code === ErrorCode.UNPROCESSABLE_ENTITY) {
             const appliedCount = applyApiValidationIssues(
               collapseTagsIssuePaths(error.issues),
               setError as (path: string, errorValue: { message: string }) => void,

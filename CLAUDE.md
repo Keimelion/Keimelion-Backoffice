@@ -34,6 +34,7 @@ Backoffice admin for Keimelion, a collaborative wishlist app. Built with Next.js
 See `.claude/coding-standards.md` for the full standards. They are derived from the API's rules (universal TypeScript patterns) with a React/Next addendum at the end that is Backoffice-specific.
 
 Summary of rules that matter most in this codebase:
+
 - **Named exports only** — no default exports (except Next.js page/layout components, which require default exports)
 - **Explicit return types** on every function, including React components (`React.JSX.Element`)
 - **No `else`** — early return pattern everywhere
@@ -127,6 +128,7 @@ e2e/                    # Playwright smoke specs; support/ holds the typed API f
 ### data-access/ layer
 
 `data-access/` is the direct equivalent of `db/entities/` in the API:
+
 - Each file exports plain async functions that call the API — no TanStack Query, no hooks
 - Functions return the raw API response type (`Promise<PaginatedResponse<ApiUser>>`, etc.)
 - All API call logic lives here through `apiClient`; features never call `fetch` or the SDK directly

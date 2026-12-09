@@ -29,7 +29,9 @@ export function ReportTargetSnapshot({ report }: ReportTargetSnapshotProps): Rea
             size="sm"
             variant={view === option ? 'secondary' : 'ghost'}
             aria-pressed={view === option}
-            onClick={() => { setView(option) }}
+            onClick={() => {
+              setView(option)
+            }}
           >
             {t(`reports.details.view_${option}`)}
           </Button>

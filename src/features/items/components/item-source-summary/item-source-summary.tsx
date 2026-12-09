@@ -31,9 +31,7 @@ export function ItemSourceSummary({
 }: ItemSourceSummaryProps): React.JSX.Element {
   const t = useTranslate()
   const priceLabel =
-    values.price !== null
-      ? `${values.price} ${values.currency}`
-      : t('items.sources.no_price')
+    values.price !== null ? `${values.price} ${values.currency}` : t('items.sources.no_price')
   const effectiveRemoveLabel = canRemove ? removeLabel : (removeDisabledLabel ?? removeLabel)
 
   return (
@@ -50,18 +48,12 @@ export function ItemSourceSummary({
             <ExternalLink className="h-3 w-3 shrink-0" />
           </a>
         ) : (
-          <span className="text-sm text-muted-foreground">
-            {t('items.sources.no_url')}
-          </span>
+          <span className="text-sm text-muted-foreground">{t('items.sources.no_url')}</span>
         )}
       </div>
       <span className="whitespace-nowrap text-sm">{priceLabel}</span>
       <span className="w-32 truncate text-sm">
-        {shopName ?? (
-          <span className="text-muted-foreground">
-            {t('items.sources.no_shop')}
-          </span>
-        )}
+        {shopName ?? <span className="text-muted-foreground">{t('items.sources.no_shop')}</span>}
       </span>
       <div className="flex gap-1">
         <IconButton label={editLabel} disabled={isPending} onClick={onEdit}>

@@ -28,7 +28,9 @@ import type { AdminOccasionTypeDetailParsed, PaginatedResponse } from '@keimelio
 
 const PAGINATION = { page: 1, limit: 20, total: 1, totalPages: 1 }
 
-function makeItem(overrides: Partial<AdminOccasionTypeDetailParsed> = {}): AdminOccasionTypeDetailParsed {
+function makeItem(
+  overrides: Partial<AdminOccasionTypeDetailParsed> = {},
+): AdminOccasionTypeDetailParsed {
   return {
     id: overrides.id ?? 'ot-1',
     slug: overrides.slug ?? 'birthday',
@@ -41,7 +43,9 @@ function makeItem(overrides: Partial<AdminOccasionTypeDetailParsed> = {}): Admin
   }
 }
 
-function makeResponse(items: AdminOccasionTypeDetailParsed[]): PaginatedResponse<AdminOccasionTypeDetailParsed> {
+function makeResponse(
+  items: AdminOccasionTypeDetailParsed[],
+): PaginatedResponse<AdminOccasionTypeDetailParsed> {
   return { items, pagination: { ...PAGINATION, total: items.length } }
 }
 
@@ -60,7 +64,9 @@ beforeEach(() => {
 describe('OccasionTypesAdminContent', () => {
   it('renders the create button', () => {
     vi.mocked(useAdminOccasionTypes).mockReturnValue(
-      mockUseQueryResult<PaginatedResponse<AdminOccasionTypeDetailParsed>>({ data: makeResponse([]) }),
+      mockUseQueryResult<PaginatedResponse<AdminOccasionTypeDetailParsed>>({
+        data: makeResponse([]),
+      }),
     )
     renderContent()
     expect(screen.getByRole('button', { name: /create occasion type/i })).toBeInTheDocument()
@@ -68,7 +74,9 @@ describe('OccasionTypesAdminContent', () => {
 
   it('renders admin column headers', () => {
     vi.mocked(useAdminOccasionTypes).mockReturnValue(
-      mockUseQueryResult<PaginatedResponse<AdminOccasionTypeDetailParsed>>({ data: makeResponse([]) }),
+      mockUseQueryResult<PaginatedResponse<AdminOccasionTypeDetailParsed>>({
+        data: makeResponse([]),
+      }),
     )
     renderContent()
     expect(screen.getByText('Slug')).toBeInTheDocument()
@@ -89,7 +97,9 @@ describe('OccasionTypesAdminContent', () => {
 
   it('renders empty state when no items exist', () => {
     vi.mocked(useAdminOccasionTypes).mockReturnValue(
-      mockUseQueryResult<PaginatedResponse<AdminOccasionTypeDetailParsed>>({ data: makeResponse([]) }),
+      mockUseQueryResult<PaginatedResponse<AdminOccasionTypeDetailParsed>>({
+        data: makeResponse([]),
+      }),
     )
     renderContent()
     expect(screen.getByText('No occasion types yet')).toBeInTheDocument()

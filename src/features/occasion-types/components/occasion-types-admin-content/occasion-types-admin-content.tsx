@@ -103,9 +103,7 @@ export function OccasionTypesAdminContent(): React.JSX.Element {
     {
       key: 'slug',
       header: t('occasion_types.admin.column.slug'),
-      cell: (item) => (
-        <span className="font-mono text-sm text-muted-foreground">{item.slug}</span>
-      ),
+      cell: (item) => <span className="font-mono text-sm text-muted-foreground">{item.slug}</span>,
     },
     {
       key: 'label',
@@ -139,14 +137,18 @@ export function OccasionTypesAdminContent(): React.JSX.Element {
               <div className="flex justify-end gap-1">
                 <IconButton
                   label={t('common.actions.update', { name: resolveLabel(item, DEFAULT_LOCALE) })}
-                  onClick={() => { setEditTarget(item) }}
+                  onClick={() => {
+                    setEditTarget(item)
+                  }}
                 >
                   <Pencil />
                 </IconButton>
                 <IconButton
                   label={t('common.actions.delete', { name: resolveLabel(item, DEFAULT_LOCALE) })}
                   tone="destructive"
-                  onClick={() => { setDeleteTarget(item) }}
+                  onClick={() => {
+                    setDeleteTarget(item)
+                  }}
                 >
                   <Trash2 />
                 </IconButton>
@@ -157,11 +159,21 @@ export function OccasionTypesAdminContent(): React.JSX.Element {
   ]
 
   const toolbar = isReorderMode ? (
-    <ReorderBanner onDone={() => { void handleReorderDone() }} isPending={reorderMutation.isPending} />
+    <ReorderBanner
+      onDone={() => {
+        void handleReorderDone()
+      }}
+      isPending={reorderMutation.isPending}
+    />
   ) : (
     <div className="flex items-center justify-end gap-2">
       <ReorderButton onClick={enterReorderMode} />
-      <Button size="sm" onClick={() => { setIsCreateOpen(true) }}>
+      <Button
+        size="sm"
+        onClick={() => {
+          setIsCreateOpen(true)
+        }}
+      >
         <Plus className="mr-2 h-4 w-4" />
         {t('occasion_types.admin.create_button')}
       </Button>
@@ -177,25 +189,18 @@ export function OccasionTypesAdminContent(): React.JSX.Element {
         error={query.error}
         emptyLabel={t('occasion_types.admin.empty_state.title')}
         skeletonRowCount={filters.limit}
-        onRetry={() => { void query.refetch() }}
+        onRetry={() => {
+          void query.refetch()
+        }}
         getRowClassName={resolveRowClassName}
         getRowLabel={(item) => resolveLabel(item, DEFAULT_LOCALE)}
         isReorderMode={isReorderMode}
         onReorder={setPendingOrder}
         toolbar={toolbar}
-        footer={
-          <DataTablePagination
-            page={filters.page}
-            pageSize={filters.limit}
-            total={total}
-          />
-        }
+        footer={<DataTablePagination page={filters.page} pageSize={filters.limit} total={total} />}
       />
 
-      <CreateOccasionTypeDialog
-        open={isCreateOpen}
-        onOpenChange={setIsCreateOpen}
-      />
+      <CreateOccasionTypeDialog open={isCreateOpen} onOpenChange={setIsCreateOpen} />
 
       {editTarget !== null ? (
         <EditOccasionTypeDialog

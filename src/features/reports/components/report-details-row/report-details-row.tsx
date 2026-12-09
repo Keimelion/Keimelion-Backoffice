@@ -20,7 +20,9 @@ export function ReportDetailsRow({ report }: ReportDetailsRowProps): React.JSX.E
         {report.description === null ? (
           <p className="text-sm text-muted-foreground">{t('reports.details.description_empty')}</p>
         ) : (
-          <p className="whitespace-pre-wrap break-words text-sm text-foreground">{report.description}</p>
+          <p className="whitespace-pre-wrap break-words text-sm text-foreground">
+            {report.description}
+          </p>
         )}
       </DetailsSection>
       <DetailsSection title={t('reports.details.target_id_title')}>
@@ -52,7 +54,9 @@ interface DetailsSectionProps {
 function DetailsSection({ title, children }: DetailsSectionProps): React.JSX.Element {
   return (
     <section className="flex flex-col gap-2">
-      <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{title}</h3>
+      <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+        {title}
+      </h3>
       {children}
     </section>
   )

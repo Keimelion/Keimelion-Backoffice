@@ -2,7 +2,9 @@ import type { AdminUserDetailParsed } from '@keimelion/sdk/schemas'
 
 export const USER_ID = '55555555-5555-4555-8555-555555555555'
 
-export function buildAdminUser(overrides: Partial<AdminUserDetailParsed> = {}): AdminUserDetailParsed {
+export function buildAdminUser(
+  overrides: Partial<AdminUserDetailParsed> = {},
+): AdminUserDetailParsed {
   return {
     id: USER_ID,
     email: 'invited.moderator@keimelion.app',

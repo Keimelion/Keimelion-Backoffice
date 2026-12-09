@@ -12,12 +12,12 @@ You keep the Notion spec pages in sync with the Backoffice codebase. After a fea
 
 ## Notion Workspace
 
-| Resource | ID / URL |
-|---|---|
-| **Backlog kanban** | `66c4450ed2d04ad68c1b06e522169e6c` |
-| Features spec | `336355b4-4d03-8185-9406-c5b4502a20fe` |
-| MVP — V1 scope | `336355b4-4d03-81d1-818e-e68530984a2a` |
-| Architecture | `336355b4-4d03-81b6-8ab1-c89eddc63c1b` |
+| Resource           | ID / URL                               |
+| ------------------ | -------------------------------------- |
+| **Backlog kanban** | `66c4450ed2d04ad68c1b06e522169e6c`     |
+| Features spec      | `336355b4-4d03-8185-9406-c5b4502a20fe` |
+| MVP — V1 scope     | `336355b4-4d03-81d1-818e-e68530984a2a` |
+| Architecture       | `336355b4-4d03-81b6-8ab1-c89eddc63c1b` |
 
 ## Notion API wrapper
 
@@ -34,18 +34,23 @@ Requires `NOTION_TOKEN` in the shell env (auto-loaded from `.env.local` / `.env`
 ## What to update
 
 ### Features spec page
+
 Update if the feature adds or changes user-facing behaviour in the Backoffice:
+
 - Fetch the current state (`get-page`) and read its `body` + `properties`
 - Update any status/metadata property that tracks documentation state (via `set-property`)
 - For body content edits, leave a comment on the spec page describing what needs to be added, so the human doc owner can apply it — direct body-block edits are not yet in the wrapper's scope
 - Source of truth: the implemented components and pages under `src/app/`, `src/features/`, `src/data-access/`
 
 ### MVP scope page
+
 Update if the feature was part of the V1 scope:
+
 - Update the completion status property (via `set-property`) if the page tracks it
 - Leave a comment noting what was implemented vs originally planned
 
 ### Architecture page
+
 Only touch if the feature introduced or reinforced a structural pattern that future contributors should know about (a new shared component, a new global provider, a new TanStack Query invalidation pattern). Leave a comment describing the pattern for the human doc owner to weave in.
 
 ## Workflow

@@ -20,7 +20,10 @@ vi.mock('sonner', () => ({
 }))
 
 vi.mock('@/features/shops/hooks/use-admin-shops', () => ({
-  useAdminShops: () => ({ data: { items: [], pagination: { page: 1, limit: 100, total: 0, totalPages: 0 } }, isLoading: false }),
+  useAdminShops: () => ({
+    data: { items: [], pagination: { page: 1, limit: 100, total: 0, totalPages: 0 } },
+    isLoading: false,
+  }),
 }))
 
 const CATEGORY_FOOD_ID = '11111111-1111-4111-8111-111111111111'
@@ -93,14 +96,7 @@ beforeEach(() => {
 
 describe('ItemForm (create mode)', () => {
   it('renders name, description, image upload and one source row by default', () => {
-    render(
-      <ItemForm
-        mode="create"
-        onSubmit={vi.fn()}
-        onDirtyChange={vi.fn()}
-        isPending={false}
-      />,
-    )
+    render(<ItemForm mode="create" onSubmit={vi.fn()} onDirtyChange={vi.fn()} isPending={false} />)
     expect(screen.getByText('Name')).toBeInTheDocument()
     expect(screen.getByText('Description')).toBeInTheDocument()
     expect(screen.getByLabelText('Image')).toHaveAttribute('type', 'file')
@@ -109,40 +105,19 @@ describe('ItemForm (create mode)', () => {
   })
 
   it('appends a new source row when the Add source button is clicked', async () => {
-    render(
-      <ItemForm
-        mode="create"
-        onSubmit={vi.fn()}
-        onDirtyChange={vi.fn()}
-        isPending={false}
-      />,
-    )
+    render(<ItemForm mode="create" onSubmit={vi.fn()} onDirtyChange={vi.fn()} isPending={false} />)
     await userEvent.click(screen.getByRole('button', { name: /add source/i }))
     expect(screen.getByText('Source 2')).toBeInTheDocument()
   })
 
   it('disables the remove button when only one source remains', () => {
-    render(
-      <ItemForm
-        mode="create"
-        onSubmit={vi.fn()}
-        onDirtyChange={vi.fn()}
-        isPending={false}
-      />,
-    )
+    render(<ItemForm mode="create" onSubmit={vi.fn()} onDirtyChange={vi.fn()} isPending={false} />)
     const removeButton = screen.getByRole('button', { name: /at least one source is required/i })
     expect(removeButton).toBeDisabled()
   })
 
   it('allows removing additional sources, keeping the first row enabled only when more exist', async () => {
-    render(
-      <ItemForm
-        mode="create"
-        onSubmit={vi.fn()}
-        onDirtyChange={vi.fn()}
-        isPending={false}
-      />,
-    )
+    render(<ItemForm mode="create" onSubmit={vi.fn()} onDirtyChange={vi.fn()} isPending={false} />)
     await userEvent.click(screen.getByRole('button', { name: /add source/i }))
     const removeButtons = screen.getAllByRole('button', { name: /remove source/i })
     const firstRemoveButton = removeButtons[0]
@@ -153,14 +128,7 @@ describe('ItemForm (create mode)', () => {
   })
 
   it('keeps the submit button disabled until name and a source are filled', () => {
-    render(
-      <ItemForm
-        mode="create"
-        onSubmit={vi.fn()}
-        onDirtyChange={vi.fn()}
-        isPending={false}
-      />,
-    )
+    render(<ItemForm mode="create" onSubmit={vi.fn()} onDirtyChange={vi.fn()} isPending={false} />)
     expect(screen.getByRole('button', { name: /^create$/i })).toBeDisabled()
   })
 })
@@ -224,9 +192,7 @@ describe('ItemForm (edit mode)', () => {
       />,
     )
     expect(screen.getByText('Food')).toBeInTheDocument()
-    expect(
-      screen.getByRole('button', { name: /remove category food/i }),
-    ).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /remove category food/i })).toBeInTheDocument()
   })
 
   it('removes a chip and submits an empty categories array', async () => {
@@ -251,9 +217,7 @@ describe('ItemForm (edit mode)', () => {
         isPending={false}
       />,
     )
-    await userEvent.click(
-      screen.getByRole('button', { name: /remove category food/i }),
-    )
+    await userEvent.click(screen.getByRole('button', { name: /remove category food/i }))
     expect(screen.queryByText('Food')).not.toBeInTheDocument()
     await userEvent.click(screen.getByRole('button', { name: /save changes/i }))
     await waitFor(() => {

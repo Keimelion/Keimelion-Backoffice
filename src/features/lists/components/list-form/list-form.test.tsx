@@ -37,8 +37,18 @@ const OCCASION_TYPE_BIRTHDAY_ID = '55555555-5555-4555-8555-555555555555'
 vi.mock('@/features/occasion-types/hooks/use-occasion-types', () => ({
   useOccasionTypes: () => ({
     data: [
-      { id: '55555555-5555-4555-8555-555555555555', slug: 'birthday', label: 'Birthday', emoji: '🎂' },
-      { id: '66666666-6666-4666-8666-666666666666', slug: 'wedding', label: 'Wedding', emoji: '💍' },
+      {
+        id: '55555555-5555-4555-8555-555555555555',
+        slug: 'birthday',
+        label: 'Birthday',
+        emoji: '🎂',
+      },
+      {
+        id: '66666666-6666-4666-8666-666666666666',
+        slug: 'wedding',
+        label: 'Wedding',
+        emoji: '💍',
+      },
     ],
     isLoading: false,
     isError: false,
@@ -112,9 +122,7 @@ describe('ListForm (edit mode)', () => {
       />,
     )
     expect(screen.getByText('family')).toBeInTheDocument()
-    expect(
-      screen.getByRole('button', { name: /remove tag family/i }),
-    ).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /remove tag family/i })).toBeInTheDocument()
   })
 
   it('submits the updated title when save is clicked', async () => {
@@ -140,12 +148,11 @@ describe('ListForm (edit mode)', () => {
   })
 
   it('surfaces an inline validation error via setError (422 mapping)', async () => {
-    const onSubmit = vi.fn((
-      _values: ListFormEditValues,
-      setError: UseFormSetError<ListFormEditValues>,
-    ) => {
-      setError('title', { message: 'A list with this title already exists.' })
-    })
+    const onSubmit = vi.fn(
+      (_values: ListFormEditValues, setError: UseFormSetError<ListFormEditValues>) => {
+        setError('title', { message: 'A list with this title already exists.' })
+      },
+    )
     render(
       <ListForm
         mode="edit"

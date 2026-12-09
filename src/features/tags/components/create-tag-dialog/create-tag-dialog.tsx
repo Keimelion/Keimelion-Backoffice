@@ -17,18 +17,12 @@ interface CreateTagDialogProps {
   onOpenChange: (open: boolean) => void
 }
 
-export function CreateTagDialog({
-  open,
-  onOpenChange,
-}: CreateTagDialogProps): React.JSX.Element {
+export function CreateTagDialog({ open, onOpenChange }: CreateTagDialogProps): React.JSX.Element {
   const t = useTranslate()
   const [isFormDirty, setIsFormDirty] = useState<boolean>(false)
   const mutation = useCreateTag()
 
-  function handleSubmit(
-    values: TagFormValues,
-    setError: UseFormSetError<TagFormValues>,
-  ): void {
+  function handleSubmit(values: TagFormValues, setError: UseFormSetError<TagFormValues>): void {
     mutation.mutate(values, {
       onSuccess: (tag) => {
         notifySuccess({ title: translate('tags.mutation.created_toast', { name: tag.name }) })

@@ -82,7 +82,9 @@ describe('ReportAdminNoteForm', () => {
     await userEvent.click(saveButton())
 
     expect(
-      await screen.findByText(`The note must be ${String(REPORT_ADMIN_NOTE_MAX_LENGTH)} characters or fewer.`),
+      await screen.findByText(
+        `The note must be ${String(REPORT_ADMIN_NOTE_MAX_LENGTH)} characters or fewer.`,
+      ),
     ).toBeInTheDocument()
     expect(mutateMock).not.toHaveBeenCalled()
   })

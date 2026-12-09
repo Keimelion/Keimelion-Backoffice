@@ -9,7 +9,9 @@ interface ClearFiltersButtonProps {
   paramNames: string[]
 }
 
-export function ClearFiltersButton({ paramNames }: ClearFiltersButtonProps): React.JSX.Element | null {
+export function ClearFiltersButton({
+  paramNames,
+}: ClearFiltersButtonProps): React.JSX.Element | null {
   const { searchParams, clearParams } = useUrlParams()
   const t = useTranslate()
   const hasActive = paramNames.some((name) => searchParams.has(name))
@@ -23,7 +25,9 @@ export function ClearFiltersButton({ paramNames }: ClearFiltersButtonProps): Rea
         variant="ghost"
         size="sm"
         className="mb-0.5 h-9 gap-1 px-2 text-muted-foreground hover:bg-destructive hover:text-destructive-foreground"
-        onClick={() => { clearParams(paramNames) }}
+        onClick={() => {
+          clearParams(paramNames)
+        }}
       >
         <X className="h-3.5 w-3.5" />
         {t('common.actions.clear_filters')}

@@ -4,7 +4,12 @@ import { useState } from 'react'
 import { Plus } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
-import { EMPTY_ITEM_SOURCE_INPUT, findSupportedCurrency, toSupportedCurrency, type ItemSourceInput } from '@/features/items/items.input-schemas'
+import {
+  EMPTY_ITEM_SOURCE_INPUT,
+  findSupportedCurrency,
+  toSupportedCurrency,
+  type ItemSourceInput,
+} from '@/features/items/items.input-schemas'
 import { useAdminItem } from '@/features/items/hooks/use-admin-items'
 import {
   useCreateItemSource,
@@ -19,10 +24,20 @@ import { pickChangedFields } from '@/lib/pick-changed-fields'
 import { translate } from '@/lib/i18n/translate'
 import { notifySuccess } from '@/lib/notify'
 import { useTranslate } from '@/lib/i18n/use-translate'
-import type { AdminItemDetailParsed, AdminItemsCreateSourceRequestInput, AdminItemsUpdateSourceRequestInput, ItemSourceDetailParsed } from '@keimelion/sdk/schemas'
+import type {
+  AdminItemDetailParsed,
+  AdminItemsCreateSourceRequestInput,
+  AdminItemsUpdateSourceRequestInput,
+  ItemSourceDetailParsed,
+} from '@keimelion/sdk/schemas'
 
 const SHOPS_FILTER = { page: 1, limit: 100 } as const
-const EDITABLE_SOURCE_FIELDS = ['shopId', 'sourceUrl', 'price', 'currency'] as const satisfies readonly (keyof ItemSourceInput)[]
+const EDITABLE_SOURCE_FIELDS = [
+  'shopId',
+  'sourceUrl',
+  'price',
+  'currency',
+] as const satisfies readonly (keyof ItemSourceInput)[]
 const PENDING_ROW_KEY = '__pending_new_source__'
 
 function omitKey<T>(previous: Record<string, T>, key: string): Record<string, T> {
@@ -34,9 +49,7 @@ interface ItemSourcesManagerProps {
   item: AdminItemDetailParsed
 }
 
-export function ItemSourcesManager({
-  item,
-}: ItemSourcesManagerProps): React.JSX.Element {
+export function ItemSourcesManager({ item }: ItemSourcesManagerProps): React.JSX.Element {
   const t = useTranslate()
   const itemQuery = useAdminItem(item.id)
   const sources = itemQuery.data?.sources ?? item.sources
@@ -148,9 +161,7 @@ export function ItemSourcesManager({
           <h3 className="text-sm font-semibold text-foreground">
             {t('items.form.sources_section_title')}
           </h3>
-          <p className="text-xs text-muted-foreground">
-            {t('items.form.sources_section_help')}
-          </p>
+          <p className="text-xs text-muted-foreground">{t('items.form.sources_section_help')}</p>
         </header>
 
         <ItemSourcesRecap sources={sources} />
@@ -182,8 +193,12 @@ export function ItemSourcesManager({
                     canRemove
                     removeLabel={t('items.form.source_cancel_edit_tooltip')}
                     rootError={editorErrors[source.id] ?? null}
-                    onValidate={(values) => { handleValidateExisting(source, values) }}
-                    onRemove={() => { handleCancelEditing(source.id) }}
+                    onValidate={(values) => {
+                      handleValidateExisting(source, values)
+                    }}
+                    onRemove={() => {
+                      handleCancelEditing(source.id)
+                    }}
                   />
                 )
               }
@@ -203,8 +218,12 @@ export function ItemSourcesManager({
                     name: source.sourceUrl ?? source.id,
                   })}
                   removeDisabledLabel={t('items.form.sources_remove_last_tooltip')}
-                  onEdit={() => { handleStartEditing(source) }}
-                  onRemove={() => { setDeleteTarget(source) }}
+                  onEdit={() => {
+                    handleStartEditing(source)
+                  }}
+                  onRemove={() => {
+                    setDeleteTarget(source)
+                  }}
                 />
               )
             })}

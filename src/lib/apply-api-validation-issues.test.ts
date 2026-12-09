@@ -26,11 +26,7 @@ describe('applyApiValidationIssues', () => {
   it('maps every issue whose path is in the allowed list', () => {
     const setError = vi.fn()
 
-    const count = applyApiValidationIssues(
-      [ISSUE_NAME, ISSUE_IMAGE_URL],
-      setError,
-      ALLOWED_PATHS,
-    )
+    const count = applyApiValidationIssues([ISSUE_NAME, ISSUE_IMAGE_URL], setError, ALLOWED_PATHS)
 
     expect(count).toBe(2)
     expect(setError).toHaveBeenCalledWith('name', { message: ISSUE_NAME.message })
@@ -49,11 +45,7 @@ describe('applyApiValidationIssues', () => {
   it('returns the number of applied issues when some are filtered out', () => {
     const setError = vi.fn()
 
-    const count = applyApiValidationIssues(
-      [ISSUE_NAME, ISSUE_UNKNOWN],
-      setError,
-      ALLOWED_PATHS,
-    )
+    const count = applyApiValidationIssues([ISSUE_NAME, ISSUE_UNKNOWN], setError, ALLOWED_PATHS)
 
     expect(count).toBe(1)
     expect(setError).toHaveBeenCalledTimes(1)

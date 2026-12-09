@@ -1,13 +1,7 @@
 'use client'
 
 import { ErrorCode } from '@keimelion/sdk/enums'
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import {
   Select,
   SelectContent,
@@ -42,10 +36,7 @@ export function DefaultCurrencyForm({ user }: DefaultCurrencyFormProps): React.J
           notifySuccess({ title: translate('profile.currency.submit_success') })
         },
         onError: (error) => {
-          if (
-            error instanceof ApiError
-            && error.code === ErrorCode.UNPROCESSABLE_ENTITY
-          ) {
+          if (error instanceof ApiError && error.code === ErrorCode.UNPROCESSABLE_ENTITY) {
             notifyError({ title: translate('query.error.default'), description: error.message })
             return
           }

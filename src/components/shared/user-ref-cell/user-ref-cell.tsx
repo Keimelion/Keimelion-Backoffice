@@ -16,10 +16,7 @@ export function UserRefCell({ user, fallback = '' }: UserRefCellProps): React.JS
     return <span className="text-sm text-muted-foreground">{fallback}</span>
   }
   return (
-    <Link
-      href={`/users?id=${user.id}`}
-      className="group flex flex-col gap-0.5"
-    >
+    <Link href={`/users?id=${user.id}`} className="group flex flex-col gap-0.5">
       <span className="text-sm font-medium group-hover:underline">
         {user.username ?? user.email ?? user.id}
       </span>

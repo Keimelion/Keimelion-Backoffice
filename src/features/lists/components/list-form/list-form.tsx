@@ -17,7 +17,11 @@ import {
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { MAX_TAG_NAME_LENGTH, MAX_TAGS_PER_RESOURCE } from '@keimelion/sdk/schemas'
-import { editListFormResolverSchema, updateListInputSchema, type UpdateListInput } from '@/features/lists/lists.input-schemas'
+import {
+  editListFormResolverSchema,
+  updateListInputSchema,
+  type UpdateListInput,
+} from '@/features/lists/lists.input-schemas'
 import { TagsPicker } from '@/features/items/components/item-form/tags-picker'
 import { OccasionTypePicker } from '@/features/occasion-types/components/occasion-type-picker'
 import { haveSameUnorderedValues } from '@/lib/have-same-unordered-values'
@@ -143,7 +147,9 @@ export function ListForm(props: ListFormProps): React.JSX.Element {
               <FormControl>
                 <OccasionTypePicker
                   value={typeof field.value === 'string' ? field.value : null}
-                  onChange={(next) => { field.onChange(next) }}
+                  onChange={(next) => {
+                    field.onChange(next)
+                  }}
                   disabled={isPending}
                 />
               </FormControl>
@@ -161,7 +167,9 @@ export function ListForm(props: ListFormProps): React.JSX.Element {
               <FormControl>
                 <TagsPicker
                   value={field.value ?? []}
-                  onChange={(nextTags) => { field.onChange(nextTags) }}
+                  onChange={(nextTags) => {
+                    field.onChange(nextTags)
+                  }}
                   disabled={isPending}
                   max={MAX_TAGS_PER_RESOURCE}
                   maxNameLength={MAX_TAG_NAME_LENGTH}

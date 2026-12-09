@@ -65,7 +65,7 @@ export function OccasionTypePicker({
   }
 
   const selected =
-    value === null ? null : occasionTypes.find((occasion) => occasion.id === value) ?? null
+    value === null ? null : (occasionTypes.find((occasion) => occasion.id === value) ?? null)
 
   function handleSelect(nextValue: string | null): void {
     onChange(nextValue)
@@ -98,24 +98,31 @@ export function OccasionTypePicker({
         className="w-[var(--radix-popover-trigger-width)] p-0"
       >
         <Command>
-          <CommandInput
-            autoFocus
-            placeholder={t('lists.form.occasion_type_search_placeholder')}
-          />
+          <CommandInput autoFocus placeholder={t('lists.form.occasion_type_search_placeholder')} />
           <CommandList>
             <CommandEmpty>{t('lists.form.occasion_type_empty')}</CommandEmpty>
             <CommandItem
               value={NONE_VALUE}
               keywords={[t('lists.form.occasion_type_none')]}
-              onSelect={() => { handleSelect(null) }}
+              onSelect={() => {
+                handleSelect(null)
+              }}
               className="flex cursor-pointer items-center gap-2"
             >
               <OccasionGlyph emoji={null} muted />
-              <span className={cn('flex-1 truncate text-muted-foreground', value === null && 'font-medium text-foreground')}>
+              <span
+                className={cn(
+                  'flex-1 truncate text-muted-foreground',
+                  value === null && 'font-medium text-foreground',
+                )}
+              >
                 {t('lists.form.occasion_type_none')}
               </span>
               <Check
-                className={cn('h-4 w-4 shrink-0 text-primary', value === null ? 'opacity-100' : 'opacity-0')}
+                className={cn(
+                  'h-4 w-4 shrink-0 text-primary',
+                  value === null ? 'opacity-100' : 'opacity-0',
+                )}
                 aria-hidden="true"
               />
             </CommandItem>
@@ -145,11 +152,10 @@ function OccasionRow({ occasion, isSelected, onSelect }: OccasionRowProps): Reac
     <CommandItem
       value={occasion.label}
       keywords={[occasion.slug]}
-      onSelect={() => { onSelect(occasion.id) }}
-      className={cn(
-        'flex cursor-pointer items-center gap-2',
-        isSelected && 'bg-primary/10',
-      )}
+      onSelect={() => {
+        onSelect(occasion.id)
+      }}
+      className={cn('flex cursor-pointer items-center gap-2', isSelected && 'bg-primary/10')}
     >
       <OccasionGlyph emoji={occasion.emoji} />
       <span className={cn('flex-1 truncate', isSelected && 'font-medium')}>{occasion.label}</span>
@@ -169,7 +175,10 @@ interface OccasionGlyphProps {
 function OccasionGlyph({ emoji, muted = false }: OccasionGlyphProps): React.JSX.Element {
   if (emoji !== null && emoji.length > 0) {
     return (
-      <span aria-hidden="true" className="inline-flex h-5 w-5 shrink-0 items-center justify-center text-base leading-none">
+      <span
+        aria-hidden="true"
+        className="inline-flex h-5 w-5 shrink-0 items-center justify-center text-base leading-none"
+      >
         {emoji}
       </span>
     )
@@ -177,7 +186,10 @@ function OccasionGlyph({ emoji, muted = false }: OccasionGlyphProps): React.JSX.
   return (
     <Sparkles
       aria-hidden="true"
-      className={cn('h-4 w-4 shrink-0', muted ? 'text-muted-foreground/60' : 'text-muted-foreground')}
+      className={cn(
+        'h-4 w-4 shrink-0',
+        muted ? 'text-muted-foreground/60' : 'text-muted-foreground',
+      )}
     />
   )
 }

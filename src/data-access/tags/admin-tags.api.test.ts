@@ -1,12 +1,7 @@
 import { describe, expect, it, vi, beforeEach } from 'vitest'
 import { createApiMock, type ApiMock } from '@/test/api-mock'
 import { HttpStatus } from '@keimelion/sdk/enums'
-import {
-  createTag,
-  deleteTag,
-  listAdminTags,
-  updateTag,
-} from './tags.api'
+import { createTag, deleteTag, listAdminTags, updateTag } from './tags.api'
 import { ApiError } from '@keimelion/sdk/client'
 
 const MOCK_TAG = {
@@ -87,9 +82,7 @@ describe('createTag', () => {
       code: 'CONFLICT',
       message: 'Resource already exists',
     })
-    await expect(createTag({ name: 'Gaming', slug: 'gaming' })).rejects.toBeInstanceOf(
-      ApiError,
-    )
+    await expect(createTag({ name: 'Gaming', slug: 'gaming' })).rejects.toBeInstanceOf(ApiError)
   })
 })
 

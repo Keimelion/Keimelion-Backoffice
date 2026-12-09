@@ -108,7 +108,9 @@ describe('OccasionTypeForm (create mode)', () => {
     await userEvent.tab()
     await waitFor(() => {
       expect(
-        screen.getByText('Slug must be lowercase letters and digits separated by hyphens (e.g. my-occasion).'),
+        screen.getByText(
+          'Slug must be lowercase letters and digits separated by hyphens (e.g. my-occasion).',
+        ),
       ).toBeInTheDocument()
     })
   })
@@ -154,12 +156,11 @@ describe('OccasionTypeForm (create mode)', () => {
   })
 
   it('displays root error when setError is called with root', async () => {
-    const onSubmit = vi.fn((
-      _values: OccasionTypeFormValues,
-      setError: UseFormSetError<OccasionTypeFormValues>,
-    ) => {
-      setError('root', { message: 'Unprocessable entity.' })
-    })
+    const onSubmit = vi.fn(
+      (_values: OccasionTypeFormValues, setError: UseFormSetError<OccasionTypeFormValues>) => {
+        setError('root', { message: 'Unprocessable entity.' })
+      },
+    )
     renderCreateForm(onSubmit)
     await userEvent.type(screen.getByPlaceholderText('my-occasion'), 'birthday')
     await userEvent.type(
@@ -173,12 +174,11 @@ describe('OccasionTypeForm (create mode)', () => {
   })
 
   it('displays slug error when setError is called with slug (409)', async () => {
-    const onSubmit = vi.fn((
-      _values: OccasionTypeFormValues,
-      setError: UseFormSetError<OccasionTypeFormValues>,
-    ) => {
-      setError('slug', { message: 'This slug is already in use.' })
-    })
+    const onSubmit = vi.fn(
+      (_values: OccasionTypeFormValues, setError: UseFormSetError<OccasionTypeFormValues>) => {
+        setError('slug', { message: 'This slug is already in use.' })
+      },
+    )
     renderCreateForm(onSubmit)
     await userEvent.type(screen.getByPlaceholderText('my-occasion'), 'birthday')
     await userEvent.type(
@@ -200,7 +200,6 @@ describe('OccasionTypeForm (create mode)', () => {
       expect(onDirtyChange).toHaveBeenLastCalledWith(true)
     })
   })
-
 })
 
 describe('OccasionTypeForm (edit mode)', () => {
@@ -233,12 +232,11 @@ describe('OccasionTypeForm (edit mode)', () => {
   })
 
   it('shows root error for 422 on submit via setError', async () => {
-    const onSubmit = vi.fn((
-      _values: OccasionTypeFormValues,
-      setError: UseFormSetError<OccasionTypeFormValues>,
-    ) => {
-      setError('root', { message: 'Validation failed.' })
-    })
+    const onSubmit = vi.fn(
+      (_values: OccasionTypeFormValues, setError: UseFormSetError<OccasionTypeFormValues>) => {
+        setError('root', { message: 'Validation failed.' })
+      },
+    )
     renderEditForm(INITIAL_EDIT_VALUES, onSubmit)
     const emojiInput = screen.getByDisplayValue('🎂')
     await userEvent.clear(emojiInput)

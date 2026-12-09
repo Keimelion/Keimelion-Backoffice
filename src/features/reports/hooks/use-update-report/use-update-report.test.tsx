@@ -80,10 +80,7 @@ describe('useUpdateReport', () => {
     await waitFor(() => {
       expect(result.current.isError).toBe(true)
     })
-    expect(toast.error).toHaveBeenCalledWith(
-      'This report no longer exists.',
-      expect.anything(),
-    )
+    expect(toast.error).toHaveBeenCalledWith('This report no longer exists.', expect.anything())
     expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: ['reports'] })
   })
 

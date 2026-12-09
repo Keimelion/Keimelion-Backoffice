@@ -56,8 +56,8 @@ function normalizeNullableString(value: string | null | undefined): string | nul
 function normalizeCreatePayload(input: AdminShopsCreateRequestInput): AdminShopsCreateRequestInput {
   return {
     ...input,
-    domain: input.domain === null ? null : normalizeNullableString(input.domain) ?? null,
-    logoUrl: input.logoUrl === null ? null : normalizeNullableString(input.logoUrl) ?? null,
+    domain: input.domain === null ? null : (normalizeNullableString(input.domain) ?? null),
+    logoUrl: input.logoUrl === null ? null : (normalizeNullableString(input.logoUrl) ?? null),
   }
 }
 

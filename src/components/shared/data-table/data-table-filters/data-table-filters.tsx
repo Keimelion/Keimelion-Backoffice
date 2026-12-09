@@ -50,9 +50,7 @@ interface MultiSelectFilterDefinition {
 }
 
 export type FilterDefinition =
-  | TextFilterDefinition
-  | SelectFilterDefinition
-  | MultiSelectFilterDefinition
+  TextFilterDefinition | SelectFilterDefinition | MultiSelectFilterDefinition
 
 interface DataTableFiltersProps {
   filters: FilterDefinition[]
@@ -172,7 +170,9 @@ function SelectFilter({ definition, currentValue }: SelectFilterProps): React.JS
             <SelectItem key={option.value} value={option.value}>
               {option.icon !== undefined && option.icon.length > 0 ? (
                 <span className="inline-flex items-center gap-2">
-                  <span aria-hidden="true" className="text-base leading-none">{option.icon}</span>
+                  <span aria-hidden="true" className="text-base leading-none">
+                    {option.icon}
+                  </span>
                   <span>{option.label}</span>
                 </span>
               ) : (
@@ -191,14 +191,20 @@ interface MultiSelectFilterProps {
   currentValue: string
 }
 
-function MultiSelectFilter({ definition, currentValue }: MultiSelectFilterProps): React.JSX.Element {
+function MultiSelectFilter({
+  definition,
+  currentValue,
+}: MultiSelectFilterProps): React.JSX.Element {
   const { setFilterParam } = useUrlParams()
   const triggerId = `multi-select-${definition.paramName}`
   const selectedValues = currentValue.length > 0 ? currentValue.split(MULTI_VALUE_SEPARATOR) : []
-  const selectedOptions = definition.options.filter((option) => selectedValues.includes(option.value))
-  const triggerLabel = selectedOptions.length > 0
-    ? selectedOptions.map((option) => option.label).join(SELECTED_LABELS_SEPARATOR)
-    : definition.placeholder
+  const selectedOptions = definition.options.filter((option) =>
+    selectedValues.includes(option.value),
+  )
+  const triggerLabel =
+    selectedOptions.length > 0
+      ? selectedOptions.map((option) => option.label).join(SELECTED_LABELS_SEPARATOR)
+      : definition.placeholder
 
   const handleToggle = (toggledValue: string): void => {
     const nextValues = definition.options
@@ -230,8 +236,12 @@ function MultiSelectFilter({ definition, currentValue }: MultiSelectFilterProps)
             <DropdownMenuCheckboxItem
               key={option.value}
               checked={selectedValues.includes(option.value)}
-              onCheckedChange={() => { handleToggle(option.value) }}
-              onSelect={(event) => { event.preventDefault() }}
+              onCheckedChange={() => {
+                handleToggle(option.value)
+              }}
+              onSelect={(event) => {
+                event.preventDefault()
+              }}
             >
               {option.label}
             </DropdownMenuCheckboxItem>

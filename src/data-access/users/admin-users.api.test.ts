@@ -12,7 +12,10 @@ describe('listUsers', () => {
     sentParams = undefined
     mock.onGet('/admin/users').reply((config) => {
       sentParams = config.params
-      return [HttpStatus.OK, { items: [], pagination: { page: 1, limit: 20, total: 0, totalPages: 0 } }]
+      return [
+        HttpStatus.OK,
+        { items: [], pagination: { page: 1, limit: 20, total: 0, totalPages: 0 } },
+      ]
     })
   })
 
@@ -104,10 +107,9 @@ describe('listUsers status filter', () => {
 describe('resendStaffInvitation', () => {
   it('posts to the resend-invitation endpoint and returns the user', async () => {
     const mock = createApiMock()
-    mock.onPost('/admin/users/0b6f3c1e-1c1f-4f4e-9a55-3c5f0d7a2b11/resend-invitation').reply(
-      HttpStatus.OK,
-      { user: INVITED_USER_WIRE },
-    )
+    mock
+      .onPost('/admin/users/0b6f3c1e-1c1f-4f4e-9a55-3c5f0d7a2b11/resend-invitation')
+      .reply(HttpStatus.OK, { user: INVITED_USER_WIRE })
 
     const user = await resendStaffInvitation('0b6f3c1e-1c1f-4f4e-9a55-3c5f0d7a2b11')
 

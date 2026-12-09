@@ -22,12 +22,7 @@ beforeEach(() => {
 describe('DiscardChangesDialog', () => {
   it('renders the two contextual buttons', () => {
     renderWithIntl(
-      <DiscardChangesDialog
-        {...PROPS}
-        open
-        onOpenChange={vi.fn()}
-        onDiscard={vi.fn()}
-      />,
+      <DiscardChangesDialog {...PROPS} open onOpenChange={vi.fn()} onDiscard={vi.fn()} />,
     )
     expect(screen.getByRole('button', { name: 'Discard my changes' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Back to the form' })).toBeInTheDocument()
@@ -37,12 +32,7 @@ describe('DiscardChangesDialog', () => {
     const onOpenChange = vi.fn()
     const onDiscard = vi.fn()
     renderWithIntl(
-      <DiscardChangesDialog
-        {...PROPS}
-        open
-        onOpenChange={onOpenChange}
-        onDiscard={onDiscard}
-      />,
+      <DiscardChangesDialog {...PROPS} open onOpenChange={onOpenChange} onDiscard={onDiscard} />,
     )
     await userEvent.click(screen.getByRole('button', { name: 'Discard my changes' }))
     expect(onOpenChange).toHaveBeenCalledWith(false)
@@ -53,12 +43,7 @@ describe('DiscardChangesDialog', () => {
     const onOpenChange = vi.fn()
     const onDiscard = vi.fn()
     renderWithIntl(
-      <DiscardChangesDialog
-        {...PROPS}
-        open
-        onOpenChange={onOpenChange}
-        onDiscard={onDiscard}
-      />,
+      <DiscardChangesDialog {...PROPS} open onOpenChange={onOpenChange} onDiscard={onDiscard} />,
     )
     await userEvent.click(screen.getByRole('button', { name: 'Back to the form' }))
     expect(onOpenChange).toHaveBeenCalledWith(false)
@@ -67,12 +52,7 @@ describe('DiscardChangesDialog', () => {
 
   it('does not render when closed', () => {
     renderWithIntl(
-      <DiscardChangesDialog
-        {...PROPS}
-        open={false}
-        onOpenChange={vi.fn()}
-        onDiscard={vi.fn()}
-      />,
+      <DiscardChangesDialog {...PROPS} open={false} onOpenChange={vi.fn()} onDiscard={vi.fn()} />,
     )
     expect(screen.queryByText('Discard changes?')).not.toBeInTheDocument()
   })

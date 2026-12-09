@@ -17,7 +17,9 @@ const ACCESS_TOKEN_KEY = 'keimelion_access_token'
 const REFRESH_TOKEN_KEY = 'keimelion_refresh_token'
 
 function readSessionCookie(): string | null {
-  const match = document.cookie.split('; ').find((entry) => entry.startsWith(`${SESSION_COOKIE_NAME}=`))
+  const match = document.cookie
+    .split('; ')
+    .find((entry) => entry.startsWith(`${SESSION_COOKIE_NAME}=`))
   if (!match) return null
   const value = match.split('=')[1] ?? ''
   return value === '' ? null : value

@@ -16,7 +16,10 @@ import {
 } from '@/components/ui/form'
 import { Input } from '@/components/ui/input'
 import { Switch } from '@/components/ui/switch'
-import { createOccasionTypeInputSchema, type CreateOccasionTypeInput } from '@/features/occasion-types/occasion-types.input-schemas'
+import {
+  createOccasionTypeInputSchema,
+  type CreateOccasionTypeInput,
+} from '@/features/occasion-types/occasion-types.input-schemas'
 import { LOCALES, DEFAULT_LOCALE, LOCALE_NATIVE_NAMES } from '@/lib/i18n/locale'
 import { useTranslate } from '@/lib/i18n/use-translate'
 import { useAutoSlug } from '@/lib/use-auto-slug'
@@ -29,14 +32,20 @@ type OccasionTypeFormProps =
   | {
       mode: 'create'
       initialValues?: never
-      onSubmit: (values: OccasionTypeFormValues, setError: UseFormSetError<OccasionTypeFormValues>) => void
+      onSubmit: (
+        values: OccasionTypeFormValues,
+        setError: UseFormSetError<OccasionTypeFormValues>,
+      ) => void
       onDirtyChange: (isDirty: boolean) => void
       isPending: boolean
     }
   | {
       mode: 'edit'
       initialValues: OccasionTypeFormValues
-      onSubmit: (values: OccasionTypeFormValues, setError: UseFormSetError<OccasionTypeFormValues>) => void
+      onSubmit: (
+        values: OccasionTypeFormValues,
+        setError: UseFormSetError<OccasionTypeFormValues>,
+      ) => void
       onDirtyChange: (isDirty: boolean) => void
       isPending: boolean
     }
@@ -119,7 +128,9 @@ export function OccasionTypeForm(props: OccasionTypeFormProps): React.JSX.Elemen
                 />
               </FormControl>
               {isEdit ? (
-                <FormDescription>{t('occasion_types.form.slug_description_disabled')}</FormDescription>
+                <FormDescription>
+                  {t('occasion_types.form.slug_description_disabled')}
+                </FormDescription>
               ) : (
                 <FormMessage />
               )}
@@ -198,7 +209,9 @@ export function OccasionTypeForm(props: OccasionTypeFormProps): React.JSX.Elemen
               render={({ field }) => (
                 <FormItem>
                   <FormLabel required={locale === DEFAULT_LOCALE}>
-                    {t('occasion_types.form.label_for_locale', { locale: LOCALE_NATIVE_NAMES[locale] })}
+                    {t('occasion_types.form.label_for_locale', {
+                      locale: LOCALE_NATIVE_NAMES[locale],
+                    })}
                   </FormLabel>
                   <FormControl>
                     <Input

@@ -17,7 +17,11 @@ import {
 } from '@/components/ui/form'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
-import { MAX_CATEGORIES_PER_ITEM, MAX_TAG_NAME_LENGTH, MAX_TAGS_PER_RESOURCE } from '@keimelion/sdk/schemas'
+import {
+  MAX_CATEGORIES_PER_ITEM,
+  MAX_TAG_NAME_LENGTH,
+  MAX_TAGS_PER_RESOURCE,
+} from '@keimelion/sdk/schemas'
 import {
   createItemInputSchema,
   editItemFormResolverSchema,
@@ -34,10 +38,7 @@ import { CategoriesPicker } from '@/features/items/components/item-form/categori
 import { TagsPicker } from '@/features/items/components/item-form/tags-picker'
 import { ItemSourceEditorRowShell } from '@/features/items/components/item-source-editor-row'
 import { ItemSourceFields } from '@/features/items/components/item-source-fields'
-import {
-  ItemSourceSummary,
-  resolveShopName,
-} from '@/features/items/components/item-source-summary'
+import { ItemSourceSummary, resolveShopName } from '@/features/items/components/item-source-summary'
 import { ItemSourcesRecap } from '@/features/items/components/item-sources-recap'
 import { useTranslate } from '@/lib/i18n/use-translate'
 import type { AdminItemDetailParsed, ItemSourceDetailParsed } from '@keimelion/sdk/schemas'
@@ -50,7 +51,10 @@ export type ItemFormEditValues = UpdateItemInput
 type ItemFormProps =
   | {
       mode: 'create'
-      onSubmit: (values: ItemFormCreateValues, setError: UseFormSetError<ItemFormCreateValues>) => void
+      onSubmit: (
+        values: ItemFormCreateValues,
+        setError: UseFormSetError<ItemFormCreateValues>,
+      ) => void
       onDirtyChange: (isDirty: boolean) => void
       isPending: boolean
     }
@@ -287,7 +291,9 @@ export function ItemForm(props: ItemFormProps): React.JSX.Element {
               <FormControl>
                 <CategoriesPicker
                   value={field.value ?? []}
-                  onChange={(nextIds) => { field.onChange(nextIds) }}
+                  onChange={(nextIds) => {
+                    field.onChange(nextIds)
+                  }}
                   disabled={isPending}
                   max={MAX_CATEGORIES_PER_ITEM}
                 />
@@ -309,7 +315,9 @@ export function ItemForm(props: ItemFormProps): React.JSX.Element {
               <FormControl>
                 <TagsPicker
                   value={field.value ?? []}
-                  onChange={(nextTags) => { field.onChange(nextTags) }}
+                  onChange={(nextTags) => {
+                    field.onChange(nextTags)
+                  }}
                   disabled={isPending}
                   max={MAX_TAGS_PER_RESOURCE}
                   maxNameLength={MAX_TAG_NAME_LENGTH}
@@ -360,8 +368,12 @@ export function ItemForm(props: ItemFormProps): React.JSX.Element {
                       editLabel={t('items.form.source_edit_tooltip')}
                       removeLabel={t('items.form.sources_remove_tooltip')}
                       removeDisabledLabel={t('items.form.sources_remove_last_tooltip')}
-                      onEdit={() => { uncollapseSourceRow(field.id) }}
-                      onRemove={() => { handleRemoveSourceRow(index, field.id) }}
+                      onEdit={() => {
+                        uncollapseSourceRow(field.id)
+                      }}
+                      onRemove={() => {
+                        handleRemoveSourceRow(index, field.id)
+                      }}
                     />
                   )
                 }
@@ -373,7 +385,9 @@ export function ItemForm(props: ItemFormProps): React.JSX.Element {
                     canRemove={canRemoveSource}
                     isPending={isPending}
                     removeLabel={removeLabel}
-                    onRemove={() => { handleRemoveSourceRow(index, field.id) }}
+                    onRemove={() => {
+                      handleRemoveSourceRow(index, field.id)
+                    }}
                   >
                     <ItemSourceFields<ItemFormCreateValues>
                       namePrefix={`sources.${String(index)}` as `sources.${number}`}
@@ -387,7 +401,9 @@ export function ItemForm(props: ItemFormProps): React.JSX.Element {
                         type="button"
                         size="sm"
                         disabled={isPending}
-                        onClick={() => { void handleValidateSourceRow(index, field.id) }}
+                        onClick={() => {
+                          void handleValidateSourceRow(index, field.id)
+                        }}
                       >
                         {t('items.form.source_validate_button')}
                       </Button>
@@ -402,7 +418,9 @@ export function ItemForm(props: ItemFormProps): React.JSX.Element {
               size="sm"
               variant="outline"
               className="self-start"
-              onClick={() => { sourcesArray.append(EMPTY_ITEM_SOURCE_INPUT) }}
+              onClick={() => {
+                sourcesArray.append(EMPTY_ITEM_SOURCE_INPUT)
+              }}
               disabled={isPending}
             >
               <Plus className="mr-2 h-4 w-4" />

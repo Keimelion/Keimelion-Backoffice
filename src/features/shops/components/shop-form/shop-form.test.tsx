@@ -34,12 +34,7 @@ beforeEach(() => {
 describe('ShopForm (create mode)', () => {
   it('renders slug, name, domain, logo, sort order and switches', () => {
     renderWithQueryClient(
-      <ShopForm
-        mode="create"
-        onSubmit={vi.fn()}
-        onDirtyChange={vi.fn()}
-        isPending={false}
-      />,
+      <ShopForm mode="create" onSubmit={vi.fn()} onDirtyChange={vi.fn()} isPending={false} />,
     )
     expect(screen.getByText('Slug')).toBeInTheDocument()
     expect(screen.getByText('Name')).toBeInTheDocument()
@@ -52,24 +47,14 @@ describe('ShopForm (create mode)', () => {
 
   it('keeps the submit button disabled while required fields are missing', () => {
     renderWithQueryClient(
-      <ShopForm
-        mode="create"
-        onSubmit={vi.fn()}
-        onDirtyChange={vi.fn()}
-        isPending={false}
-      />,
+      <ShopForm mode="create" onSubmit={vi.fn()} onDirtyChange={vi.fn()} isPending={false} />,
     )
     expect(screen.getByRole('button', { name: /create/i })).toBeDisabled()
   })
 
   it('enables the submit button once slug and name are set', async () => {
     renderWithQueryClient(
-      <ShopForm
-        mode="create"
-        onSubmit={vi.fn()}
-        onDirtyChange={vi.fn()}
-        isPending={false}
-      />,
+      <ShopForm mode="create" onSubmit={vi.fn()} onDirtyChange={vi.fn()} isPending={false} />,
     )
     await userEvent.type(screen.getByPlaceholderText('amazon'), 'amazon')
     await userEvent.type(screen.getByPlaceholderText('Amazon'), 'Amazon')
@@ -79,18 +64,11 @@ describe('ShopForm (create mode)', () => {
   })
 
   it('surfaces a field-level error when setError is called on domain (409 pattern)', async () => {
-    const onSubmit = vi.fn(
-      (_values: ShopFormValues, setError: UseFormSetError<ShopFormValues>) => {
-        setError('domain', { message: 'This domain is already in use.' })
-      },
-    )
+    const onSubmit = vi.fn((_values: ShopFormValues, setError: UseFormSetError<ShopFormValues>) => {
+      setError('domain', { message: 'This domain is already in use.' })
+    })
     renderWithQueryClient(
-      <ShopForm
-        mode="create"
-        onSubmit={onSubmit}
-        onDirtyChange={vi.fn()}
-        isPending={false}
-      />,
+      <ShopForm mode="create" onSubmit={onSubmit} onDirtyChange={vi.fn()} isPending={false} />,
     )
     await userEvent.type(screen.getByPlaceholderText('amazon'), 'amazon')
     await userEvent.type(screen.getByPlaceholderText('Amazon'), 'Amazon')
@@ -103,12 +81,7 @@ describe('ShopForm (create mode)', () => {
   it('reports dirty state via onDirtyChange as the user types', async () => {
     const onDirtyChange = vi.fn()
     renderWithQueryClient(
-      <ShopForm
-        mode="create"
-        onSubmit={vi.fn()}
-        onDirtyChange={onDirtyChange}
-        isPending={false}
-      />,
+      <ShopForm mode="create" onSubmit={vi.fn()} onDirtyChange={onDirtyChange} isPending={false} />,
     )
     expect(onDirtyChange).toHaveBeenLastCalledWith(false)
     await userEvent.type(screen.getByPlaceholderText('amazon'), 'a')
@@ -238,12 +211,7 @@ describe('ShopForm (disabling affiliation)', () => {
 
   it('does not prompt in create mode', async () => {
     renderWithQueryClient(
-      <ShopForm
-        mode="create"
-        onSubmit={vi.fn()}
-        onDirtyChange={vi.fn()}
-        isPending={false}
-      />,
+      <ShopForm mode="create" onSubmit={vi.fn()} onDirtyChange={vi.fn()} isPending={false} />,
     )
     const affiliatedSwitch = screen.getByRole('switch', { name: 'Affiliated program' })
     await userEvent.click(affiliatedSwitch)

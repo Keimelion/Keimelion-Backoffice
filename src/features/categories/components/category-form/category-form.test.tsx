@@ -59,12 +59,7 @@ beforeEach(() => {
 describe('CategoryForm (create mode)', () => {
   it('renders name (both locales), slug, and parent fields', () => {
     renderWithQueryClient(
-      <CategoryForm
-        mode="create"
-        onSubmit={vi.fn()}
-        onDirtyChange={vi.fn()}
-        isPending={false}
-      />,
+      <CategoryForm mode="create" onSubmit={vi.fn()} onDirtyChange={vi.fn()} isPending={false} />,
     )
     expect(screen.getByText('Name (English)')).toBeInTheDocument()
     expect(screen.getByText('Name (French)')).toBeInTheDocument()
@@ -74,24 +69,14 @@ describe('CategoryForm (create mode)', () => {
 
   it('keeps submit disabled while required fields are missing', () => {
     renderWithQueryClient(
-      <CategoryForm
-        mode="create"
-        onSubmit={vi.fn()}
-        onDirtyChange={vi.fn()}
-        isPending={false}
-      />,
+      <CategoryForm mode="create" onSubmit={vi.fn()} onDirtyChange={vi.fn()} isPending={false} />,
     )
     expect(screen.getByRole('button', { name: /create/i })).toBeDisabled()
   })
 
   it('enables submit once names (both locales) and slug are set', async () => {
     renderWithQueryClient(
-      <CategoryForm
-        mode="create"
-        onSubmit={vi.fn()}
-        onDirtyChange={vi.fn()}
-        isPending={false}
-      />,
+      <CategoryForm mode="create" onSubmit={vi.fn()} onDirtyChange={vi.fn()} isPending={false} />,
     )
     await userEvent.type(screen.getByPlaceholderText('Electronics'), 'Phones')
     await userEvent.type(screen.getByPlaceholderText('Électronique'), 'Téléphones')
@@ -103,12 +88,7 @@ describe('CategoryForm (create mode)', () => {
 
   it('hides depth-2 options from the parent dropdown', async () => {
     renderWithQueryClient(
-      <CategoryForm
-        mode="create"
-        onSubmit={vi.fn()}
-        onDirtyChange={vi.fn()}
-        isPending={false}
-      />,
+      <CategoryForm mode="create" onSubmit={vi.fn()} onDirtyChange={vi.fn()} isPending={false} />,
     )
     await waitFor(() => {
       expect(screen.getByText('Parent category')).toBeInTheDocument()
@@ -145,12 +125,7 @@ describe('CategoryForm (create mode)', () => {
       },
     )
     renderWithQueryClient(
-      <CategoryForm
-        mode="create"
-        onSubmit={onSubmit}
-        onDirtyChange={vi.fn()}
-        isPending={false}
-      />,
+      <CategoryForm mode="create" onSubmit={onSubmit} onDirtyChange={vi.fn()} isPending={false} />,
     )
     await userEvent.type(screen.getByPlaceholderText('Electronics'), 'Phones')
     await userEvent.type(screen.getByPlaceholderText('Électronique'), 'Téléphones')

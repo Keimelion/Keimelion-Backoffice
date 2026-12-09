@@ -48,7 +48,10 @@ interface UserFormValues extends Omit<UserFormCreateValues, 'role'> {
 type UserFormProps =
   | {
       mode: 'create'
-      onSubmit: (values: UserFormCreateValues, setError: UseFormSetError<UserFormCreateValues>) => void
+      onSubmit: (
+        values: UserFormCreateValues,
+        setError: UseFormSetError<UserFormCreateValues>,
+      ) => void
       onDirtyChange: (isDirty: boolean) => void
       isPending: boolean
     }

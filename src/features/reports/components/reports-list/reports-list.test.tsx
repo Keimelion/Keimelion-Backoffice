@@ -94,7 +94,10 @@ describe('ReportsList', () => {
     mockReports([])
     render(<ReportsList />)
     await userEvent.click(screen.getByRole('button', { name: 'Pending' }))
-    expect(routerReplaceMock).toHaveBeenCalledWith(expect.stringContaining('status=all'), expect.anything())
+    expect(routerReplaceMock).toHaveBeenCalledWith(
+      expect.stringContaining('status=all'),
+      expect.anything(),
+    )
   })
 
   it('reads the status from the URL', () => {
@@ -104,7 +107,10 @@ describe('ReportsList', () => {
     expect(useAdminReports).toHaveBeenCalledWith(expect.objectContaining({ status: 'all' }))
     expect(screen.getByRole('button', { name: 'Pending' })).toHaveAttribute('aria-pressed', 'false')
     expect(screen.getByRole('button', { name: 'Upheld' })).toHaveAttribute('aria-pressed', 'false')
-    expect(screen.getByRole('button', { name: 'Dismissed' })).toHaveAttribute('aria-pressed', 'false')
+    expect(screen.getByRole('button', { name: 'Dismissed' })).toHaveAttribute(
+      'aria-pressed',
+      'false',
+    )
   })
 
   it('falls back to the target id when the snapshot has no label', () => {

@@ -101,7 +101,9 @@ const categoriesSchema = z
   .array(z.uuid({ message: CATEGORY_ID_INVALID_MESSAGE }))
   .max(MAX_CATEGORIES_PER_ITEM, { message: CATEGORIES_MAX_MESSAGE })
 
-const tagsSchema = z.array(resourceTagNameSchema).max(MAX_TAGS_PER_RESOURCE, { message: TAGS_MAX_MESSAGE })
+const tagsSchema = z
+  .array(resourceTagNameSchema)
+  .max(MAX_TAGS_PER_RESOURCE, { message: TAGS_MAX_MESSAGE })
 
 const imageFileSchema = z.file().nullable()
 

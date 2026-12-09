@@ -122,10 +122,9 @@ describe('useAdminReservations', () => {
   })
 
   it('is disabled and does not call fetch when enabled is false', async () => {
-    const { result } = renderHook(
-      () => useAdminReservations({ page: 1 }, { enabled: false }),
-      { wrapper: createQueryClientWrapper() },
-    )
+    const { result } = renderHook(() => useAdminReservations({ page: 1 }, { enabled: false }), {
+      wrapper: createQueryClientWrapper(),
+    })
     await waitFor(() => {
       expect(result.current.fetchStatus).toBe('idle')
     })

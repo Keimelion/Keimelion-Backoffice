@@ -1,13 +1,7 @@
 import { describe, expect, it, vi, beforeEach } from 'vitest'
 import { createApiMock, type ApiMock } from '@/test/api-mock'
 import { HttpStatus } from '@keimelion/sdk/enums'
-import {
-  createItem,
-  deleteItem,
-  fetchAdminItem,
-  listAdminItems,
-  updateItem,
-} from './items.api'
+import { createItem, deleteItem, fetchAdminItem, listAdminItems, updateItem } from './items.api'
 import { ApiError } from '@keimelion/sdk/client'
 
 const MOCK_SOURCE = {
@@ -107,7 +101,9 @@ describe('fetchAdminItem', () => {
   })
 
   it('returns the item on success', async () => {
-    mock.onGet('/admin/items/aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa').reply(HttpStatus.OK, { item: MOCK_ITEM_DETAIL })
+    mock
+      .onGet('/admin/items/aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa')
+      .reply(HttpStatus.OK, { item: MOCK_ITEM_DETAIL })
     const item = await fetchAdminItem('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa')
     expect(item.id).toBe('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa')
   })
@@ -122,11 +118,14 @@ describe('createItem', () => {
 
   it('returns the created item on success', async () => {
     mock.onPost('/admin/items').reply(HttpStatus.CREATED, { item: MOCK_ITEM })
-    const item = await createItem({
-      name: 'Blanket',
-      description: null,
-      sources: [{ shopId: null, sourceUrl: null, price: null }],
-    }, null)
+    const item = await createItem(
+      {
+        name: 'Blanket',
+        description: null,
+        sources: [{ shopId: null, sourceUrl: null, price: null }],
+      },
+      null,
+    )
     expect(item.name).toBe('Blanket')
   })
 
@@ -138,12 +137,15 @@ describe('createItem', () => {
       expect(parsed.categories).toEqual([CATEGORY_ONE, CATEGORY_TWO])
       return [HttpStatus.CREATED, { item: MOCK_ITEM }]
     })
-    await createItem({
-      name: 'Blanket',
-      description: null,
-      sources: [{ shopId: null, sourceUrl: null, price: null }],
-      categories: [CATEGORY_ONE, CATEGORY_TWO],
-    }, null)
+    await createItem(
+      {
+        name: 'Blanket',
+        description: null,
+        sources: [{ shopId: null, sourceUrl: null, price: null }],
+        categories: [CATEGORY_ONE, CATEGORY_TWO],
+      },
+      null,
+    )
   })
 
   it('throws ApiError on 422', async () => {
@@ -152,11 +154,14 @@ describe('createItem', () => {
       message: 'Validation failed',
     })
     await expect(
-      createItem({
-        name: 'x',
-        description: null,
-        sources: [{ shopId: null, sourceUrl: null, price: null }],
-      }, null),
+      createItem(
+        {
+          name: 'x',
+          description: null,
+          sources: [{ shopId: null, sourceUrl: null, price: null }],
+        },
+        null,
+      ),
     ).rejects.toBeInstanceOf(ApiError)
   })
 })
@@ -185,7 +190,9 @@ describe('createItem with an image file', () => {
       {
         name: 'Blanket',
         description: null,
-        sources: [{ shopId: null, sourceUrl: 'https://example.com/p', price: null, currency: 'EUR' }],
+        sources: [
+          { shopId: null, sourceUrl: 'https://example.com/p', price: null, currency: 'EUR' },
+        ],
       },
       image,
     )
@@ -263,7 +270,9 @@ describe('deleteItem', () => {
   })
 
   it('resolves on 200', async () => {
-    mock.onDelete('/admin/items/aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa').reply(HttpStatus.OK, { message: 'Item deleted' })
+    mock
+      .onDelete('/admin/items/aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa')
+      .reply(HttpStatus.OK, { message: 'Item deleted' })
     await expect(deleteItem('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa')).resolves.toBeUndefined()
   })
 
@@ -272,6 +281,8 @@ describe('deleteItem', () => {
       code: 'CONFLICT',
       message: 'Item referenced by list_items',
     })
-    await expect(deleteItem('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa')).rejects.toBeInstanceOf(ApiError)
+    await expect(deleteItem('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa')).rejects.toBeInstanceOf(
+      ApiError,
+    )
   })
 })

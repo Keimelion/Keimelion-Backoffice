@@ -36,7 +36,10 @@ interface ListItemFixtureOptions {
   displayCurrency?: string
 }
 
-function listItemWithPrices(prices: (string | null)[], options: ListItemFixtureOptions = {}): {
+function listItemWithPrices(
+  prices: (string | null)[],
+  options: ListItemFixtureOptions = {},
+): {
   id: string
   listId: string
   itemId: string
@@ -114,7 +117,10 @@ function listItemWithPrices(prices: (string | null)[], options: ListItemFixtureO
   }
 }
 
-function mockListItemsResult(data: ReturnType<typeof listItemWithPrices>[], total = data.length): void {
+function mockListItemsResult(
+  data: ReturnType<typeof listItemWithPrices>[],
+  total = data.length,
+): void {
   vi.mocked(useAdminListItems).mockReturnValue({
     data: {
       items: data,
@@ -156,9 +162,7 @@ describe('ListItemsSubTable', () => {
   })
 
   it('shows the empty-price state when averagePrice is null', () => {
-    mockListItemsResult([
-      listItemWithPrices(['10.00'], { averagePrice: null }),
-    ])
+    mockListItemsResult([listItemWithPrices(['10.00'], { averagePrice: null })])
     render(<ListItemsSubTable listId={LIST_ID} />)
     expect(screen.getByText('No priced source')).toBeInTheDocument()
   })

@@ -1,12 +1,7 @@
 import { describe, expect, it, vi, beforeEach } from 'vitest'
 import { createApiMock, type ApiMock } from '@/test/api-mock'
 import { HttpStatus } from '@keimelion/sdk/enums'
-import {
-  createShop,
-  deleteShop,
-  listAdminShops,
-  updateShop,
-} from './admin-shops.api'
+import { createShop, deleteShop, listAdminShops, updateShop } from './admin-shops.api'
 import { ApiError } from '@keimelion/sdk/client'
 
 const MOCK_SHOP = {
@@ -72,7 +67,6 @@ describe('listAdminShops', () => {
 
     await listAdminShops({ page: 1, limit: 20 })
   })
-
 })
 
 describe('createShop', () => {
@@ -141,7 +135,9 @@ describe('updateShop', () => {
       code: 'CONFLICT',
       message: 'Domain already exists',
     })
-    await expect(updateShop('cccccccc-cccc-4ccc-8ccc-cccccccccccc', { domain: 'x.com' })).rejects.toBeInstanceOf(ApiError)
+    await expect(
+      updateShop('cccccccc-cccc-4ccc-8ccc-cccccccccccc', { domain: 'x.com' }),
+    ).rejects.toBeInstanceOf(ApiError)
   })
 })
 

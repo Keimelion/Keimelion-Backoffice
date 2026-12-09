@@ -2,13 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
-import {
-  DndContext,
-  PointerSensor,
-  useSensor,
-  useSensors,
-  type DragEndEvent,
-} from '@dnd-kit/core'
+import { DndContext, PointerSensor, useSensor, useSensors, type DragEndEvent } from '@dnd-kit/core'
 import {
   SortableContext,
   arrayMove,
@@ -117,15 +111,8 @@ export function DataTable<TRow extends DataTableBaseRow>({
   if (error) {
     return (
       <div className="rounded-lg border border-destructive/50 bg-destructive/5 px-6 py-4">
-        <p className="text-sm font-medium text-destructive">
-          {error.message}
-        </p>
-        <Button
-          variant="outline"
-          size="sm"
-          className="mt-3"
-          onClick={onRetry}
-        >
+        <p className="text-sm font-medium text-destructive">{error.message}</p>
+        <Button variant="outline" size="sm" className="mt-3" onClick={onRetry}>
           {t('common.actions.retry')}
         </Button>
       </div>
@@ -135,7 +122,12 @@ export function DataTable<TRow extends DataTableBaseRow>({
   return (
     <div className="overflow-hidden rounded-lg border border-border">
       {toolbar !== undefined ? (
-        <div className={cn('border-b border-border px-4 py-3', isReorderMode ? 'bg-primary/5' : 'bg-muted/30')}>
+        <div
+          className={cn(
+            'border-b border-border px-4 py-3',
+            isReorderMode ? 'bg-primary/5' : 'bg-muted/30',
+          )}
+        >
           {toolbar}
         </div>
       ) : null}
@@ -151,7 +143,9 @@ export function DataTable<TRow extends DataTableBaseRow>({
                     {column.sortable === true && !isReorderMode ? (
                       <button
                         type="button"
-                        onClick={() => { cycleSort(sortField) }}
+                        onClick={() => {
+                          cycleSort(sortField)
+                        }}
                         aria-label={t('common.table.sort_by', { column: column.header })}
                         className="flex cursor-pointer items-center gap-1 text-xs font-medium uppercase tracking-wide"
                       >
@@ -167,30 +161,26 @@ export function DataTable<TRow extends DataTableBaseRow>({
             </TableRow>
           </TableHeader>
           <TableBody>
-            {isLoading ? (
-              renderSkeletonRows(displayedColumns, skeletonRowCount)
-            ) : (
-              renderDataRows({
-                columns: displayedColumns,
-                data,
-                emptyLabel,
-                getRowClassName,
-                getRowLabel,
-                isDraggable,
-                renderExpandedRow,
-                isRowExpanded,
-                onRowClick,
-                sortableIds,
-                t,
-              })
-            )}
+            {isLoading
+              ? renderSkeletonRows(displayedColumns, skeletonRowCount)
+              : renderDataRows({
+                  columns: displayedColumns,
+                  data,
+                  emptyLabel,
+                  getRowClassName,
+                  getRowLabel,
+                  isDraggable,
+                  renderExpandedRow,
+                  isRowExpanded,
+                  onRowClick,
+                  sortableIds,
+                  t,
+                })}
           </TableBody>
         </Table>
       </DndContext>
       {footer !== undefined ? (
-        <div className="border-t border-border bg-muted/30 px-4 py-3">
-          {footer}
-        </div>
+        <div className="border-t border-border bg-muted/30 px-4 py-3">{footer}</div>
       ) : null}
     </div>
   )
@@ -247,7 +237,10 @@ function renderDataRows<TRow extends DataTableBaseRow>({
   if (data.length === 0) {
     return (
       <TableRow>
-        <TableCell colSpan={columns.length} className="py-8 text-center text-sm text-muted-foreground">
+        <TableCell
+          colSpan={columns.length}
+          className="py-8 text-center text-sm text-muted-foreground"
+        >
           {emptyLabel}
         </TableCell>
       </TableRow>
@@ -308,14 +301,10 @@ function DataTableRow<TRow extends DataTableBaseRow>({
   onClick,
   t,
 }: DataTableRowProps<TRow>): React.JSX.Element {
-  const {
-    attributes,
-    listeners,
-    setNodeRef,
-    transform,
-    transition,
-    isDragging,
-  } = useSortable({ id: row.id, disabled: !isDraggable })
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
+    id: row.id,
+    disabled: !isDraggable,
+  })
 
   const style: React.CSSProperties = {
     transform: CSS.Transform.toString(transform),
@@ -336,8 +325,12 @@ function DataTableRow<TRow extends DataTableBaseRow>({
       return
     }
     if (!shouldRenderExpanded) return
-    const timer = setTimeout(() => { setShouldRenderExpanded(false) }, EXPANSION_ANIMATION_MS)
-    return () => { clearTimeout(timer) }
+    const timer = setTimeout(() => {
+      setShouldRenderExpanded(false)
+    }, EXPANSION_ANIMATION_MS)
+    return () => {
+      clearTimeout(timer)
+    }
   }, [isExpanded, shouldRenderExpanded])
 
   return (
@@ -392,7 +385,9 @@ function DataTableRow<TRow extends DataTableBaseRow>({
             >
               <div className="overflow-hidden">
                 {shouldRenderExpanded ? (
-                  <div key={openEpoch} className="px-4 py-3">{expandedContent}</div>
+                  <div key={openEpoch} className="px-4 py-3">
+                    {expandedContent}
+                  </div>
                 ) : null}
               </div>
             </div>

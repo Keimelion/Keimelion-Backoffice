@@ -57,7 +57,11 @@ export function getStoredUser(): UserDetailParsed | null {
   }
 }
 
-export function saveSession(accessToken: string, refreshToken: string, user: UserDetailParsed): void {
+export function saveSession(
+  accessToken: string,
+  refreshToken: string,
+  user: UserDetailParsed,
+): void {
   localStorage.setItem(ACCESS_TOKEN_KEY, accessToken)
   localStorage.setItem(REFRESH_TOKEN_KEY, refreshToken)
   localStorage.setItem(STORED_USER_KEY, JSON.stringify(user))

@@ -80,7 +80,10 @@ describe('PersonalInfoForm', () => {
   })
 
   it('uploads the selected avatar file through updateMe', async () => {
-    vi.stubGlobal('URL', Object.assign(URL, { createObjectURL: vi.fn(() => 'blob:avatar'), revokeObjectURL: vi.fn() }))
+    vi.stubGlobal(
+      'URL',
+      Object.assign(URL, { createObjectURL: vi.fn(() => 'blob:avatar'), revokeObjectURL: vi.fn() }),
+    )
     vi.mocked(updateMe).mockResolvedValue(BASE_USER)
     const avatar = new File(['content'], 'avatar.png', { type: 'image/png' })
 
@@ -94,9 +97,17 @@ describe('PersonalInfoForm', () => {
   })
 
   it('surfaces a rejected image type as an inline avatar error', async () => {
-    vi.stubGlobal('URL', Object.assign(URL, { createObjectURL: vi.fn(() => 'blob:avatar'), revokeObjectURL: vi.fn() }))
+    vi.stubGlobal(
+      'URL',
+      Object.assign(URL, { createObjectURL: vi.fn(() => 'blob:avatar'), revokeObjectURL: vi.fn() }),
+    )
     vi.mocked(updateMe).mockRejectedValue(
-      new ApiError({ code: ErrorCode.INVALID_IMAGE_TYPE, message: 'Invalid image type', status: 400, metadata: {} }),
+      new ApiError({
+        code: ErrorCode.INVALID_IMAGE_TYPE,
+        message: 'Invalid image type',
+        status: 400,
+        metadata: {},
+      }),
     )
     const avatar = new File(['content'], 'avatar.png', { type: 'image/png' })
 
@@ -130,7 +141,12 @@ describe('PersonalInfoForm', () => {
 
   it('surfaces a 409 as a username conflict error', async () => {
     vi.mocked(updateMe).mockRejectedValue(
-      new ApiError({ code: ErrorCode.CONFLICT, message: 'Conflict', status: HttpStatus.CONFLICT, metadata: {} }),
+      new ApiError({
+        code: ErrorCode.CONFLICT,
+        message: 'Conflict',
+        status: HttpStatus.CONFLICT,
+        metadata: {},
+      }),
     )
 
     renderForm()
@@ -146,7 +162,12 @@ describe('PersonalInfoForm', () => {
 
   it('maps API 422 issues to the matching fields', async () => {
     vi.mocked(updateMe).mockRejectedValue(
-      new ApiError({ code: ErrorCode.UNPROCESSABLE_ENTITY, message: 'Validation failed', status: HttpStatus.UNPROCESSABLE_ENTITY, metadata: { issues: [{ path: 'username', message: 'Not allowed.', code: 'custom' }] } }),
+      new ApiError({
+        code: ErrorCode.UNPROCESSABLE_ENTITY,
+        message: 'Validation failed',
+        status: HttpStatus.UNPROCESSABLE_ENTITY,
+        metadata: { issues: [{ path: 'username', message: 'Not allowed.', code: 'custom' }] },
+      }),
     )
 
     renderForm()
