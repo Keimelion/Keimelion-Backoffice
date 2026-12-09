@@ -12,6 +12,10 @@ build/
 playwright-report/
 test-results/
 
+# Local @keimelion/sdk linking (npx yalc link @keimelion/sdk)
+.yalc/
+yalc.lock
+
 # env
 .env
 .env.local
