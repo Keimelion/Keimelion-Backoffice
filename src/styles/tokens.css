@@ -36,6 +36,10 @@
   --input: var(--stone-200);
   --ring: var(--brand-amber);
 
+  --chart-series: #257de0;
+  --chart-trend-up: #008a17;
+  --chart-trend-down: #dc2626;
+
   --radius: 0.5rem;
 }
 
@@ -59,4 +63,7 @@
   --border: var(--stone-800);
   --input: var(--stone-800);
   --ring: var(--brand-amber);
+  --chart-series: #338ced;
+  --chart-trend-up: #0aac23;
+  --chart-trend-down: #eb6263;
 }

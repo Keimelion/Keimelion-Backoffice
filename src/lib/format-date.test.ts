@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatDate, formatIsoDate } from './format-date'
+import { formatDate, formatIsoDate, formatIsoDayMonth } from './format-date'
 
 describe('formatDate', () => {
   it('formats a known ISO string as dd/MM/yyyy', () => {
@@ -14,5 +14,11 @@ describe('formatDate', () => {
 describe('formatIsoDate', () => {
   it('formats a YYYY-MM-DD calendar day as dd/MM/yyyy without shifting it to the local zone', () => {
     expect(formatIsoDate('2026-12-08')).toBe('08/12/2026')
+  })
+})
+
+describe('formatIsoDayMonth', () => {
+  it('formats a YYYY-MM-DD calendar day as dd/MM in UTC', () => {
+    expect(formatIsoDayMonth('2026-01-01')).toBe('01/01')
   })
 })

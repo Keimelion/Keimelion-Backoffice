@@ -26,6 +26,9 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+  --color-chart-series: var(--chart-series);
+  --color-chart-trend-up: var(--chart-trend-up);
+  --color-chart-trend-down: var(--chart-trend-down);
 
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);

@@ -100,6 +100,32 @@ describe('DailyStatsOverview', () => {
     expect(screen.queryByText(/Not computed yet/)).not.toBeInTheDocument()
   })
 
+  it('shows the trend of each counter against the 7 days before yesterday', () => {
+    const baseline = { ...YESTERDAY_STATS, date: '2026-12-07', newUsers: 2, itemsCreated: 1250 }
+    mockStatsResult({ data: [YESTERDAY_STATS, baseline], isSuccess: true })
+    renderWithQueryClient(<DailyStatsOverview />)
+
+    expect(within(getKpiCard('New users')).getByText('+100% vs 7-day average')).toBeInTheDocument()
+    expect(within(getKpiCard('Items created')).getByText('0% vs 7-day average')).toBeInTheDocument()
+  })
+
+  it('selects new users in the chart by default and switches counter on card click', async () => {
+    const user = userEvent.setup()
+    mockStatsResult({ data: [YESTERDAY_STATS, OLDER_STATS], isSuccess: true })
+    renderWithQueryClient(<DailyStatsOverview />)
+
+    expect(screen.getByRole('heading', { name: 'New users — last 30 days' })).toBeInTheDocument()
+    expect(getKpiCard('New users')).toHaveAttribute('aria-pressed', 'true')
+
+    await user.click(getKpiCard('Gifts reserved'))
+
+    expect(
+      screen.getByRole('heading', { name: 'Gifts reserved — last 30 days' }),
+    ).toBeInTheDocument()
+    expect(getKpiCard('Gifts reserved')).toHaveAttribute('aria-pressed', 'true')
+    expect(getKpiCard('New users')).toHaveAttribute('aria-pressed', 'false')
+  })
+
   it('shows a not computed yet state instead of zeros when yesterday has no row', () => {
     mockStatsResult({ data: [OLDER_STATS], isSuccess: true })
     renderWithQueryClient(<DailyStatsOverview />)
