@@ -41,6 +41,7 @@ const MOCK_LIST = {
   slug: 'birthday',
   description: null,
   listStatus: 'active' as const,
+  visibility: 'public' as const,
   occasionTypeId: null,
   owner: null,
   tags: [],

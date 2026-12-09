@@ -51,6 +51,7 @@ const MOCK_LIST = {
   slug: 'birthday-wishlist',
   description: 'For my birthday',
   listStatus: 'active' as const,
+  visibility: 'public' as const,
   occasionTypeId: OCCASION_TYPE_BIRTHDAY_ID,
   owner: null,
   tags: [{ id: 't-1', name: 'family', slug: 'family' }],
