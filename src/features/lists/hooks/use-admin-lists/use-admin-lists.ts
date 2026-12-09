@@ -8,7 +8,6 @@ import {
   deleteList,
   fetchAdminList,
   listAdminLists,
-  restoreList,
   updateList,
 } from '@/data-access/lists/lists.api'
 import type { ListListsQuery } from '@/features/lists/lists.input-schemas'
@@ -89,19 +88,6 @@ export function useDeleteList(): UseMutationResult<void, Error, string> {
     mutationFn: deleteList,
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: LISTS_QUERY_KEY })
-    },
-  })
-}
-
-export function useRestoreList(): UseMutationResult<AdminListDetailParsed, Error, string> {
-  const queryClient = useQueryClient()
-  return useMutation({
-    mutationFn: restoreList,
-    onSuccess: async (_data, id) => {
-      await Promise.all([
-        queryClient.invalidateQueries({ queryKey: LISTS_QUERY_KEY }),
-        queryClient.invalidateQueries({ queryKey: buildAdminListKey(id) }),
-      ])
     },
   })
 }
