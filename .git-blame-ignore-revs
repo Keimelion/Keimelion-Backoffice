@@ -1,0 +1,8 @@
+# Commits listed here are skipped by `git blame` (GitHub applies this file automatically).
+# Locally: git config blame.ignoreRevsFile .git-blame-ignore-revs
+#
+# Only add bulk changes with no behaviour change (reformat, mass rename). Use the SHA on dev,
+# i.e. the squash commit of the merged PR, never a feature-branch SHA.
+
+# chore: enforce Prettier automatically and reformat the codebase (KEI-250, #134)
+81ef0c1d3f0e354b083b94a7d8d4621d4c48f8ae
