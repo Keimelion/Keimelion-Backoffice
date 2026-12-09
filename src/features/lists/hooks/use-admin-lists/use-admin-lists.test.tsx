@@ -7,7 +7,6 @@ import {
   useAdminList,
   useAdminLists,
   useDeleteList,
-  useRestoreList,
   useUpdateList,
 } from './use-admin-lists'
 
@@ -17,7 +16,6 @@ vi.mock('@/data-access/lists/lists.api', () => ({
   fetchAdminList: vi.fn(),
   updateList: vi.fn(),
   deleteList: vi.fn(),
-  restoreList: vi.fn(),
   listAdminListItems: vi.fn(),
 }))
 
@@ -29,7 +27,6 @@ import {
   deleteList,
   fetchAdminList,
   listAdminLists,
-  restoreList,
   updateList,
 } from '@/data-access/lists/lists.api'
 
@@ -40,7 +37,6 @@ const MOCK_LIST = {
   title: 'Birthday',
   slug: 'birthday',
   description: null,
-  listStatus: 'active' as const,
   visibility: 'public' as const,
   occasionTypeId: null,
   owner: null,
@@ -49,7 +45,6 @@ const MOCK_LIST = {
   totalEstimatedPrice: null,
   displayCurrency: 'EUR' as const,
   eventDate: null,
-  deletedAt: null,
   createdAt: new Date('2024-01-01T00:00:00.000Z'),
   updatedAt: new Date('2024-01-01T00:00:00.000Z'),
 }
@@ -171,20 +166,5 @@ describe('useDeleteList', () => {
     })
     expect(deleteList).toHaveBeenCalled()
     expect(vi.mocked(deleteList).mock.calls[0]?.[0]).toBe(LIST_ID)
-  })
-})
-
-describe('useRestoreList', () => {
-  it('calls restoreList with the given id', async () => {
-    vi.mocked(restoreList).mockResolvedValue(MOCK_LIST)
-    const { result } = renderHook(() => useRestoreList(), {
-      wrapper: createQueryClientWrapper(),
-    })
-    result.current.mutate(LIST_ID)
-    await waitFor(() => {
-      expect(result.current.isSuccess).toBe(true)
-    })
-    expect(restoreList).toHaveBeenCalled()
-    expect(vi.mocked(restoreList).mock.calls[0]?.[0]).toBe(LIST_ID)
   })
 })

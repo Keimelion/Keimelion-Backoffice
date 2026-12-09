@@ -10,12 +10,14 @@ const report = buildReport({
   targetSnapshot: { title: 'Birthday', owner: { username: 'alice' }, listStatus: 'active' },
 })
 
+const LEGACY_LIST_STATUS_LABEL = 'Active'
+
 describe('ReportTargetSnapshot', () => {
-  it('shows the readable preview by default', () => {
+  it('shows the readable preview by default, without the legacy list status', () => {
     renderWithIntl(<ReportTargetSnapshot report={report} />)
     expect(screen.getByText('Birthday')).toBeInTheDocument()
     expect(screen.getByText('alice')).toBeInTheDocument()
-    expect(screen.getByText('Active')).toBeInTheDocument()
+    expect(screen.queryByText(LEGACY_LIST_STATUS_LABEL)).not.toBeInTheDocument()
     expect(screen.queryByText(/"listStatus"/)).not.toBeInTheDocument()
   })
 

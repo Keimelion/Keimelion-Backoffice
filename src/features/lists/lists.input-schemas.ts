@@ -1,5 +1,4 @@
 import { z } from 'zod'
-import { LIST_STATUS_VALUES } from '@keimelion/sdk/enums'
 import {
   LIST_SORT_FIELDS,
   MAX_LIST_TITLE_LENGTH,
@@ -23,7 +22,6 @@ export const listListsQuerySchema = z.object({
   ...basePaginationShape,
   id: z.uuid().optional(),
   search: z.string().trim().min(1).optional(),
-  listStatus: z.enum(LIST_STATUS_VALUES).optional(),
   occasionTypeId: z.uuid().optional(),
   ownerUserId: z.uuid().optional(),
   sort: z.enum(SORT_VALUES).optional(),

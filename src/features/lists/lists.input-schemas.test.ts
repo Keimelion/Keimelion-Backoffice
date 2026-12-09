@@ -20,13 +20,15 @@ describe('listListsQuerySchema', () => {
     expect(result.success).toBe(false)
   })
 
-  it('accepts a listStatus filter', () => {
-    const result = listListsQuerySchema.safeParse({ listStatus: 'active' })
+  it('drops the removed listStatus filter from a stale URL', () => {
+    const result = listListsQuerySchema.safeParse({ listStatus: 'deleted' })
     expect(result.success).toBe(true)
+    if (!result.success) return
+    expect(result.data).not.toHaveProperty('listStatus')
   })
 
-  it('rejects an unknown listStatus', () => {
-    const result = listListsQuerySchema.safeParse({ listStatus: 'unknown' })
+  it('rejects a sort on the removed listStatus field', () => {
+    const result = listListsQuerySchema.safeParse({ sort: 'listStatus:asc' })
     expect(result.success).toBe(false)
   })
 

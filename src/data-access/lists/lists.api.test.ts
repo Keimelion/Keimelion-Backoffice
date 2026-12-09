@@ -7,7 +7,6 @@ import {
   fetchAdminList,
   listAdminListItems,
   listAdminLists,
-  restoreList,
   updateList,
 } from './lists.api'
 import { ApiError } from '@keimelion/sdk/client'
@@ -44,7 +43,6 @@ const MOCK_LIST = {
   title: 'Birthday',
   slug: 'birthday',
   description: null,
-  listStatus: 'active' as const,
   visibility: 'public' as const,
   occasionTypeId: OCCASION_TYPE_ID,
   eventDate: null,
@@ -53,7 +51,6 @@ const MOCK_LIST = {
   itemCount: 3,
   totalEstimatedPrice: '42.00',
   displayCurrency: 'EUR' as const,
-  deletedAt: null,
   createdAt: '2024-01-01T00:00:00.000Z',
   updatedAt: '2024-01-01T00:00:00.000Z',
 }
@@ -159,7 +156,6 @@ describe('listAdminLists', () => {
         page: '2',
         limit: '10',
         'title[ilike]': 'birthday',
-        'listStatus[eq]': 'active',
         'occasionTypeId[eq]': OCCASION_TYPE_ID,
         ownerUserId: OWNER_ID,
         sort: 'createdAt:desc',
@@ -178,7 +174,6 @@ describe('listAdminLists', () => {
       page: 2,
       limit: 10,
       search: 'birthday',
-      listStatus: 'active',
       occasionTypeId: OCCASION_TYPE_ID,
       ownerUserId: OWNER_ID,
       sort: 'createdAt:desc',
@@ -277,28 +272,6 @@ describe('deleteList', () => {
       message: 'Not found',
     })
     await expect(deleteList(LIST_ID)).rejects.toBeInstanceOf(ApiError)
-  })
-})
-
-describe('restoreList', () => {
-  let mock: ApiMock
-
-  beforeEach(() => {
-    mock = createApiMock()
-  })
-
-  it('returns the restored list on success', async () => {
-    mock.onPost(`/admin/lists/${LIST_ID}/restore`).reply(HttpStatus.OK, { list: MOCK_LIST })
-    const list = await restoreList(LIST_ID)
-    expect(list.id).toBe(LIST_ID)
-  })
-
-  it('throws ApiError on 404', async () => {
-    mock.onPost(`/admin/lists/${LIST_ID}/restore`).reply(HttpStatus.NOT_FOUND, {
-      code: 'NOT_FOUND',
-      message: 'Not found',
-    })
-    await expect(restoreList(LIST_ID)).rejects.toBeInstanceOf(ApiError)
   })
 })
 

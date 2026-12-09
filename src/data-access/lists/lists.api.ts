@@ -1,4 +1,3 @@
-import type { ListStatus } from '@keimelion/sdk/enums'
 import type {
   AdminListDetailParsed,
   AdminListsListItemsResponseParsed,
@@ -17,7 +16,6 @@ export interface ListAdminListsParams {
   limit?: number | undefined
   id?: string | undefined
   search?: string | undefined
-  listStatus?: ListStatus | undefined
   occasionTypeId?: string | undefined
   ownerUserId?: string | undefined
   sort?: string | undefined
@@ -39,7 +37,6 @@ export async function listAdminLists(
     ownerUserId: input.ownerUserId,
     'id[eq]': input.id,
     'title[ilike]': emptyToUndefined(input.search),
-    'listStatus[eq]': input.listStatus,
     'occasionTypeId[eq]': input.occasionTypeId,
   })
 }
@@ -59,11 +56,6 @@ export async function updateList(
 
 export async function deleteList(id: string): Promise<void> {
   await apiClient.admin.lists.delete(id)
-}
-
-export async function restoreList(id: string): Promise<AdminListDetailParsed> {
-  const { list } = await apiClient.admin.lists.restore(id)
-  return list
 }
 
 export async function listAdminListItems(
