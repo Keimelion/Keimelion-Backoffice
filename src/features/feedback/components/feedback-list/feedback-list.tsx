@@ -148,11 +148,15 @@ export function FeedbackList(): React.JSX.Element {
       error={feedbackQuery.error}
       emptyLabel={t('feedback.table.empty')}
       skeletonRowCount={filters.limit}
-      onRetry={() => { void feedbackQuery.refetch() }}
+      onRetry={() => {
+        void feedbackQuery.refetch()
+      }}
       getRowLabel={(feedback) => feedback.title}
       renderExpandedRow={renderExpandedRow}
       isRowExpanded={isRowExpanded}
-      onRowClick={(feedback) => { toggleExpanded(feedback.id) }}
+      onRowClick={(feedback) => {
+        toggleExpanded(feedback.id)
+      }}
       toolbar={
         <div className="flex flex-wrap items-end gap-3">
           <DataTableFilters filters={filtersDefinition} />
@@ -165,9 +169,7 @@ export function FeedbackList(): React.JSX.Element {
           <ClearFiltersButton paramNames={CLEARABLE_PARAMS} />
         </div>
       }
-      footer={
-        <DataTablePagination page={filters.page} pageSize={filters.limit} total={total} />
-      }
+      footer={<DataTablePagination page={filters.page} pageSize={filters.limit} total={total} />}
     />
   )
 }

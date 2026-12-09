@@ -12,7 +12,10 @@ import {
   patchOccasionTypeSortOrder,
   updateOccasionType,
 } from '@/data-access/occasion-types/admin-occasion-types.api'
-import type { CreateOccasionTypeInput, UpdateOccasionTypeInput } from '@/features/occasion-types/occasion-types.input-schemas'
+import type {
+  CreateOccasionTypeInput,
+  UpdateOccasionTypeInput,
+} from '@/features/occasion-types/occasion-types.input-schemas'
 import type { AdminOccasionTypeDetailParsed, PaginatedResponse } from '@keimelion/sdk/schemas'
 
 interface UseAdminOccasionTypesParams {
@@ -35,7 +38,11 @@ export function useAdminOccasionTypes(
   })
 }
 
-export function useCreateOccasionType(): UseMutationResult<AdminOccasionTypeDetailParsed, Error, CreateOccasionTypeInput> {
+export function useCreateOccasionType(): UseMutationResult<
+  AdminOccasionTypeDetailParsed,
+  Error,
+  CreateOccasionTypeInput
+> {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: (input: CreateOccasionTypeInput) => createOccasionType(input),
@@ -51,7 +58,11 @@ interface UpdateOccasionTypeVariables {
   input: UpdateOccasionTypeInput
 }
 
-export function useUpdateOccasionType(): UseMutationResult<AdminOccasionTypeDetailParsed, Error, UpdateOccasionTypeVariables> {
+export function useUpdateOccasionType(): UseMutationResult<
+  AdminOccasionTypeDetailParsed,
+  Error,
+  UpdateOccasionTypeVariables
+> {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: ({ id, input }) => updateOccasionType(id, input),

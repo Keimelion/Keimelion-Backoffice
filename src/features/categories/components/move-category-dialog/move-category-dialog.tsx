@@ -73,7 +73,9 @@ export function MoveCategoryDialog({
             {t('categories.move_dialog.cancel')}
           </AlertDialogCancel>
           <AlertDialogAction
-            onClick={(event) => { void handleConfirm(event) }}
+            onClick={(event) => {
+              void handleConfirm(event)
+            }}
             disabled={isPending}
           >
             {t('categories.move_dialog.confirm')}

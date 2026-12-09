@@ -25,13 +25,13 @@ afterEach(() => {
 
 describe('EditUserDialog', () => {
   it('shows the API message when an invited staff account is changed to user', async () => {
-    mock.onPatch(`/admin/users/${USER_ID}`).reply(
-      HttpStatus.BAD_REQUEST,
-      apiErrorBody(ErrorCode.INVALID_OPERATION, INVALID_OPERATION_MESSAGE),
-    )
-    renderWithQueryClient(
-      <EditUserDialog open onOpenChange={vi.fn()} user={buildAdminUser()} />,
-    )
+    mock
+      .onPatch(`/admin/users/${USER_ID}`)
+      .reply(
+        HttpStatus.BAD_REQUEST,
+        apiErrorBody(ErrorCode.INVALID_OPERATION, INVALID_OPERATION_MESSAGE),
+      )
+    renderWithQueryClient(<EditUserDialog open onOpenChange={vi.fn()} user={buildAdminUser()} />)
 
     await userEvent.click(screen.getByRole('combobox'))
     await userEvent.click(await screen.findByRole('option', { name: 'User' }))

@@ -112,7 +112,12 @@ describe('DefaultCurrencyForm', () => {
 
   it('reports an API 422 as a toast error', async () => {
     vi.mocked(updateMe).mockRejectedValue(
-      new ApiError({ code: ErrorCode.UNPROCESSABLE_ENTITY, message: 'currency must be one of…', status: HttpStatus.UNPROCESSABLE_ENTITY, metadata: {} }),
+      new ApiError({
+        code: ErrorCode.UNPROCESSABLE_ENTITY,
+        message: 'currency must be one of…',
+        status: HttpStatus.UNPROCESSABLE_ENTITY,
+        metadata: {},
+      }),
     )
 
     renderForm()

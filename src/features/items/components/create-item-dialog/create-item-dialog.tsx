@@ -16,22 +16,14 @@ import { notifySuccess } from '@/lib/notify'
 import { useTranslate } from '@/lib/i18n/use-translate'
 import { ApiError } from '@keimelion/sdk/client'
 
-const CREATE_ITEM_ISSUE_PATHS = [
-  'name',
-  'description',
-  'categories',
-  'tags',
-] as const
+const CREATE_ITEM_ISSUE_PATHS = ['name', 'description', 'categories', 'tags'] as const
 
 interface CreateItemDialogProps {
   open: boolean
   onOpenChange: (open: boolean) => void
 }
 
-export function CreateItemDialog({
-  open,
-  onOpenChange,
-}: CreateItemDialogProps): React.JSX.Element {
+export function CreateItemDialog({ open, onOpenChange }: CreateItemDialogProps): React.JSX.Element {
   const t = useTranslate()
   const [isFormDirty, setIsFormDirty] = useState<boolean>(false)
   const mutation = useCreateItem()
@@ -41,49 +33,43 @@ export function CreateItemDialog({
     setError: UseFormSetError<ItemFormCreateValues>,
   ): void {
     const { image, ...input } = values
-    mutation.mutate({ input, image }, {
-      onSuccess: () => {
-        notifySuccess({ title: translate('items.mutation.created_toast', { name: values.name }) })
-        onOpenChange(false)
+    mutation.mutate(
+      { input, image },
+      {
+        onSuccess: () => {
+          notifySuccess({ title: translate('items.mutation.created_toast', { name: values.name }) })
+          onOpenChange(false)
+        },
+        onError: (error) => {
+          if (error instanceof ApiError && error.status === HttpStatus.CONFLICT) {
+            setError('name', { message: t('items.form.error.conflict') })
+            return
+          }
+          if (error instanceof ApiError && error.code === ErrorCode.CATEGORY_NOT_FOUND) {
+            setError('categories', { message: t('items.form.error.category_not_found') })
+            return
+          }
+          if (error instanceof ApiError && error.code === ErrorCode.TAG_INVALID_NAME) {
+            setError('tags', { message: t('items.form.error.tag_invalid_name') })
+            return
+          }
+          const imageErrorMessageId = resolveImageUploadErrorMessageId(error)
+          if (imageErrorMessageId !== null) {
+            setError('image', { message: t(imageErrorMessageId) })
+            return
+          }
+          if (error instanceof ApiError && error.code === ErrorCode.UNPROCESSABLE_ENTITY) {
+            const appliedCount = applyApiValidationIssues(
+              collapseTagsIssuePaths(error.issues),
+              setError as (path: string, errorValue: { message: string }) => void,
+              CREATE_ITEM_ISSUE_PATHS,
+            )
+            if (appliedCount > 0) return
+          }
+          setError('root', { message: error.message })
+        },
       },
-      onError: (error) => {
-        if (error instanceof ApiError && error.status === HttpStatus.CONFLICT) {
-          setError('name', { message: t('items.form.error.conflict') })
-          return
-        }
-        if (
-          error instanceof ApiError
-          && error.code === ErrorCode.CATEGORY_NOT_FOUND
-        ) {
-          setError('categories', { message: t('items.form.error.category_not_found') })
-          return
-        }
-        if (
-          error instanceof ApiError
-          && error.code === ErrorCode.TAG_INVALID_NAME
-        ) {
-          setError('tags', { message: t('items.form.error.tag_invalid_name') })
-          return
-        }
-        const imageErrorMessageId = resolveImageUploadErrorMessageId(error)
-        if (imageErrorMessageId !== null) {
-          setError('image', { message: t(imageErrorMessageId) })
-          return
-        }
-        if (
-          error instanceof ApiError
-          && error.code === ErrorCode.UNPROCESSABLE_ENTITY
-        ) {
-          const appliedCount = applyApiValidationIssues(
-            collapseTagsIssuePaths(error.issues),
-            setError as (path: string, errorValue: { message: string }) => void,
-            CREATE_ITEM_ISSUE_PATHS,
-          )
-          if (appliedCount > 0) return
-        }
-        setError('root', { message: error.message })
-      },
-    })
+    )
   }
 
   return (

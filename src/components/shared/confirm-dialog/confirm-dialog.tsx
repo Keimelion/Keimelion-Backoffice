@@ -59,7 +59,9 @@ export function ConfirmDialog({
           <AlertDialogCancel disabled={isPending}>{cancelLabel}</AlertDialogCancel>
           <AlertDialogAction
             className={cn(destructive && buttonVariants({ variant: 'destructive' }))}
-            onClick={(event) => { void handleConfirm(event) }}
+            onClick={(event) => {
+              void handleConfirm(event)
+            }}
             disabled={isPending}
           >
             {confirmLabel}

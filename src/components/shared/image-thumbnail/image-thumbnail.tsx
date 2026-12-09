@@ -64,7 +64,9 @@ export function ImageThumbnail({
       className={cn('rounded-md border border-border object-cover', sizeClass, className)}
       loading="lazy"
       referrerPolicy="no-referrer"
-      onError={() => { setHasFailed(true) }}
+      onError={() => {
+        setHasFailed(true)
+      }}
     />
   )
 
@@ -75,7 +77,9 @@ export function ImageThumbnail({
       rel="noopener noreferrer"
       aria-label={t('common.image.open_full_size', { name: alt })}
       className="inline-flex"
-      onClick={(event) => { event.stopPropagation() }}
+      onClick={(event) => {
+        event.stopPropagation()
+      }}
     >
       {image}
     </a>

@@ -39,7 +39,11 @@ async function clickResend(): Promise<void> {
 describe('ResendInvitationButton', () => {
   it('shows a confirmation toast when the invitation is resent', async () => {
     mock.onPost(RESEND_PATH).reply(HttpStatus.OK, {
-      user: { ...USER, createdAt: USER.createdAt.toISOString(), updatedAt: USER.updatedAt.toISOString() },
+      user: {
+        ...USER,
+        createdAt: USER.createdAt.toISOString(),
+        updatedAt: USER.updatedAt.toISOString(),
+      },
     })
 
     await clickResend()
@@ -53,8 +57,16 @@ describe('ResendInvitationButton', () => {
   })
 
   it.each([
-    [HttpStatus.CONFLICT, ErrorCode.STAFF_INVITATION_NOT_PENDING, 'This account has already been activated.'],
-    [HttpStatus.UNPROCESSABLE_ENTITY, ErrorCode.STAFF_INVITATION_NOT_STAFF_ACCOUNT, 'Only staff accounts can be invited.'],
+    [
+      HttpStatus.CONFLICT,
+      ErrorCode.STAFF_INVITATION_NOT_PENDING,
+      'This account has already been activated.',
+    ],
+    [
+      HttpStatus.UNPROCESSABLE_ENTITY,
+      ErrorCode.STAFF_INVITATION_NOT_STAFF_ACCOUNT,
+      'Only staff accounts can be invited.',
+    ],
   ])('shows the API message for a %i %s error', async (status, code, message) => {
     mock.onPost(RESEND_PATH).reply(status, apiErrorBody(code, message))
 
@@ -66,10 +78,9 @@ describe('ResendInvitationButton', () => {
   })
 
   it('falls back to the generic error toast for other failures', async () => {
-    mock.onPost(RESEND_PATH).reply(
-      HttpStatus.INTERNAL_SERVER_ERROR,
-      apiErrorBody(ErrorCode.INTERNAL_ERROR, 'Boom'),
-    )
+    mock
+      .onPost(RESEND_PATH)
+      .reply(HttpStatus.INTERNAL_SERVER_ERROR, apiErrorBody(ErrorCode.INTERNAL_ERROR, 'Boom'))
 
     await clickResend()
 

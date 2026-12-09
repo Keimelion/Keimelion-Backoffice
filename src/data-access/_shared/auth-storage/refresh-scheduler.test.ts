@@ -18,12 +18,18 @@ import { clearSession, getAccessToken } from '@/data-access/_shared/auth-storage
 
 function buildJwtWithExpiry(expiryMs: number): string {
   const payload = { exp: Math.floor(expiryMs / 1000) }
-  const encoded = btoa(JSON.stringify(payload)).replace(/=/g, '').replace(/\+/g, '-').replace(/\//g, '_')
+  const encoded = btoa(JSON.stringify(payload))
+    .replace(/=/g, '')
+    .replace(/\+/g, '-')
+    .replace(/\//g, '_')
   return `header.${encoded}.signature`
 }
 
 function buildJwtWithPayload(payload: Record<string, unknown>): string {
-  const encoded = btoa(JSON.stringify(payload)).replace(/=/g, '').replace(/\+/g, '-').replace(/\//g, '_')
+  const encoded = btoa(JSON.stringify(payload))
+    .replace(/=/g, '')
+    .replace(/\+/g, '-')
+    .replace(/\//g, '_')
   return `header.${encoded}.signature`
 }
 

@@ -34,7 +34,10 @@ vi.mock('@/features/items/hooks/use-item-source-mutations', () => ({
 }))
 
 vi.mock('@/features/shops/hooks/use-admin-shops', () => ({
-  useAdminShops: () => ({ data: { items: [], pagination: { page: 1, limit: 100, total: 0, totalPages: 0 } }, isLoading: false }),
+  useAdminShops: () => ({
+    data: { items: [], pagination: { page: 1, limit: 100, total: 0, totalPages: 0 } },
+    isLoading: false,
+  }),
 }))
 
 import { useAdminItems } from '@/features/items/hooks/use-admin-items'
@@ -71,7 +74,7 @@ const MOCK_ITEM: {
   createdByUserId: string | null
   createdAt: Date
   updatedAt: Date
-  sources: typeof MOCK_SOURCE[]
+  sources: (typeof MOCK_SOURCE)[]
 } = {
   id: 'item-1',
   name: 'Weighted blanket',
@@ -85,11 +88,16 @@ const MOCK_ITEM: {
 }
 
 function mockItemsResult(overrides: Partial<ReturnType<typeof buildBaseResult>> = {}): void {
-  vi.mocked(useAdminItems).mockReturnValue({ ...buildBaseResult(), ...overrides } as ReturnType<typeof useAdminItems>)
+  vi.mocked(useAdminItems).mockReturnValue({ ...buildBaseResult(), ...overrides } as ReturnType<
+    typeof useAdminItems
+  >)
 }
 
 function buildBaseResult(): {
-  data: { items: typeof MOCK_ITEM[]; pagination: { page: number; limit: number; total: number; totalPages: number } }
+  data: {
+    items: (typeof MOCK_ITEM)[]
+    pagination: { page: number; limit: number; total: number; totalPages: number }
+  }
   isLoading: boolean
   error: Error | null
   refetch: () => void
@@ -175,7 +183,9 @@ describe('ItemsList', () => {
   })
 
   it('renders the empty state when no items match', () => {
-    mockItemsResult({ data: { items: [], pagination: { page: 1, limit: 20, total: 0, totalPages: 0 } } })
+    mockItemsResult({
+      data: { items: [], pagination: { page: 1, limit: 20, total: 0, totalPages: 0 } },
+    })
     render(<ItemsList />)
     expect(screen.getByText('No items match these filters.')).toBeInTheDocument()
   })

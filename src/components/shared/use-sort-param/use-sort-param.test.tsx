@@ -55,48 +55,62 @@ describe('useSortParam', () => {
   describe('cycleSort', () => {
     it('sets sort=field:asc when column is unsorted', () => {
       const { result } = renderHook(() => useSortParam())
-      act(() => { result.current.cycleSort('email') })
+      act(() => {
+        result.current.cycleSort('email')
+      })
       expect(lastCalledUrl()).toContain('sort=email%3Aasc')
     })
 
     it('toggles to desc after asc on the same column', () => {
       useSearchParamsMock.mockReturnValue(new URLSearchParams('sort=email:asc'))
       const { result } = renderHook(() => useSortParam())
-      act(() => { result.current.cycleSort('email') })
+      act(() => {
+        result.current.cycleSort('email')
+      })
       expect(lastCalledUrl()).toContain('sort=email%3Adesc')
     })
 
     it('removes sort param after desc on the same column', () => {
       useSearchParamsMock.mockReturnValue(new URLSearchParams('sort=email:desc'))
       const { result } = renderHook(() => useSortParam())
-      act(() => { result.current.cycleSort('email') })
+      act(() => {
+        result.current.cycleSort('email')
+      })
       expect(lastCalledUrl()).not.toContain('sort=')
     })
 
     it('resets to asc when clicking a different column', () => {
       useSearchParamsMock.mockReturnValue(new URLSearchParams('sort=email:desc'))
       const { result } = renderHook(() => useSortParam())
-      act(() => { result.current.cycleSort('username') })
+      act(() => {
+        result.current.cycleSort('username')
+      })
       expect(lastCalledUrl()).toContain('sort=username%3Aasc')
     })
 
     it('deletes page param on every sort write', () => {
       useSearchParamsMock.mockReturnValue(new URLSearchParams('sort=email:asc&page=3'))
       const { result } = renderHook(() => useSortParam())
-      act(() => { result.current.cycleSort('email') })
+      act(() => {
+        result.current.cycleSort('email')
+      })
       expect(lastCalledUrl()).not.toContain('page=')
     })
 
     it('calls router.replace with { scroll: false }', () => {
       const { result } = renderHook(() => useSortParam())
-      act(() => { result.current.cycleSort('email') })
+      act(() => {
+        result.current.cycleSort('email')
+      })
       expect(replaceMock.mock.calls.at(-1)?.[1]).toEqual({ scroll: false })
     })
 
     it('preserves unrelated query params on sort write', () => {
       useSearchParamsMock.mockReturnValue(new URLSearchParams('email=foo@bar.com'))
       const { result } = renderHook(() => useSortParam())
-      act(() => { result.current.cycleSort('username') })
+      act(() => {
+        result.current.cycleSort('username')
+      })
       expect(lastCalledUrl()).toContain('email=')
     })
   })

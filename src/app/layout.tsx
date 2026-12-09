@@ -13,11 +13,7 @@ export const metadata: Metadata = {
   title: 'Keimelion Backoffice',
 }
 
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode
-}): React.JSX.Element {
+export default function RootLayout({ children }: { children: React.ReactNode }): React.JSX.Element {
   return (
     <html lang="en" suppressHydrationWarning>
       <body className={`${inter.variable} font-sans antialiased`}>

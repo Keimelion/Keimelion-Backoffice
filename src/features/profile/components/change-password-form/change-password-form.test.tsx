@@ -130,16 +130,19 @@ describe('ChangePasswordForm', () => {
     await userEvent.click(screen.getByRole('button', { name: /change password/i }))
 
     await waitFor(() => {
-      expect(
-        screen.getByText('New password must be at least 8 characters.'),
-      ).toBeInTheDocument()
+      expect(screen.getByText('New password must be at least 8 characters.')).toBeInTheDocument()
     })
     expect(changeMyPassword).not.toHaveBeenCalled()
   })
 
   it('surfaces INVALID_CREDENTIALS on the current-password field', async () => {
     vi.mocked(changeMyPassword).mockRejectedValue(
-      new ApiError({ code: ErrorCode.INVALID_CREDENTIALS, message: 'Current password is incorrect', status: HttpStatus.BAD_REQUEST, metadata: {} }),
+      new ApiError({
+        code: ErrorCode.INVALID_CREDENTIALS,
+        message: 'Current password is incorrect',
+        status: HttpStatus.BAD_REQUEST,
+        metadata: {},
+      }),
     )
 
     renderForm()
@@ -159,9 +162,14 @@ describe('ChangePasswordForm', () => {
 
   it('maps API 422 issues to the matching fields', async () => {
     vi.mocked(changeMyPassword).mockRejectedValue(
-      new ApiError({ code: ErrorCode.UNPROCESSABLE_ENTITY, message: 'Validation failed', status: HttpStatus.UNPROCESSABLE_ENTITY, metadata: { issues: [
-          { path: 'newPassword', message: 'Password too weak.', code: 'custom' },
-        ] } }),
+      new ApiError({
+        code: ErrorCode.UNPROCESSABLE_ENTITY,
+        message: 'Validation failed',
+        status: HttpStatus.UNPROCESSABLE_ENTITY,
+        metadata: {
+          issues: [{ path: 'newPassword', message: 'Password too weak.', code: 'custom' }],
+        },
+      }),
     )
 
     renderForm()

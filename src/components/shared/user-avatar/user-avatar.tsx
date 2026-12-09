@@ -60,7 +60,9 @@ export function UserAvatar({
         className="h-full w-full object-cover"
         loading="lazy"
         referrerPolicy="no-referrer"
-        onError={() => { setHasFailed(true) }}
+        onError={() => {
+          setHasFailed(true)
+        }}
       />
     </div>
   )

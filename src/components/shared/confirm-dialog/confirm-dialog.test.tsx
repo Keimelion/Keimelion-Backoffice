@@ -9,13 +9,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
-import {
-  Sheet,
-  SheetContent,
-  SheetTrigger,
-  SheetHeader,
-  SheetTitle,
-} from '@/components/ui/sheet'
+import { Sheet, SheetContent, SheetTrigger, SheetHeader, SheetTitle } from '@/components/ui/sheet'
 import {
   AlertDialog,
   AlertDialogContent,
@@ -83,7 +77,13 @@ function ConfirmDialogFixture({
   const [open, setOpen] = useState<boolean>(false)
   return (
     <>
-      <button onClick={() => { setOpen(true) }}>Open Confirm</button>
+      <button
+        onClick={() => {
+          setOpen(true)
+        }}
+      >
+        Open Confirm
+      </button>
       <ConfirmDialog
         open={open}
         onOpenChange={setOpen}

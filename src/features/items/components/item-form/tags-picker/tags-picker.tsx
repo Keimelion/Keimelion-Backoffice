@@ -50,21 +50,16 @@ export function TagsPicker({
 
   const trimmedSearch = searchText.trim()
   const availableTags = useMemo<TagSummaryParsed[]>(
-    () =>
-      existingTags.filter(
-        (tag) => !selectedKeySet.has(normalizeTagKey(tag.name)),
-      ),
+    () => existingTags.filter((tag) => !selectedKeySet.has(normalizeTagKey(tag.name))),
     [existingTags, selectedKeySet],
   )
 
   const atMax = value.length >= max
   const canCreateFromSearch =
-    trimmedSearch.length > 0
-    && trimmedSearch.length <= maxNameLength
-    && !selectedKeySet.has(normalizeTagKey(trimmedSearch))
-    && !existingTags.some(
-      (tag) => normalizeTagKey(tag.name) === normalizeTagKey(trimmedSearch),
-    )
+    trimmedSearch.length > 0 &&
+    trimmedSearch.length <= maxNameLength &&
+    !selectedKeySet.has(normalizeTagKey(trimmedSearch)) &&
+    !existingTags.some((tag) => normalizeTagKey(tag.name) === normalizeTagKey(trimmedSearch))
 
   function addTag(name: string): void {
     const trimmed = name.trim()
@@ -96,9 +91,7 @@ export function TagsPicker({
     return (
       <div className="flex flex-col gap-2">
         <Skeleton className="h-9 w-40" />
-        <span className="text-xs text-muted-foreground">
-          {t('items.form.tags_loading')}
-        </span>
+        <span className="text-xs text-muted-foreground">{t('items.form.tags_loading')}</span>
       </div>
     )
   }
@@ -129,7 +122,9 @@ export function TagsPicker({
                   type="button"
                   aria-label={t('items.form.tags_remove_chip_label', { name })}
                   disabled={disabled}
-                  onClick={() => { handleRemoveChip(name) }}
+                  onClick={() => {
+                    handleRemoveChip(name)
+                  }}
                   className="inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-full hover:bg-primary/25 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   <X className="h-4 w-4" />
@@ -191,11 +186,7 @@ export function TagsPicker({
                   </CommandItem>
                 ) : null}
                 {availableTags.map((tag) => (
-                  <TagOptionRow
-                    key={tag.id}
-                    tag={tag}
-                    onSelect={handleSelect}
-                  />
+                  <TagOptionRow key={tag.id} tag={tag} onSelect={handleSelect} />
                 ))}
               </>
             )}

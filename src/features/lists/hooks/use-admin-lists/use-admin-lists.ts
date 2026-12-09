@@ -14,7 +14,11 @@ import {
 import type { ListListsQuery } from '@/features/lists/lists.input-schemas'
 import { useCurrencyStore } from '@/lib/i18n/currency-store'
 import type { Currency } from '@/lib/i18n/currency'
-import type { AdminListDetailParsed, AdminListsUpdateRequestInput, PaginatedResponse } from '@keimelion/sdk/schemas'
+import type {
+  AdminListDetailParsed,
+  AdminListsUpdateRequestInput,
+  PaginatedResponse,
+} from '@keimelion/sdk/schemas'
 
 type ListsFilters = Partial<ListListsQuery>
 
@@ -61,7 +65,11 @@ interface UpdateListVariables {
   input: AdminListsUpdateRequestInput
 }
 
-export function useUpdateList(): UseMutationResult<AdminListDetailParsed, Error, UpdateListVariables> {
+export function useUpdateList(): UseMutationResult<
+  AdminListDetailParsed,
+  Error,
+  UpdateListVariables
+> {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: ({ id, input }) => updateList(id, input),

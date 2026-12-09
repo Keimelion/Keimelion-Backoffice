@@ -73,16 +73,18 @@ interface AvatarImage {
   urls: { sm: string; md: string; lg: string }
 }
 
-function makeUser(overrides: Partial<{
-  id: string
-  email: string
-  username: string | null
-  deletedAt: Date | null
-  bannedAt: Date | null
-  role: 'admin' | 'moderator' | 'user'
-  status: UserStatus
-  avatar: AvatarImage | null
-}> = {}) {
+function makeUser(
+  overrides: Partial<{
+    id: string
+    email: string
+    username: string | null
+    deletedAt: Date | null
+    bannedAt: Date | null
+    role: 'admin' | 'moderator' | 'user'
+    status: UserStatus
+    avatar: AvatarImage | null
+  }> = {},
+) {
   return {
     id: overrides.id ?? 'u1',
     email: overrides.email ?? 'user@keimelion.app',
@@ -160,9 +162,7 @@ describe('UsersPageContent', () => {
   })
 
   it('shows empty state message when no users match', () => {
-    vi.mocked(useUsers).mockReturnValue(
-      mockUseQueryResult<UsersData>({ data: makeUsersData([]) }),
-    )
+    vi.mocked(useUsers).mockReturnValue(mockUseQueryResult<UsersData>({ data: makeUsersData([]) }))
     renderContent()
     expect(screen.getByText('No users match these filters.')).toBeInTheDocument()
   })
@@ -267,7 +267,9 @@ describe('UsersPageContent', () => {
     })
     vi.mocked(useUsers).mockReturnValue(
       mockUseQueryResult<UsersData>({
-        data: makeUsersData([makeUser({ username: null, email: 'ghost@keimelion.app', id: 'u-ghost' })]),
+        data: makeUsersData([
+          makeUser({ username: null, email: 'ghost@keimelion.app', id: 'u-ghost' }),
+        ]),
       }),
     )
     renderContent()
@@ -312,9 +314,7 @@ describe('UsersPageContent', () => {
       createdAt: new Date('2024-01-01T00:00:00.000Z'),
       updatedAt: new Date('2024-01-01T00:00:00.000Z'),
     })
-    vi.mocked(useUsers).mockReturnValue(
-      mockUseQueryResult<UsersData>({ data: makeUsersData([]) }),
-    )
+    vi.mocked(useUsers).mockReturnValue(mockUseQueryResult<UsersData>({ data: makeUsersData([]) }))
     renderContent()
     expect(screen.getByRole('button', { name: /create user/i })).toBeInTheDocument()
   })
@@ -421,8 +421,12 @@ describe('UsersPageContent', () => {
       useSearchParamsMock.mockReturnValue(new URLSearchParams('status=invited'))
       renderContent()
       await userEvent.click(screen.getByLabelText('Status'))
-      await userEvent.click(await screen.findByRole('menuitemcheckbox', { name: 'Pending deletion' }))
-      expect(replaceMock).toHaveBeenLastCalledWith('?status=pending_deletion%2Cinvited', { scroll: false })
+      await userEvent.click(
+        await screen.findByRole('menuitemcheckbox', { name: 'Pending deletion' }),
+      )
+      expect(replaceMock).toHaveBeenLastCalledWith('?status=pending_deletion%2Cinvited', {
+        scroll: false,
+      })
     })
 
     it('removes the status param when the last selected status is unchecked', async () => {

@@ -26,7 +26,9 @@ describe('TranslatedConfirmDialog', () => {
     )
     expect(screen.getByText('Delete occasion type')).toBeInTheDocument()
     expect(
-      screen.getByText('You are about to permanently delete "Birthday". This action cannot be undone.'),
+      screen.getByText(
+        'You are about to permanently delete "Birthday". This action cannot be undone.',
+      ),
     ).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Yes, delete' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'No, keep it' })).toBeInTheDocument()

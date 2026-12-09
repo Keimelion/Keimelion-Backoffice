@@ -86,7 +86,9 @@ export function DeleteCategoryDialog({
           </AlertDialogCancel>
           <AlertDialogAction
             className={cn(buttonVariants({ variant: 'destructive' }))}
-            onClick={(event) => { void handleConfirm(event) }}
+            onClick={(event) => {
+              void handleConfirm(event)
+            }}
             disabled={isPending}
           >
             {t('categories.admin.delete_dialog.confirm')}

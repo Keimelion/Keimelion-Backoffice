@@ -47,17 +47,17 @@ interface Item {
 interface Item {
   id: string
   name: string
-  reservedBy: string | null   // null = not reserved, intentional absence
-  deletedAt: Date | null      // null = not deleted
+  reservedBy: string | null // null = not reserved, intentional absence
+  deletedAt: Date | null // null = not deleted
 }
 
 interface CreateItemInput {
-  name: string                // required to create
+  name: string // required to create
   listId: string
 }
 
 interface UpdateItemInput {
-  name?: string               // optional on update — field may or may not be changed
+  name?: string // optional on update — field may or may not be changed
 }
 ```
 
@@ -143,17 +143,17 @@ function renderList(list: List | null): React.JSX.Element {
 
 Use full, descriptive names. Abbreviations save keystrokes but cost clarity.
 
-| ❌ Avoid | ✅ Use |
-|---|---|
-| `req`, `res` | `request`, `response` |
-| `err` | `error` |
-| `usr`, `u` | `user` |
-| `msg` | `message` |
-| `val` | `value` |
-| `ctx` | `context` |
-| `cb` | `callback` |
-| `idx`, `i` | use descriptive loop variable or `.map()` / `.filter()` |
-| `e` (in handlers) | `event` |
+| ❌ Avoid          | ✅ Use                                                  |
+| ----------------- | ------------------------------------------------------- |
+| `req`, `res`      | `request`, `response`                                   |
+| `err`             | `error`                                                 |
+| `usr`, `u`        | `user`                                                  |
+| `msg`             | `message`                                               |
+| `val`             | `value`                                                 |
+| `ctx`             | `context`                                               |
+| `cb`              | `callback`                                              |
+| `idx`, `i`        | use descriptive loop variable or `.map()` / `.filter()` |
+| `e` (in handlers) | `event`                                                 |
 
 Exception: well-known, unambiguous domain acronyms (`id`, `url`, `uuid`, `http`, `jsx`) are acceptable.
 
@@ -161,7 +161,7 @@ Exception: well-known, unambiguous domain acronyms (`id`, `url`, `uuid`, `http`,
 
 ## No comments — self-explaining names
 
-If you feel the need to explain what code does, the code is wrong. Rename functions, variables, or extract a helper — never annotate. This applies to "what" comments *and* "why" comments: a block explaining why we call `clearSession()` after a reset should be replaced by a named helper like `wipeSessionForRefreshedAuth()`, not documented in prose.
+If you feel the need to explain what code does, the code is wrong. Rename functions, variables, or extract a helper — never annotate. This applies to "what" comments _and_ "why" comments: a block explaining why we call `clearSession()` after a reset should be replaced by a named helper like `wipeSessionForRefreshedAuth()`, not documented in prose.
 
 ```typescript
 // ❌
@@ -176,6 +176,7 @@ if (isListOwnedByUser(list, currentUser.id)) { ... }
 ```
 
 The only acceptable comments are:
+
 - Workarounds for external library bugs (with a link to the issue)
 - Non-obvious legal or compliance requirements
 
@@ -285,7 +286,7 @@ export type ItemStatus = (typeof ItemStatuses)[keyof typeof ItemStatuses]
 if (item.status === ItemStatuses.RESERVED) { ... }
 ```
 
-Enums shared with the API come from `@keimelion/sdk/enums` — never redeclare them locally. See CLAUDE.md → *API contract: `@keimelion/sdk`*.
+Enums shared with the API come from `@keimelion/sdk/enums` — never redeclare them locally. See CLAUDE.md → _API contract: `@keimelion/sdk`_.
 
 When a dedicated helper exists for a specific enum check (e.g. `isAdmin(role)` in `data-access/_shared/auth-storage`), prefer it over an inline enum comparison — it centralises the semantic and reads better at the call site. Only fall back to `role === UserRoles.ADMIN` when no helper exists yet.
 
@@ -413,6 +414,7 @@ export function UserForm(): React.JSX.Element { ... }
 `@typescript-eslint/restrict-template-expressions` forbids values typed as `any`, `null`, `undefined`, or object types inside template literals. Only `string`, `number`, `boolean`, and `bigint` are allowed directly.
 
 Common triggers:
+
 - Optional env vars typed `string | undefined`
 - Properties of objects with `any` index signatures (e.g. untyped external payloads)
 - Values that haven't been narrowed yet
@@ -422,7 +424,7 @@ Fix by narrowing, converting, or avoiding template literals where possible:
 ```typescript
 // ❌ — string | undefined, any, or object
 const message = `Status: ${maybeNull}`
-const url = `${process.env.NEXT_PUBLIC_API_URL}/path`  // if undefined at build time
+const url = `${process.env.NEXT_PUBLIC_API_URL}/path` // if undefined at build time
 
 // ✅ — narrow or convert before interpolating
 const message = `Status: ${maybeNull ?? 'unknown'}`
@@ -452,7 +454,7 @@ const quantity = item.quantity ?? 1
 
 Functions and components in a file should read top-to-bottom in the order a reader would want to understand them:
 
-1. **The exported component or main function first** — what the module is *for*
+1. **The exported component or main function first** — what the module is _for_
 2. **Private helpers after** — implementation details, in the order they are called
 3. **Sub-components used only here go below the main component** — never above it
 
@@ -516,7 +518,10 @@ const email = formData.email.toLowerCase().trim()
 
 // ✅ — normalised once at the boundary
 const loginSchema = z.object({
-  email: z.string().email().transform((value) => value.toLowerCase().trim()),
+  email: z
+    .string()
+    .email()
+    .transform((value) => value.toLowerCase().trim()),
 })
 ```
 
@@ -573,7 +578,7 @@ Prefer the direct form until the case count justifies the table (typically 4+ ge
 
 ## Delete unused exports — do not hoard scaffolding
 
-An export with no consumer is dead code, even if it looks like it *might* be needed later. Delete it; recreate it when the actual consumer arrives. Git history is the scaffolding archive — the working tree is not.
+An export with no consumer is dead code, even if it looks like it _might_ be needed later. Delete it; recreate it when the actual consumer arrives. Git history is the scaffolding archive — the working tree is not.
 
 The exception is a public API surface with external consumers outside the repo (this project has none).
 
@@ -604,7 +609,7 @@ Push the `'use client'` boundary **as low in the tree as possible**. A page can 
 // ✅ — page stays a Server Component; only the form is a client island
 // app/(dashboard)/users/page.tsx
 import { UsersTable } from '@/features/users/components/users-table'
-import { CreateUserButton } from '@/features/users/components/create-user-button'  // 'use client' island
+import { CreateUserButton } from '@/features/users/components/create-user-button' // 'use client' island
 
 export default async function UsersPage(): Promise<React.JSX.Element> {
   return (
@@ -652,7 +657,9 @@ import { useQuery } from '@tanstack/react-query'
 import { fetchUsers } from '@/data-access/users/users.api'
 import type { AdminUserDetailParsed, PaginatedResponse } from '@keimelion/sdk/schemas'
 
-export function useUsers(page: number): ReturnType<typeof useQuery<PaginatedResponse<AdminUserDetailParsed>>> {
+export function useUsers(
+  page: number,
+): ReturnType<typeof useQuery<PaginatedResponse<AdminUserDetailParsed>>> {
   return useQuery({
     queryKey: ['users', page],
     queryFn: () => fetchUsers(page),

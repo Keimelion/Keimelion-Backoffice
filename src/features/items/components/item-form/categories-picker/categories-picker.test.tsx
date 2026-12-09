@@ -102,9 +102,7 @@ describe('CategoriesPicker', () => {
         max={2}
       />,
     )
-    await userEvent.click(
-      screen.getByRole('button', { name: /remove category food/i }),
-    )
+    await userEvent.click(screen.getByRole('button', { name: /remove category food/i }))
     expect(onChange).toHaveBeenCalledWith([CATEGORY_FASHION.id])
   })
 
@@ -132,9 +130,7 @@ describe('CategoriesPicker', () => {
       isError: false,
     })
     const onChange = vi.fn()
-    render(
-      <CategoriesPicker value={[]} onChange={onChange} disabled={false} max={2} />,
-    )
+    render(<CategoriesPicker value={[]} onChange={onChange} disabled={false} max={2} />)
     await userEvent.click(screen.getByRole('button', { name: /add category/i }))
     const option = await screen.findByRole('option', { name: /food/i })
     await userEvent.click(option)
@@ -147,9 +143,7 @@ describe('CategoriesPicker', () => {
       isLoading: false,
       isError: false,
     })
-    render(
-      <CategoriesPicker value={[]} onChange={vi.fn()} disabled={false} max={2} />,
-    )
+    render(<CategoriesPicker value={[]} onChange={vi.fn()} disabled={false} max={2} />)
     await userEvent.click(screen.getByRole('button', { name: /add category/i }))
     await userEvent.type(screen.getByPlaceholderText(/search categories/i), 'fash')
     expect(screen.getByRole('option', { name: /fashion/i })).toBeInTheDocument()

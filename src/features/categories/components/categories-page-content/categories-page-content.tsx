@@ -44,10 +44,18 @@ export function CategoriesPageContent(): React.JSX.Element {
         isLoading={categoriesQuery.isLoading}
         error={categoriesQuery.error}
         revealParentId={revealParentId}
-        onRevealed={() => { setRevealParentId(null) }}
-        onRetry={() => { void categoriesQuery.refetch() }}
-        onCreate={() => { openCreateDialog(null) }}
-        onAddChild={(parentId) => { openCreateDialog(parentId) }}
+        onRevealed={() => {
+          setRevealParentId(null)
+        }}
+        onRetry={() => {
+          void categoriesQuery.refetch()
+        }}
+        onCreate={() => {
+          openCreateDialog(null)
+        }}
+        onAddChild={(parentId) => {
+          openCreateDialog(parentId)
+        }}
         onEditCategory={setEditTarget}
         onDeleteCategory={setDeleteTarget}
       />

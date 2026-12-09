@@ -91,7 +91,12 @@ describe('useLogin', () => {
 
   it('surfaces the ApiError when login() rejects on malformed payload', async () => {
     vi.mocked(login).mockRejectedValue(
-      new ApiError({ code: 'INVALID_RESPONSE', message: 'The server returned an unexpected login payload.', status: 200, metadata: {} }),
+      new ApiError({
+        code: 'INVALID_RESPONSE',
+        message: 'The server returned an unexpected login payload.',
+        status: 200,
+        metadata: {},
+      }),
     )
 
     const { result } = renderHook(() => useLogin(), { wrapper: createQueryClientWrapper() })

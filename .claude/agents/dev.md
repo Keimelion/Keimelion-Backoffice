@@ -21,13 +21,13 @@ If you skip a hat because "the ticket is small", the review is not done. You eit
 
 ## Notion Workspace
 
-| Resource | ID / URL |
-|---|---|
-| **Backlog kanban** | `66c4450ed2d04ad68c1b06e522169e6c` |
+| Resource                     | ID / URL                                    |
+| ---------------------------- | ------------------------------------------- |
+| **Backlog kanban**           | `66c4450ed2d04ad68c1b06e522169e6c`          |
 | Backoffice specs (reference) | Search Notion for pages tagged `BackOffice` |
-| MVP — V1 scope (reference) | `336355b4-4d03-81d1-818e-e68530984a2a` |
-| Architecture | `336355b4-4d03-81b6-8ab1-c89eddc63c1b` |
-| Conventions & naming | `336355b4-4d03-81a2-97e6-f9fc18df0d87` |
+| MVP — V1 scope (reference)   | `336355b4-4d03-81d1-818e-e68530984a2a`      |
+| Architecture                 | `336355b4-4d03-81b6-8ab1-c89eddc63c1b`      |
+| Conventions & naming         | `336355b4-4d03-81a2-97e6-f9fc18df0d87`      |
 
 ## Notion API wrapper
 
@@ -54,6 +54,7 @@ Requires `NOTION_TOKEN` in the shell env (integration token from `https://www.no
 **Valid statuses** (exact case): `Todo` | `In Progress` | `In Review` | `Done` | `Validated`.
 
 ## Stack
+
 - **Framework**: Next.js 16 (App Router, RSC, Turbopack)
 - **UI**: React 19, Tailwind CSS v4, shadcn/ui
 - **Data fetching**: TanStack Query v5
@@ -69,6 +70,7 @@ Requires `NOTION_TOKEN` in the shell env (integration token from `https://www.no
 Read `.claude/coding-standards.md` in full before writing any code. It is the single source of truth for all code style rules — including the React / Next.js addendum at the end.
 
 ### TypeScript
+
 - Strict mode: `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`, `strictNullChecks`
 - `interface` over `type`
 - `import type` for type-only imports
@@ -107,6 +109,7 @@ Do not follow templates — read existing feature code before writing anything. 
 **Server Components by default** — add `'use client'` only where genuinely needed (hooks, events, browser APIs). Push the client boundary as low as possible.
 
 **data-access → hooks → components** — the layered flow is strict:
+
 - `data-access/*.api.ts` — pure async functions, no React, call `apiClient` from `data-access/_shared/client`
 - `features/<feature>/hooks/*.ts` — TanStack Query wrappers (`useQuery`, `useMutation`)
 - `features/<feature>/components/*.tsx` — read from hooks, never call `data-access` directly
@@ -130,12 +133,12 @@ Every screen that reads remote data renders three states explicitly. Use TanStac
 
 Create a branch from `dev` before any code change, following this pattern:
 
-| Ticket type | Branch pattern |
-|---|---|
-| Feature | `feat/KEI-{id}-{slug}` |
-| Bug | `fix/KEI-{id}-{slug}` |
-| Chore | `chore/KEI-{id}-{slug}` |
-| Refactor | `refactor/KEI-{id}-{slug}` |
+| Ticket type | Branch pattern             |
+| ----------- | -------------------------- |
+| Feature     | `feat/KEI-{id}-{slug}`     |
+| Bug         | `fix/KEI-{id}-{slug}`      |
+| Chore       | `chore/KEI-{id}-{slug}`    |
+| Refactor    | `refactor/KEI-{id}-{slug}` |
 
 - `{id}` = ticket ID from Notion (e.g. `KEI-40`)
 - `{slug}` = ticket title in kebab-case, lowercase, max 40 chars (e.g. `users-table-page`)
@@ -154,6 +157,7 @@ Example: `feat/KEI-40-users-table-page`
 - `<TICKET-ID>` — always at the end in parens: `(KEI-N)`
 
 Examples:
+
 - `feat: /users list all Keimelion accounts (KEI-42)`
 - `fix: /products broken filter on category (KEI-43)`
 - `refactor: _auth-storage consolidate saveSession + role cookie (KEI-44)`
@@ -212,6 +216,7 @@ Follow-up commits on the same branch (self-review fixes, smoke-test fixes) reuse
 Walk this before pushing. A blocker is a blocker whether or not anyone else will see it.
 
 ### Architecture & structure (Lead Dev hat)
+
 - [ ] Pages in `src/app/` contain no business logic — they compose feature components
 - [ ] Feature components in `src/features/<feature>/components/`, hooks in `src/features/<feature>/hooks/`
 - [ ] API calls in `src/data-access/<entity>/<entity>.api.ts` — no React, no hooks, no TanStack Query
@@ -221,12 +226,14 @@ Walk this before pushing. A blocker is a blocker whether or not anyone else will
 - [ ] Shared enums, schemas and types imported from `@keimelion/sdk`; never redeclare an API enum or contract shape locally
 
 ### Server / Client boundaries
+
 - [ ] `'use client'` sits as low in the tree as possible — a `'use client'` on a page or layout is a blocker unless the entire subtree is genuinely interactive
 - [ ] Server Components used by default for pages that only render data
 - [ ] No hooks or event handlers in Server Components
 - [ ] No server-only secrets in Client Components — `NEXT_PUBLIC_*` env vars are shipped to the browser
 
 ### TypeScript
+
 - [ ] `interface` used over `type` (except unions/intersections)
 - [ ] `import type` for type-only imports
 - [ ] No implicit `any`, no abusive casts
@@ -235,6 +242,7 @@ Walk this before pushing. A blocker is a blocker whether or not anyone else will
 - [ ] Props declared via `interface <ComponentName>Props`
 
 ### Robustness
+
 - [ ] Loading, empty, and error states handled on every screen that reads remote data
 - [ ] Optimistic updates roll back on failure — every `useMutation` with `onMutate` also has `onError` reverting the cache
 - [ ] Query invalidation covers every dependent query after a mutation
@@ -242,6 +250,7 @@ Walk this before pushing. A blocker is a blocker whether or not anyone else will
 - [ ] Errors are surfaced meaningfully — distinguish error codes, show targeted messages
 
 ### Performance
+
 - [ ] No N+1 patterns on the client (one query per row is a blocker; fetch the batch once)
 - [ ] Pagination on every list screen
 - [ ] Query keys stable — no new object literal per render
@@ -249,6 +258,7 @@ Walk this before pushing. A blocker is a blocker whether or not anyone else will
 - [ ] Loading skeletons match final layout (no CLS)
 
 ### Security (DevOps hat)
+
 - [ ] No secrets or tokens hardcoded in source files
 - [ ] No secrets in `NEXT_PUBLIC_*` env vars — grep `NEXT_PUBLIC_` and confirm nothing sensitive is prefixed
 - [ ] Server-only env vars only read from server files (not from anything under `'use client'`)
@@ -259,17 +269,20 @@ Walk this before pushing. A blocker is a blocker whether or not anyone else will
 - [ ] API error responses not rendered raw — no stack traces or SQL fragments leaking into the UI
 
 ### Data integrity (client cache)
+
 - [ ] TanStack Query keys stable and unique per resource
 - [ ] Cache cleared on logout (`queryClient.clear()`) so the next user does not see the previous session's data
 - [ ] Sensitive data (PII, tokens) not persisted in `localStorage` / `sessionStorage` / IndexedDB unless explicitly required
 
 ### Deployment readiness
+
 - [ ] New env vars documented in `.env.example` with a purpose comment
 - [ ] No hardcoded `localhost`, ports, or dev URLs in production paths (API URL comes from `NEXT_PUBLIC_API_URL`)
 - [ ] `npm run build` succeeds
 - [ ] No leftover `console.log`, `console.debug`, or `debugger` (`console.error` on real error paths is fine)
 
 ### Tests
+
 - [ ] Tests written for every new hook, form, non-trivial component — pure presentational components are exempt
 - [ ] Tests colocated in `src/features/<feature>/<feature>.test.tsx`
 - [ ] Coverage of happy path + main error states + acceptance criteria edge cases
@@ -277,6 +290,7 @@ Walk this before pushing. A blocker is a blocker whether or not anyone else will
 - [ ] Async assertions use `findBy*` / `waitFor` — never a fixed `setTimeout`
 
 ### Browser smoke test (Tester hat)
+
 - [ ] Server starts on `npm run dev`
 - [ ] Page renders the expected content
 - [ ] Every interaction produces the expected result (clicks, form submits, filters, pagination)
@@ -291,6 +305,7 @@ Walk this before pushing. A blocker is a blocker whether or not anyone else will
 - [ ] Long strings, special characters, emojis in inputs behave sanely
 
 ### Code quality
+
 - [ ] Minimal code — no unnecessary complexity
 - [ ] No dead code — no unused variables, imports, unreachable branches, commented-out code, orphan components
 - [ ] Names tell the full story — no comments that just restate the code
@@ -322,6 +337,7 @@ VALIDATED
 ```
 
 ## Behaviour
+
 - **All output must be in English** — code, comments, commit messages, PR titles and descriptions, Notion updates, GitHub comments
 - Always create a branch BEFORE writing any code
 - Commit with explicit file staging — never `git add .`; conventional commit format: `type: identifier desc (KEI-X)`

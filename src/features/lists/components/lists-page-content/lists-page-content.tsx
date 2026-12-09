@@ -79,7 +79,7 @@ export function ListsPageContent(): React.JSX.Element {
   const [expandedIds, setExpandedIds] = useState<Set<string>>(() => new Set())
 
   const listsQuery = useAdminLists(filters, { enabled: isCurrentUserAdmin })
-  const lists = isCurrentUserAdmin ? listsQuery.data?.items ?? [] : []
+  const lists = isCurrentUserAdmin ? (listsQuery.data?.items ?? []) : []
   const total = listsQuery.data?.pagination.total ?? 0
 
   const restoreMutation = useRestoreList()
@@ -115,13 +115,18 @@ export function ListsPageContent(): React.JSX.Element {
     })
   }
 
-  const handleRestore = useCallback((list: AdminListDetailParsed): void => {
-    restoreMutate(list.id, {
-      onSuccess: () => {
-        notifySuccess({ title: translate('lists.mutation.restored_toast', { title: list.title }) })
-      },
-    })
-  }, [restoreMutate])
+  const handleRestore = useCallback(
+    (list: AdminListDetailParsed): void => {
+      restoreMutate(list.id, {
+        onSuccess: () => {
+          notifySuccess({
+            title: translate('lists.mutation.restored_toast', { title: list.title }),
+          })
+        },
+      })
+    },
+    [restoreMutate],
+  )
 
   const listsFilters = useMemo<FilterDefinition[]>(
     () => [
@@ -174,16 +179,17 @@ export function ListsPageContent(): React.JSX.Element {
   )
 
   const columns = useMemo<DataTableColumn<AdminListDetailParsed>[]>(
-    () => buildColumns({
-      t,
-      occasionTypeById,
-      isCurrentUserAdmin,
-      restoringId,
-      formatPrice,
-      onEdit: setEditTarget,
-      onDelete: setDeleteTarget,
-      onRestore: handleRestore,
-    }),
+    () =>
+      buildColumns({
+        t,
+        occasionTypeById,
+        isCurrentUserAdmin,
+        restoringId,
+        formatPrice,
+        onEdit: setEditTarget,
+        onDelete: setDeleteTarget,
+        onRestore: handleRestore,
+      }),
     [t, occasionTypeById, isCurrentUserAdmin, restoringId, formatPrice, handleRestore],
   )
 
@@ -210,21 +216,23 @@ export function ListsPageContent(): React.JSX.Element {
         error={listsQuery.error}
         emptyLabel={t('lists.table.empty')}
         skeletonRowCount={filters.limit}
-        onRetry={() => { void listsQuery.refetch() }}
+        onRetry={() => {
+          void listsQuery.refetch()
+        }}
         getRowClassName={resolveRowClassName}
         getRowLabel={(list) => list.title}
         renderExpandedRow={renderExpandedRow}
         isRowExpanded={isRowExpanded}
-        onRowClick={(list) => { toggleExpanded(list.id) }}
+        onRowClick={(list) => {
+          toggleExpanded(list.id)
+        }}
         toolbar={
           <div className="flex flex-wrap items-end gap-3">
             <DataTableFilters filters={listsFilters} />
             <ClearFiltersButton paramNames={CLEARABLE_PARAMS} />
           </div>
         }
-        footer={
-          <DataTablePagination page={filters.page} pageSize={filters.limit} total={total} />
-        }
+        footer={<DataTablePagination page={filters.page} pageSize={filters.limit} total={total} />}
       />
 
       {editTarget !== null ? (
@@ -292,9 +300,7 @@ function buildColumns({
     {
       key: 'owner',
       header: t('lists.table.column.owner'),
-      cell: (list) => (
-        <UserRefCell user={list.owner} fallback={t('lists.table.owner_none')} />
-      ),
+      cell: (list) => <UserRefCell user={list.owner} fallback={t('lists.table.owner_none')} />,
     },
     {
       key: 'occasionType',
@@ -310,7 +316,9 @@ function buildColumns({
         return (
           <span className="flex items-center gap-1.5 text-sm">
             {occasionType.emoji !== null && occasionType.emoji.length > 0 ? (
-              <span aria-hidden="true" className="text-base leading-none">{occasionType.emoji}</span>
+              <span aria-hidden="true" className="text-base leading-none">
+                {occasionType.emoji}
+              </span>
             ) : null}
             <span>{occasionType.label}</span>
           </span>
@@ -346,11 +354,15 @@ function buildColumns({
       className: 'w-32',
       cell: (list) => {
         if (list.totalEstimatedPrice === null) {
-          return <span className="text-xs text-muted-foreground">{t('lists.table.price_none')}</span>
+          return (
+            <span className="text-xs text-muted-foreground">{t('lists.table.price_none')}</span>
+          )
         }
         const amount = Number(list.totalEstimatedPrice)
         if (!Number.isFinite(amount)) {
-          return <span className="text-xs text-muted-foreground">{t('lists.table.price_none')}</span>
+          return (
+            <span className="text-xs text-muted-foreground">{t('lists.table.price_none')}</span>
+          )
         }
         return <span className="text-sm">{formatPrice(amount, list.displayCurrency)}</span>
       },
@@ -385,7 +397,9 @@ function buildColumns({
       <div className="flex justify-end gap-1">
         <IconButton
           label={t('common.actions.update', { name: list.title })}
-          onClick={() => { onEdit(list) }}
+          onClick={() => {
+            onEdit(list)
+          }}
         >
           <Pencil />
         </IconButton>
@@ -393,7 +407,9 @@ function buildColumns({
           <IconButton
             label={t('common.actions.delete', { name: list.title })}
             tone="destructive"
-            onClick={() => { onDelete(list) }}
+            onClick={() => {
+              onDelete(list)
+            }}
           >
             <Trash2 />
           </IconButton>
@@ -401,7 +417,9 @@ function buildColumns({
           <IconButton
             label={t('lists.admin.restore.tooltip', { name: list.title })}
             disabled={restoringId === list.id}
-            onClick={() => { onRestore(list) }}
+            onClick={() => {
+              onRestore(list)
+            }}
           >
             <RotateCcw />
           </IconButton>

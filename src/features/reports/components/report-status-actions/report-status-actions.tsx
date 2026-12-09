@@ -2,7 +2,11 @@
 
 import { CircleCheck, XCircle } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
-import { ReportStatuses, type REVIEWED_REPORT_STATUS_VALUES, type ReportStatus } from '@keimelion/sdk/enums'
+import {
+  ReportStatuses,
+  type REVIEWED_REPORT_STATUS_VALUES,
+  type ReportStatus,
+} from '@keimelion/sdk/enums'
 import type { AdminReportDetailParsed } from '@keimelion/sdk/schemas'
 import { IconButton } from '@/components/shared/icon-button'
 import { useUpdateReport } from '@/features/reports/hooks/use-update-report'
@@ -55,7 +59,9 @@ export function ReportStatusActions({ report }: ReportStatusActionsProps): React
             key={nextStatus}
             label={t(labelId)}
             disabled={mutation.isPending}
-            onClick={() => { mutation.mutate({ id: report.id, input: { status: nextStatus } }) }}
+            onClick={() => {
+              mutation.mutate({ id: report.id, input: { status: nextStatus } })
+            }}
             className={className}
           >
             <Icon />

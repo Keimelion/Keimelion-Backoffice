@@ -30,9 +30,7 @@ export function OccasionTypesList(): React.JSX.Element {
     {
       key: 'slug',
       header: t('occasion_types.table.column.slug'),
-      cell: (row) => (
-        <span className="font-mono text-sm text-muted-foreground">{row.slug}</span>
-      ),
+      cell: (row) => <span className="font-mono text-sm text-muted-foreground">{row.slug}</span>,
     },
     {
       key: 'actions',
@@ -43,10 +41,7 @@ export function OccasionTypesList(): React.JSX.Element {
           <IconButton label={t('common.actions.update', { name: row.label })}>
             <Pencil />
           </IconButton>
-          <IconButton
-            label={t('common.actions.delete', { name: row.label })}
-            tone="destructive"
-          >
+          <IconButton label={t('common.actions.delete', { name: row.label })} tone="destructive">
             <Trash2 />
           </IconButton>
         </div>

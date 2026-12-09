@@ -20,7 +20,13 @@ interface EditShopDialogProps {
   shop: ShopDetailParsed
 }
 
-const EDITABLE_SHOP_FIELDS = ['name', 'domain', 'logoUrl', 'isAffiliated', 'sortOrder'] as const satisfies readonly (keyof ShopFormValues)[]
+const EDITABLE_SHOP_FIELDS = [
+  'name',
+  'domain',
+  'logoUrl',
+  'isAffiliated',
+  'sortOrder',
+] as const satisfies readonly (keyof ShopFormValues)[]
 
 export function EditShopDialog({
   open,
@@ -31,10 +37,7 @@ export function EditShopDialog({
   const [isFormDirty, setIsFormDirty] = useState<boolean>(false)
   const mutation = useUpdateShop()
 
-  function handleSubmit(
-    values: ShopFormValues,
-    setError: UseFormSetError<ShopFormValues>,
-  ): void {
+  function handleSubmit(values: ShopFormValues, setError: UseFormSetError<ShopFormValues>): void {
     mutation.mutate(
       { id: shop.id, input: pickChangedFields(shop, values, EDITABLE_SHOP_FIELDS) },
       {

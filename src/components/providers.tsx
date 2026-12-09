@@ -21,11 +21,7 @@ export function Providers({ children }: ProvidersProps): React.JSX.Element {
         <QueryClientProvider client={queryClient}>
           <I18nProvider>
             <AuthBootstrap>{children}</AuthBootstrap>
-            <Toaster
-              position="top-right"
-              closeButton
-              duration={TOAST_DURATION_MS}
-            />
+            <Toaster position="top-right" closeButton duration={TOAST_DURATION_MS} />
           </I18nProvider>
         </QueryClientProvider>
       </TooltipProvider>

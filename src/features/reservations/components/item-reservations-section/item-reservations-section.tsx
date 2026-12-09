@@ -43,9 +43,7 @@ export function ItemReservationsSection({
       </header>
 
       {query.isError ? (
-        <p className="text-sm text-destructive">
-          {t('reservations.item_section.load_error')}
-        </p>
+        <p className="text-sm text-destructive">{t('reservations.item_section.load_error')}</p>
       ) : (
         <div className="overflow-hidden rounded-md border border-border bg-background">
           <Table>
@@ -57,9 +55,7 @@ export function ItemReservationsSection({
               </TableRow>
             </TableHeader>
             <TableBody>
-              {query.isLoading
-                ? renderSkeletonRows()
-                : renderRows(reservations, t)}
+              {query.isLoading ? renderSkeletonRows() : renderRows(reservations, t)}
             </TableBody>
           </Table>
         </div>
@@ -71,17 +67,20 @@ export function ItemReservationsSection({
 function renderSkeletonRows(): React.ReactNode {
   return Array.from({ length: SKELETON_ROW_COUNT }, (_, index) => (
     <TableRow key={index} style={{ opacity: 1 - index * SKELETON_OPACITY_STEP }}>
-      <TableCell><Skeleton className="h-4 w-full" /></TableCell>
-      <TableCell className="w-24"><Skeleton className="h-4 w-full" /></TableCell>
-      <TableCell className="w-28"><Skeleton className="h-4 w-full" /></TableCell>
+      <TableCell>
+        <Skeleton className="h-4 w-full" />
+      </TableCell>
+      <TableCell className="w-24">
+        <Skeleton className="h-4 w-full" />
+      </TableCell>
+      <TableCell className="w-28">
+        <Skeleton className="h-4 w-full" />
+      </TableCell>
     </TableRow>
   ))
 }
 
-function renderRows(
-  reservations: AdminReservationDetailParsed[],
-  t: TranslateFn,
-): React.ReactNode {
+function renderRows(reservations: AdminReservationDetailParsed[], t: TranslateFn): React.ReactNode {
   if (reservations.length === 0) {
     return (
       <TableRow>
@@ -96,9 +95,7 @@ function renderRows(
     <TableRow key={reservation.id} className="hover:bg-transparent">
       <TableCell>
         <div className="flex flex-col gap-0.5">
-          <span className="text-sm font-medium">
-            {resolveReserverName(reservation)}
-          </span>
+          <span className="text-sm font-medium">{resolveReserverName(reservation)}</span>
           {reservation.user === null ? null : (
             <span className="font-mono text-[10px] text-muted-foreground">
               {reservation.user.id}

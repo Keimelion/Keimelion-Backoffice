@@ -2,7 +2,19 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { BookmarkCheck, CalendarHeart, Flag, FolderTree, LayoutDashboard, ListTodo, MessageSquareWarning, PackageOpen, Store, Tag, Users } from 'lucide-react'
+import {
+  BookmarkCheck,
+  CalendarHeart,
+  Flag,
+  FolderTree,
+  LayoutDashboard,
+  ListTodo,
+  MessageSquareWarning,
+  PackageOpen,
+  Store,
+  Tag,
+  Users,
+} from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { isAdmin } from '@/data-access/_shared/auth-storage'
@@ -19,15 +31,23 @@ interface NavItem {
 }
 
 const NAV_GROUPS: readonly (readonly NavItem[])[] = [
-  [
-    { labelId: 'sidebar.nav.dashboard', href: '/', icon: LayoutDashboard },
-  ],
+  [{ labelId: 'sidebar.nav.dashboard', href: '/', icon: LayoutDashboard }],
   [
     { labelId: 'sidebar.nav.users', href: '/users', icon: Users },
     { labelId: 'sidebar.nav.lists', href: '/lists', icon: ListTodo, adminOnly: true },
     { labelId: 'sidebar.nav.items', href: '/items', icon: PackageOpen, adminOnly: true },
-    { labelId: 'sidebar.nav.reservations', href: '/reservations', icon: BookmarkCheck, adminOnly: true },
-    { labelId: 'sidebar.nav.feedback', href: '/feedback', icon: MessageSquareWarning, adminOnly: true },
+    {
+      labelId: 'sidebar.nav.reservations',
+      href: '/reservations',
+      icon: BookmarkCheck,
+      adminOnly: true,
+    },
+    {
+      labelId: 'sidebar.nav.feedback',
+      href: '/feedback',
+      icon: MessageSquareWarning,
+      adminOnly: true,
+    },
     { labelId: 'sidebar.nav.reports', href: '/reports', icon: Flag, adminOnly: true },
   ],
   [
@@ -47,9 +67,9 @@ export function Sidebar(): React.JSX.Element {
   const currentRole = useCurrentUserRole()
   const isCurrentUserAdmin = currentRole !== null && isAdmin(currentRole)
 
-  const visibleGroups = NAV_GROUPS
-    .map((items) => items.filter((item) => item.adminOnly !== true || isCurrentUserAdmin))
-    .filter((items) => items.length > 0)
+  const visibleGroups = NAV_GROUPS.map((items) =>
+    items.filter((item) => item.adminOnly !== true || isCurrentUserAdmin),
+  ).filter((items) => items.length > 0)
 
   return (
     <aside className="sticky top-0 flex h-screen w-64 shrink-0 flex-col border-r border-border bg-background px-4 py-6">

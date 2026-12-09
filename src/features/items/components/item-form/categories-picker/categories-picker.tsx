@@ -14,10 +14,7 @@ import {
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useAdminCategories } from '@/features/categories/hooks/use-admin-categories'
-import {
-  buildParentPathLabel,
-  orderCategoriesTree,
-} from '@/features/categories/lib/category-tree'
+import { buildParentPathLabel, orderCategoriesTree } from '@/features/categories/lib/category-tree'
 import { resolveCategoryName } from '@/features/categories/lib/resolve-category-name'
 import { useLocaleStore } from '@/lib/i18n/locale-store'
 import type { Locale } from '@/lib/i18n/locale'
@@ -88,9 +85,7 @@ export function CategoriesPicker({
     return (
       <div className="flex flex-col gap-2">
         <Skeleton className="h-9 w-40" />
-        <span className="text-xs text-muted-foreground">
-          {t('items.form.categories_loading')}
-        </span>
+        <span className="text-xs text-muted-foreground">{t('items.form.categories_loading')}</span>
       </div>
     )
   }
@@ -117,7 +112,9 @@ export function CategoriesPicker({
                     type="button"
                     aria-label={t('items.form.categories_remove_chip_label', { name: label })}
                     disabled={disabled}
-                    onClick={() => { handleRemoveChip(category.id) }}
+                    onClick={() => {
+                      handleRemoveChip(category.id)
+                    }}
                     className="inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-full hover:bg-primary/25 disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     <X className="h-4 w-4" />
@@ -149,10 +146,7 @@ export function CategoriesPicker({
         className="w-[var(--radix-popover-trigger-width)] p-0"
       >
         <Command>
-          <CommandInput
-            autoFocus
-            placeholder={t('items.form.categories_search_placeholder')}
-          />
+          <CommandInput autoFocus placeholder={t('items.form.categories_search_placeholder')} />
           <CommandList>
             {treeOrderedOptions.length === 0 ? (
               <div className="px-3 py-6 text-center text-sm text-muted-foreground">
@@ -194,7 +188,9 @@ function CategoryOptionRow({
     <CommandItem
       value={category.id}
       keywords={[name, category.slug, pathLabel]}
-      onSelect={() => { onToggle(category.id) }}
+      onSelect={() => {
+        onToggle(category.id)
+      }}
       className={cn(
         'flex cursor-pointer items-center gap-2',
         isSelected && 'bg-primary/10 text-foreground',
@@ -220,10 +216,7 @@ function CategoryOptionRow({
         ) : null}
       </div>
       <Check
-        className={cn(
-          'h-4 w-4 shrink-0 text-primary',
-          isSelected ? 'opacity-100' : 'opacity-0',
-        )}
+        className={cn('h-4 w-4 shrink-0 text-primary', isSelected ? 'opacity-100' : 'opacity-0')}
       />
     </CommandItem>
   )

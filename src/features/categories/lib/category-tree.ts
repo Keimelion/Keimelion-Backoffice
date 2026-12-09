@@ -56,7 +56,8 @@ export function evaluateDrop({
     const descendants = collectDescendantIds(dragged.category.id, categories)
     if (descendants.has(newParentId)) return { kind: 'invalid', reason: 'cycle' }
   }
-  const newParentDepth = newParentId === null ? -1 : (nodeById.get(newParentId)?.category.depth ?? -1)
+  const newParentDepth =
+    newParentId === null ? -1 : (nodeById.get(newParentId)?.category.depth ?? -1)
   const newChildDepth = newParentDepth + 1
   const offset = newChildDepth - dragged.category.depth
   const subtreeMaxDepth = getSubtreeMaxDepth(dragged)

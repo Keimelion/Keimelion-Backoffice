@@ -11,7 +11,11 @@ import {
   updateCategory,
 } from '@/data-access/categories/categories.api'
 import { ITEMS_QUERY_KEY } from '@/data-access/items/items.api'
-import type { AdminCategoriesCreateRequestInput, AdminCategoriesUpdateRequestInput, AdminCategoryDetailParsed } from '@keimelion/sdk/schemas'
+import type {
+  AdminCategoriesCreateRequestInput,
+  AdminCategoriesUpdateRequestInput,
+  AdminCategoryDetailParsed,
+} from '@keimelion/sdk/schemas'
 
 const ADMIN_CATEGORIES_LIST_KEY = [...CATEGORIES_QUERY_KEY, 'list'] as const
 
@@ -40,7 +44,11 @@ export function useAdminCategory(id: string | null): UseQueryResult<AdminCategor
   })
 }
 
-export function useCreateCategory(): UseMutationResult<AdminCategoryDetailParsed, Error, AdminCategoriesCreateRequestInput> {
+export function useCreateCategory(): UseMutationResult<
+  AdminCategoryDetailParsed,
+  Error,
+  AdminCategoriesCreateRequestInput
+> {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: createCategory,
@@ -56,7 +64,11 @@ interface UpdateCategoryVariables {
   input: AdminCategoriesUpdateRequestInput
 }
 
-export function useUpdateCategory(): UseMutationResult<AdminCategoryDetailParsed, Error, UpdateCategoryVariables> {
+export function useUpdateCategory(): UseMutationResult<
+  AdminCategoryDetailParsed,
+  Error,
+  UpdateCategoryVariables
+> {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: ({ id, input }) => updateCategory(id, input),

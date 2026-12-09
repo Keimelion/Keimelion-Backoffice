@@ -27,7 +27,11 @@ interface EditListDialogProps {
   list: AdminListDetailParsed
 }
 
-const EDITABLE_LIST_FIELDS = ['title', 'description', 'occasionTypeId'] as const satisfies readonly (keyof ListFormEditValues)[]
+const EDITABLE_LIST_FIELDS = [
+  'title',
+  'description',
+  'occasionTypeId',
+] as const satisfies readonly (keyof ListFormEditValues)[]
 
 export function EditListDialog({
   open,
@@ -42,7 +46,10 @@ export function EditListDialog({
     values: ListFormEditValues,
     setError: UseFormSetError<ListFormEditValues>,
   ): void {
-    const originalScalarFields: Pick<ListFormEditValues, 'title' | 'description' | 'occasionTypeId'> = {
+    const originalScalarFields: Pick<
+      ListFormEditValues,
+      'title' | 'description' | 'occasionTypeId'
+    > = {
       title: list.title,
       description: list.description,
       occasionTypeId: list.occasionTypeId,
@@ -62,7 +69,9 @@ export function EditListDialog({
       { id: list.id, input: patch },
       {
         onSuccess: (updated) => {
-          notifySuccess({ title: translate('lists.mutation.updated_toast', { title: updated.title }) })
+          notifySuccess({
+            title: translate('lists.mutation.updated_toast', { title: updated.title }),
+          })
           onOpenChange(false)
         },
         onError: (error) => {
@@ -70,17 +79,11 @@ export function EditListDialog({
             setError('title', { message: t('lists.form.error.conflict') })
             return
           }
-          if (
-            error instanceof ApiError
-            && error.code === ErrorCode.TAG_INVALID_NAME
-          ) {
+          if (error instanceof ApiError && error.code === ErrorCode.TAG_INVALID_NAME) {
             setError('tags', { message: t('lists.form.error.tag_invalid_name') })
             return
           }
-          if (
-            error instanceof ApiError
-            && error.code === ErrorCode.UNPROCESSABLE_ENTITY
-          ) {
+          if (error instanceof ApiError && error.code === ErrorCode.UNPROCESSABLE_ENTITY) {
             const appliedCount = applyApiValidationIssues(
               collapseTagsIssuePaths(error.issues),
               setError as (path: string, errorValue: { message: string }) => void,

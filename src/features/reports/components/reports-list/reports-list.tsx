@@ -30,7 +30,10 @@ export function ReportsList(): React.JSX.Element {
 
   const columns = useMemo(() => buildColumns(t), [t])
 
-  if (reportsQuery.error instanceof ApiError && reportsQuery.error.status === HttpStatus.FORBIDDEN) {
+  if (
+    reportsQuery.error instanceof ApiError &&
+    reportsQuery.error.status === HttpStatus.FORBIDDEN
+  ) {
     return <ForbiddenState namespace="reports.forbidden" />
   }
 
@@ -42,11 +45,15 @@ export function ReportsList(): React.JSX.Element {
       error={reportsQuery.error}
       emptyLabel={t('reports.table.empty')}
       skeletonRowCount={filters.limit}
-      onRetry={() => { void reportsQuery.refetch() }}
+      onRetry={() => {
+        void reportsQuery.refetch()
+      }}
       getRowLabel={resolveReportTargetLabel}
       renderExpandedRow={(report) => <ReportDetailsRow report={report} />}
       isRowExpanded={(report) => expandedIds.has(report.id)}
-      onRowClick={(report) => { toggleExpanded(report.id) }}
+      onRowClick={(report) => {
+        toggleExpanded(report.id)
+      }}
       toolbar={<ReportsFilters />}
       footer={
         <DataTablePagination
