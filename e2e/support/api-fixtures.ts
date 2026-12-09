@@ -4,6 +4,7 @@ import type {
   AdminItemsListResponseInput,
   AdminListsListResponseInput,
   AdminShopsListResponseInput,
+  AdminStatsGetResponseInput,
   AdminUsersListResponseInput,
   HealthGetResponseInput,
   LoginResponseInput,
@@ -37,8 +38,13 @@ const ADMIN_USER = {
   isCgvAccepted: true,
   cgvAcceptedAt: FIXED_TIMESTAMP,
   isMarketingOptedIn: false,
+  firstName: null,
+  lastName: null,
+  emailPreferences: { news: false, giftReserved: false },
+  locale: 'en' as const,
   defaultCurrency: 'EUR' as const,
   emailVerifiedAt: FIXED_TIMESTAMP,
+  emailVerificationDeadlineAt: null,
   lastActiveAt: FIXED_TIMESTAMP,
   createdAt: FIXED_TIMESTAMP,
   updatedAt: FIXED_TIMESTAMP,
@@ -147,6 +153,7 @@ export const LISTS_LIST_RESPONSE: AdminListsListResponseInput = {
       slug: 'birthday',
       description: null,
       listStatus: 'active',
+      visibility: 'public',
       occasionTypeId: BIRTHDAY_OCCASION_TYPE_ID,
       eventDate: null,
       owner: OWNER_USER,
@@ -177,4 +184,18 @@ export const FEEDBACK_LIST_RESPONSE: AdminFeedbackListResponseInput = {
     },
   ],
   pagination: { ...SINGLE_PAGE, total: 1 },
+}
+
+export const STATS_RESPONSE: AdminStatsGetResponseInput = {
+  items: [
+    {
+      date: '2026-01-14',
+      newUsers: 4,
+      itemsCreated: 12,
+      reservationsCreated: 3,
+      listsCreated: 2,
+      listItemsAdded: 9,
+      computedAt: FIXED_TIMESTAMP,
+    },
+  ],
 }

@@ -4,4 +4,6 @@ test('an admin signs in and lands on the dashboard', async ({ page }) => {
   await signIn(page)
 
   await expect(page.getByRole('heading', { name: 'Dashboard' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: /^Yesterday/ })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Last 30 days' })).toBeVisible()
 })
