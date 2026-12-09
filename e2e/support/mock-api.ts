@@ -8,6 +8,7 @@ import {
   LOGIN_RESPONSE,
   OCCASION_TYPES_LIST_RESPONSE,
   SHOPS_LIST_RESPONSE,
+  STATS_RESPONSE,
   USERS_LIST_RESPONSE,
 } from './api-fixtures'
 
@@ -32,6 +33,7 @@ const RESPONSES = new Map<string, unknown>([
   ['GET /v1/admin/lists', LISTS_LIST_RESPONSE],
   ['GET /v1/admin/shops', SHOPS_LIST_RESPONSE],
   ['GET /v1/admin/feedback', FEEDBACK_LIST_RESPONSE],
+  ['GET /v1/admin/stats', STATS_RESPONSE],
   ['GET /v1/occasion-types', OCCASION_TYPES_LIST_RESPONSE],
 ])
 

@@ -1,4 +1,18 @@
 {
   "dashboard.title": "Tableau de bord",
-  "dashboard.description": "Vue d'ensemble de l'activité Keimelion."
+  "dashboard.description": "Vue d'ensemble de l'activité Keimelion.",
+  "dashboard.stats.yesterday.title": "Hier — {date}",
+  "dashboard.stats.yesterday.not_computed": "Pas encore calculé. Les chiffres d'hier sont enregistrés peu après minuit UTC.",
+  "dashboard.stats.history.title": "{days} derniers jours",
+  "dashboard.stats.history.column.date": "Date (UTC)",
+  "dashboard.stats.history.empty": "Aucun jour à afficher.",
+  "dashboard.stats.counter.new_users": "Nouveaux utilisateurs",
+  "dashboard.stats.counter.items_created": "Articles créés",
+  "dashboard.stats.counter.reservations_created": "Cadeaux réservés",
+  "dashboard.stats.counter.lists_created": "Listes créées",
+  "dashboard.stats.counter.list_items_added": "Cadeaux ajoutés à une liste",
+  "dashboard.stats.counter_value": "{value, number}",
+  "dashboard.stats.missing_value": "—",
+  "dashboard.stats.forbidden.title": "Accès restreint",
+  "dashboard.stats.forbidden.description": "Vous devez être administrateur pour voir les chiffres d'activité quotidiens."
 }

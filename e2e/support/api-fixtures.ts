@@ -4,6 +4,7 @@ import type {
   AdminItemsListResponseInput,
   AdminListsListResponseInput,
   AdminShopsListResponseInput,
+  AdminStatsGetResponseInput,
   AdminUsersListResponseInput,
   HealthGetResponseInput,
   LoginResponseInput,
@@ -183,4 +184,18 @@ export const FEEDBACK_LIST_RESPONSE: AdminFeedbackListResponseInput = {
     },
   ],
   pagination: { ...SINGLE_PAGE, total: 1 },
+}
+
+export const STATS_RESPONSE: AdminStatsGetResponseInput = {
+  items: [
+    {
+      date: '2026-01-14',
+      newUsers: 4,
+      itemsCreated: 12,
+      reservationsCreated: 3,
+      listsCreated: 2,
+      listItemsAdded: 9,
+      computedAt: FIXED_TIMESTAMP,
+    },
+  ],
 }
