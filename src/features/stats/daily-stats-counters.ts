@@ -2,7 +2,7 @@ import type { AdminDailyStatsParsed } from '@keimelion/sdk/schemas'
 import type { MessageId } from '@/lib/i18n/messages/en'
 import type { TranslateFn } from '@/lib/i18n/use-translate'
 
-type DailyStatsCounterKey = keyof Omit<AdminDailyStatsParsed, 'date' | 'computedAt'>
+export type DailyStatsCounterKey = keyof Omit<AdminDailyStatsParsed, 'date' | 'computedAt'>
 
 interface DailyStatsCounter {
   key: DailyStatsCounterKey

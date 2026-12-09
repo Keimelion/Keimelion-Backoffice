@@ -15,3 +15,11 @@ export function formatIsoDate(isoDate: string): string {
     timeZone: 'UTC',
   })
 }
+
+export function formatIsoDayMonth(isoDate: string): string {
+  return new Date(isoDate).toLocaleDateString(DATE_FORMAT_LOCALE, {
+    day: '2-digit',
+    month: '2-digit',
+    timeZone: 'UTC',
+  })
+}

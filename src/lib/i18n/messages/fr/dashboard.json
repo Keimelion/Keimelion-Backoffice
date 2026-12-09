@@ -13,6 +13,11 @@
   "dashboard.stats.counter.list_items_added": "Cadeaux ajoutés à une liste",
   "dashboard.stats.counter_value": "{value, number}",
   "dashboard.stats.missing_value": "—",
+  "dashboard.stats.trend.vs_baseline": "{direction, select, up {+} down {−} other {}}{ratio, number, ::percent} vs moyenne sur 7 jours",
+  "dashboard.stats.trend.unavailable": "Pas de référence sur 7 jours",
+  "dashboard.stats.chart.title": "{counter} — {days} derniers jours",
+  "dashboard.stats.chart.description": "Une barre par jour UTC. Sélectionnez une carte ci-dessus pour changer d'indicateur.",
+  "dashboard.stats.chart.not_computed": "Non calculé",
   "dashboard.stats.forbidden.title": "Accès restreint",
   "dashboard.stats.forbidden.description": "Vous devez être administrateur pour voir les chiffres d'activité quotidiens."
 }
