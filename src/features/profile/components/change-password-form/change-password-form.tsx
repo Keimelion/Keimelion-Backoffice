@@ -6,13 +6,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { ErrorCode } from '@keimelion/sdk/enums'
 import { HttpStatus } from '@keimelion/sdk/enums'
 import { Button } from '@/components/ui/button'
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import {
   Form,
   FormControl,
@@ -22,16 +16,17 @@ import {
   FormMessage,
 } from '@/components/ui/form'
 import { PasswordInput } from '@/components/ui/password-input'
-import { changePasswordInputSchema, type ChangePasswordFormInput } from '@/features/profile/profile.input-schemas'
+import {
+  changePasswordInputSchema,
+  type ChangePasswordFormInput,
+} from '@/features/profile/profile.input-schemas'
 import { useChangePassword } from '@/features/profile/hooks/use-change-password'
 import { applyApiValidationIssues } from '@/lib/apply-api-validation-issues'
 import { useTranslate } from '@/lib/i18n/use-translate'
 import { ApiError } from '@keimelion/sdk/client'
 
 const CHANGE_PASSWORD_ISSUE_PATHS = ['currentPassword', 'newPassword'] as const
-const WRONG_CURRENT_PASSWORD_CODES: readonly string[] = [
-  ErrorCode.INVALID_CREDENTIALS,
-]
+const WRONG_CURRENT_PASSWORD_CODES: readonly string[] = [ErrorCode.INVALID_CREDENTIALS]
 
 export function ChangePasswordForm(): React.JSX.Element {
   const t = useTranslate()
@@ -66,20 +61,14 @@ export function ChangePasswordForm(): React.JSX.Element {
       { currentPassword: values.currentPassword, newPassword: values.newPassword },
       {
         onError: (error) => {
-          if (
-            error instanceof ApiError
-            && WRONG_CURRENT_PASSWORD_CODES.includes(error.code)
-          ) {
+          if (error instanceof ApiError && WRONG_CURRENT_PASSWORD_CODES.includes(error.code)) {
             form.setError('currentPassword', {
               message: t('profile.password.error.wrong_current'),
             })
             form.setValue('currentPassword', '')
             return
           }
-          if (
-            error instanceof ApiError
-            && error.status === HttpStatus.UNPROCESSABLE_ENTITY
-          ) {
+          if (error instanceof ApiError && error.status === HttpStatus.UNPROCESSABLE_ENTITY) {
             const appliedCount = applyApiValidationIssues(
               error.issues,
               form.setError as (path: string, errorValue: { message: string }) => void,
@@ -177,9 +166,7 @@ export function ChangePasswordForm(): React.JSX.Element {
 
             <div className="flex justify-end">
               <Button type="submit" disabled={isSubmitDisabled}>
-                {isPending
-                  ? t('profile.password.submit_pending')
-                  : t('profile.password.submit')}
+                {isPending ? t('profile.password.submit_pending') : t('profile.password.submit')}
               </Button>
             </div>
           </form>

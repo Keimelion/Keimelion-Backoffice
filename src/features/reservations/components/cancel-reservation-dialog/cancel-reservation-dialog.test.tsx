@@ -36,6 +36,7 @@ const RESERVATION: AdminReservationDetailParsed = {
       description: null,
       imageId: null,
       image: null,
+      gtin: null,
       createdByUserId: null,
       createdAt: new Date('2024-01-01T00:00:00.000Z'),
       updatedAt: new Date('2024-01-01T00:00:00.000Z'),
@@ -58,8 +59,13 @@ const RESERVATION: AdminReservationDetailParsed = {
     isCgvAccepted: true,
     cgvAcceptedAt: new Date('2024-01-01T00:00:00.000Z'),
     isMarketingOptedIn: false,
+    firstName: null,
+    lastName: null,
+    emailPreferences: { news: false, giftReserved: false },
+    locale: 'en' as const,
     defaultCurrency: 'EUR',
     emailVerifiedAt: new Date('2024-01-01T00:00:00.000Z'),
+    emailVerificationDeadlineAt: null,
     lastActiveAt: new Date('2024-02-01T00:00:00.000Z'),
     createdAt: new Date('2024-01-01T00:00:00.000Z'),
     updatedAt: new Date('2024-01-01T00:00:00.000Z'),
@@ -73,11 +79,7 @@ beforeEach(() => {
 describe('CancelReservationDialog', () => {
   it('renders the reserver and item name in the description', () => {
     renderWithQueryClient(
-      <CancelReservationDialog
-        open
-        onOpenChange={vi.fn()}
-        reservation={RESERVATION}
-      />,
+      <CancelReservationDialog open onOpenChange={vi.fn()} reservation={RESERVATION} />,
     )
     expect(screen.getByText('Cancel reservation?')).toBeInTheDocument()
     expect(screen.getByText(/by reserver on "Weighted blanket"/)).toBeInTheDocument()
@@ -86,11 +88,7 @@ describe('CancelReservationDialog', () => {
   it('calls the delete mutation on confirm', async () => {
     const user = userEvent.setup()
     renderWithQueryClient(
-      <CancelReservationDialog
-        open
-        onOpenChange={vi.fn()}
-        reservation={RESERVATION}
-      />,
+      <CancelReservationDialog open onOpenChange={vi.fn()} reservation={RESERVATION} />,
     )
     await user.click(screen.getByRole('button', { name: 'Yes, cancel reservation' }))
     expect(mutateMock).toHaveBeenCalledWith(RESERVATION_ID, expect.any(Object))

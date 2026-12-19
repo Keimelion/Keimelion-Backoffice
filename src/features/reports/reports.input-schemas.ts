@@ -34,8 +34,7 @@ export const reportAdminNoteFormSchema = z.object({
     .string()
     .trim()
     .max(REPORT_ADMIN_NOTE_MAX_LENGTH, {
-      error: () =>
-        translate('reports.admin_note.too_long', { max: REPORT_ADMIN_NOTE_MAX_LENGTH }),
+      error: () => translate('reports.admin_note.too_long', { max: REPORT_ADMIN_NOTE_MAX_LENGTH }),
     }),
 })
 

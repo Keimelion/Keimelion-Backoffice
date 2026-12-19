@@ -55,8 +55,13 @@ const BASE_USER: UserDetailParsed = {
   isCgvAccepted: true,
   cgvAcceptedAt: null,
   isMarketingOptedIn: false,
+  firstName: null,
+  lastName: null,
+  emailPreferences: { news: false, giftReserved: false },
+  locale: 'en' as const,
   defaultCurrency: 'EUR',
   emailVerifiedAt: null,
+  emailVerificationDeadlineAt: null,
   lastActiveAt: null,
   createdAt: new Date('2024-01-01T00:00:00.000Z'),
   updatedAt: new Date('2024-01-01T00:00:00.000Z'),
@@ -107,7 +112,12 @@ describe('DefaultCurrencyForm', () => {
 
   it('reports an API 422 as a toast error', async () => {
     vi.mocked(updateMe).mockRejectedValue(
-      new ApiError({ code: ErrorCode.UNPROCESSABLE_ENTITY, message: 'currency must be one of…', status: HttpStatus.UNPROCESSABLE_ENTITY, metadata: {} }),
+      new ApiError({
+        code: ErrorCode.UNPROCESSABLE_ENTITY,
+        message: 'currency must be one of…',
+        status: HttpStatus.UNPROCESSABLE_ENTITY,
+        metadata: {},
+      }),
     )
 
     renderForm()

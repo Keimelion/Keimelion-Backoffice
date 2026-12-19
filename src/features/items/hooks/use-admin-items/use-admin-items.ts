@@ -11,7 +11,12 @@ import {
   updateItem,
 } from '@/data-access/items/items.api'
 import type { CreateItemInput, ListItemsQuery } from '@/features/items/items.input-schemas'
-import type { AdminItemDetailParsed, AdminItemsUpdateRequestInput, ItemWithSourcesDetailParsed, PaginatedResponse } from '@keimelion/sdk/schemas'
+import type {
+  AdminItemDetailParsed,
+  AdminItemsUpdateRequestInput,
+  ItemWithSourcesDetailParsed,
+  PaginatedResponse,
+} from '@keimelion/sdk/schemas'
 
 type ItemsListFilters = Partial<ListItemsQuery>
 
@@ -50,7 +55,11 @@ interface CreateItemVariables {
   image: File | null
 }
 
-export function useCreateItem(): UseMutationResult<ItemWithSourcesDetailParsed, Error, CreateItemVariables> {
+export function useCreateItem(): UseMutationResult<
+  ItemWithSourcesDetailParsed,
+  Error,
+  CreateItemVariables
+> {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: ({ input, image }) => createItem(input, image),
@@ -67,7 +76,11 @@ interface UpdateItemVariables {
   image: File | null
 }
 
-export function useUpdateItem(): UseMutationResult<ItemWithSourcesDetailParsed, Error, UpdateItemVariables> {
+export function useUpdateItem(): UseMutationResult<
+  ItemWithSourcesDetailParsed,
+  Error,
+  UpdateItemVariables
+> {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: ({ id, input, image }) => updateItem(id, input, image),
@@ -92,7 +105,10 @@ export function useDeleteItem(): UseMutationResult<void, Error, string> {
 }
 
 function normalizeFilters(filters: ItemsListFilters): ItemsListFilters {
-  const entries = Object.entries(filters) as [keyof ItemsListFilters, ItemsListFilters[keyof ItemsListFilters]][]
+  const entries = Object.entries(filters) as [
+    keyof ItemsListFilters,
+    ItemsListFilters[keyof ItemsListFilters],
+  ][]
   const normalized = entries
     .filter(([, value]) => value !== undefined && value !== '')
     .sort(([a], [b]) => a.localeCompare(b))

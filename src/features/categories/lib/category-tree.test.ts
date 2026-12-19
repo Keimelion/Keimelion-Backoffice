@@ -12,7 +12,12 @@ import {
 } from './category-tree'
 import type { AdminCategoryDetailParsed } from '@keimelion/sdk/schemas'
 
-function makeCategory(id: string, parentId: string | null, name: string, depth: number): AdminCategoryDetailParsed {
+function makeCategory(
+  id: string,
+  parentId: string | null,
+  name: string,
+  depth: number,
+): AdminCategoryDetailParsed {
   return {
     id,
     parentId,
@@ -109,7 +114,9 @@ describe('buildParentPathLabel', () => {
   })
 
   it('builds the full path for a nested category', () => {
-    expect(buildParentPathLabel(GRANDCHILD, CATEGORIES, 'en')).toBe('Electronics / Phones / Smartphones')
+    expect(buildParentPathLabel(GRANDCHILD, CATEGORIES, 'en')).toBe(
+      'Electronics / Phones / Smartphones',
+    )
   })
 })
 
@@ -146,9 +153,9 @@ describe('computeDropDisabledReason', () => {
   })
 
   it('returns "self" when dropping onto the dragged node', () => {
-    expect(
-      computeDropDisabledReason({ ...BASE_ARGS, nodeId: 'root', activeDragId: 'root' }),
-    ).toBe('self')
+    expect(computeDropDisabledReason({ ...BASE_ARGS, nodeId: 'root', activeDragId: 'root' })).toBe(
+      'self',
+    )
   })
 
   it('returns "cycle" when dropping onto a descendant of the dragged node', () => {

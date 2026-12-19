@@ -67,7 +67,9 @@ export function ListItemsSubTable({ listId }: ListItemsSubTableProps): React.JSX
           variant="outline"
           size="sm"
           className="mt-2"
-          onClick={() => { void query.refetch() }}
+          onClick={() => {
+            void query.refetch()
+          }}
         >
           {t('common.actions.retry')}
         </Button>
@@ -102,9 +104,7 @@ export function ListItemsSubTable({ listId }: ListItemsSubTableProps): React.JSX
           </TableRow>
         </TableHeader>
         <TableBody>
-          {query.isLoading
-            ? renderSkeletonRows()
-            : renderDataRows(items, t, formatCurrency)}
+          {query.isLoading ? renderSkeletonRows() : renderDataRows(items, t, formatCurrency)}
         </TableBody>
       </Table>
       {total > DEFAULT_PAGE_SIZE ? (
@@ -115,7 +115,9 @@ export function ListItemsSubTable({ listId }: ListItemsSubTableProps): React.JSX
               variant="outline"
               size="sm"
               disabled={isFirstPage}
-              onClick={() => { setPage((previous) => Math.max(1, previous - 1)) }}
+              onClick={() => {
+                setPage((previous) => Math.max(1, previous - 1))
+              }}
             >
               {t('common.pagination.previous')}
             </Button>
@@ -123,7 +125,9 @@ export function ListItemsSubTable({ listId }: ListItemsSubTableProps): React.JSX
               variant="outline"
               size="sm"
               disabled={isLastPage}
-              onClick={() => { setPage((previous) => previous + 1) }}
+              onClick={() => {
+                setPage((previous) => previous + 1)
+              }}
             >
               {t('common.pagination.next')}
             </Button>
@@ -154,7 +158,10 @@ function renderDataRows(
   if (items.length === 0) {
     return (
       <TableRow>
-        <TableCell colSpan={COLUMNS.length} className="py-6 text-center text-sm text-muted-foreground">
+        <TableCell
+          colSpan={COLUMNS.length}
+          className="py-6 text-center text-sm text-muted-foreground"
+        >
           {t('lists.sub_table.empty')}
         </TableCell>
       </TableRow>
@@ -192,9 +199,7 @@ function renderDataRows(
             formatCurrency(average.amount, average.currency)
           )}
         </TableCell>
-        <TableCell className="w-28">
-          {renderItemStatus(listItem.itemStatus)}
-        </TableCell>
+        <TableCell className="w-28">{renderItemStatus(listItem.itemStatus)}</TableCell>
         <TableCell className="w-40">
           {renderBadgeList(
             listItem.item.categories.map((category) => category.name),

@@ -1,11 +1,7 @@
 import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
 import { SESSION_COOKIE_NAME, isAllowedBackofficeRole } from '@/data-access/_shared/auth-storage'
-import {
-  FORGOT_PASSWORD_PATH,
-  LOGIN_PATH,
-  RESET_PASSWORD_PATH,
-} from '@/data-access/auth/paths'
+import { FORGOT_PASSWORD_PATH, LOGIN_PATH, RESET_PASSWORD_PATH } from '@/data-access/auth/paths'
 
 const DASHBOARD_HOME = '/'
 const PUBLIC_PATHS = new Set<string>([LOGIN_PATH, FORGOT_PASSWORD_PATH, RESET_PASSWORD_PATH])

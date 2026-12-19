@@ -64,9 +64,7 @@ export function TagsPageContent(): React.JSX.Element {
     {
       key: 'slug',
       header: t('tags.table.column.slug'),
-      cell: (tag) => (
-        <span className="font-mono text-sm text-muted-foreground">{tag.slug}</span>
-      ),
+      cell: (tag) => <span className="font-mono text-sm text-muted-foreground">{tag.slug}</span>,
     },
     {
       key: 'actions',
@@ -76,14 +74,18 @@ export function TagsPageContent(): React.JSX.Element {
         <div className="flex justify-end gap-1">
           <IconButton
             label={t('common.actions.update', { name: tag.name })}
-            onClick={() => { setEditTarget(tag) }}
+            onClick={() => {
+              setEditTarget(tag)
+            }}
           >
             <Pencil />
           </IconButton>
           <IconButton
             label={t('common.actions.delete', { name: tag.name })}
             tone="destructive"
-            onClick={() => { setDeleteTarget(tag) }}
+            onClick={() => {
+              setDeleteTarget(tag)
+            }}
           >
             <Trash2 />
           </IconButton>
@@ -97,7 +99,12 @@ export function TagsPageContent(): React.JSX.Element {
       <DataTableFilters filters={tagsFilters} />
       <ClearFiltersButton paramNames={CLEARABLE_PARAMS} />
       <div className="ml-auto flex items-center gap-2">
-        <Button size="sm" onClick={() => { setIsCreateOpen(true) }}>
+        <Button
+          size="sm"
+          onClick={() => {
+            setIsCreateOpen(true)
+          }}
+        >
           <Plus className="mr-2 h-4 w-4" />
           {t('tags.admin.create_button')}
         </Button>
@@ -114,12 +121,12 @@ export function TagsPageContent(): React.JSX.Element {
         error={tagsQuery.error}
         emptyLabel={t('tags.table.empty')}
         skeletonRowCount={filters.limit}
-        onRetry={() => { void tagsQuery.refetch() }}
+        onRetry={() => {
+          void tagsQuery.refetch()
+        }}
         getRowLabel={(tag) => tag.name}
         toolbar={toolbar}
-        footer={
-          <DataTablePagination page={filters.page} pageSize={filters.limit} total={total} />
-        }
+        footer={<DataTablePagination page={filters.page} pageSize={filters.limit} total={total} />}
       />
 
       <CreateTagDialog open={isCreateOpen} onOpenChange={setIsCreateOpen} />

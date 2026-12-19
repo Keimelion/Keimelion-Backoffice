@@ -1,8 +1,11 @@
 import { screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi, beforeEach } from 'vitest'
 import { mockUseQueryResult, renderWithQueryClient } from '@/test/test-utils'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import type * as AuthStorageModule from '@/data-access/_shared/auth-storage'
+import { UserStatuses } from '@keimelion/sdk/enums'
+import type { UserStatus } from '@keimelion/sdk/enums'
 
 const replaceMock = vi.fn()
 const useSearchParamsMock = vi.fn(() => new URLSearchParams())
@@ -70,15 +73,18 @@ interface AvatarImage {
   urls: { sm: string; md: string; lg: string }
 }
 
-function makeUser(overrides: Partial<{
-  id: string
-  email: string
-  username: string | null
-  deletedAt: Date | null
-  bannedAt: Date | null
-  role: 'admin' | 'moderator' | 'user'
-  avatar: AvatarImage | null
-}> = {}) {
+function makeUser(
+  overrides: Partial<{
+    id: string
+    email: string
+    username: string | null
+    deletedAt: Date | null
+    bannedAt: Date | null
+    role: 'admin' | 'moderator' | 'user'
+    status: UserStatus
+    avatar: AvatarImage | null
+  }> = {},
+) {
   return {
     id: overrides.id ?? 'u1',
     email: overrides.email ?? 'user@keimelion.app',
@@ -90,14 +96,21 @@ function makeUser(overrides: Partial<{
     isCgvAccepted: true,
     cgvAcceptedAt: null,
     isMarketingOptedIn: false,
+    firstName: null,
+    lastName: null,
+    emailPreferences: { news: false, giftReserved: false },
+    locale: 'en' as const,
     defaultCurrency: 'EUR' as const,
     emailVerifiedAt: null,
+    emailVerificationDeadlineAt: null,
     lastActiveAt: null,
     createdAt: new Date('2024-01-01T00:00:00.000Z'),
     updatedAt: new Date('2024-01-01T00:00:00.000Z'),
     bannedAt: overrides.bannedAt ?? null,
     banReason: null,
     deletedAt: overrides.deletedAt ?? null,
+    activatedAt: null,
+    status: overrides.status ?? UserStatuses.ACTIVE,
     reservationsCount: 0,
   }
 }
@@ -133,38 +146,23 @@ describe('UsersPageContent', () => {
     expect(within(firstDataRow()).getByText('Moderator')).toBeInTheDocument()
   })
 
-  it('renders UserStatusBadge as Active for a normal user', () => {
+  it.each([
+    [UserStatuses.ACTIVE, 'Active'],
+    [UserStatuses.INACTIVE, 'Inactive'],
+    [UserStatuses.UNVERIFIED, 'Unverified'],
+    [UserStatuses.INVITED, 'Invited'],
+    [UserStatuses.BANNED, 'Banned'],
+    [UserStatuses.PENDING_DELETION, 'Pending deletion'],
+  ])('renders the %s status badge from the stored status', (status, label) => {
     vi.mocked(useUsers).mockReturnValue(
-      mockUseQueryResult<UsersData>({ data: makeUsersData([makeUser()]) }),
+      mockUseQueryResult<UsersData>({ data: makeUsersData([makeUser({ status })]) }),
     )
     renderContent()
-    expect(within(firstDataRow()).getByText('Active')).toBeInTheDocument()
-  })
-
-  it('renders UserStatusBadge as Deleted for a soft-deleted user', () => {
-    vi.mocked(useUsers).mockReturnValue(
-      mockUseQueryResult<UsersData>({
-        data: makeUsersData([makeUser({ deletedAt: new Date('2024-06-01T00:00:00.000Z') })]),
-      }),
-    )
-    renderContent()
-    expect(within(firstDataRow()).getByText('Deleted')).toBeInTheDocument()
-  })
-
-  it('renders UserStatusBadge as Banned for a banned user', () => {
-    vi.mocked(useUsers).mockReturnValue(
-      mockUseQueryResult<UsersData>({
-        data: makeUsersData([makeUser({ bannedAt: new Date('2024-06-01T00:00:00.000Z') })]),
-      }),
-    )
-    renderContent()
-    expect(within(firstDataRow()).getByText('Banned')).toBeInTheDocument()
+    expect(within(firstDataRow()).getByText(label)).toBeInTheDocument()
   })
 
   it('shows empty state message when no users match', () => {
-    vi.mocked(useUsers).mockReturnValue(
-      mockUseQueryResult<UsersData>({ data: makeUsersData([]) }),
-    )
+    vi.mocked(useUsers).mockReturnValue(mockUseQueryResult<UsersData>({ data: makeUsersData([]) }))
     renderContent()
     expect(screen.getByText('No users match these filters.')).toBeInTheDocument()
   })
@@ -222,8 +220,13 @@ describe('UsersPageContent', () => {
       isCgvAccepted: true,
       cgvAcceptedAt: null,
       isMarketingOptedIn: false,
+      firstName: null,
+      lastName: null,
+      emailPreferences: { news: false, giftReserved: false },
+      locale: 'en' as const,
       defaultCurrency: 'EUR' as const,
       emailVerifiedAt: null,
+      emailVerificationDeadlineAt: null,
       lastActiveAt: null,
       createdAt: new Date('2024-01-01T00:00:00.000Z'),
       updatedAt: new Date('2024-01-01T00:00:00.000Z'),
@@ -251,15 +254,22 @@ describe('UsersPageContent', () => {
       isCgvAccepted: true,
       cgvAcceptedAt: null,
       isMarketingOptedIn: false,
+      firstName: null,
+      lastName: null,
+      emailPreferences: { news: false, giftReserved: false },
+      locale: 'en' as const,
       defaultCurrency: 'EUR' as const,
       emailVerifiedAt: null,
+      emailVerificationDeadlineAt: null,
       lastActiveAt: null,
       createdAt: new Date('2024-01-01T00:00:00.000Z'),
       updatedAt: new Date('2024-01-01T00:00:00.000Z'),
     })
     vi.mocked(useUsers).mockReturnValue(
       mockUseQueryResult<UsersData>({
-        data: makeUsersData([makeUser({ username: null, email: 'ghost@keimelion.app', id: 'u-ghost' })]),
+        data: makeUsersData([
+          makeUser({ username: null, email: 'ghost@keimelion.app', id: 'u-ghost' }),
+        ]),
       }),
     )
     renderContent()
@@ -293,15 +303,18 @@ describe('UsersPageContent', () => {
       isCgvAccepted: true,
       cgvAcceptedAt: null,
       isMarketingOptedIn: false,
+      firstName: null,
+      lastName: null,
+      emailPreferences: { news: false, giftReserved: false },
+      locale: 'en' as const,
       defaultCurrency: 'EUR' as const,
       emailVerifiedAt: null,
+      emailVerificationDeadlineAt: null,
       lastActiveAt: null,
       createdAt: new Date('2024-01-01T00:00:00.000Z'),
       updatedAt: new Date('2024-01-01T00:00:00.000Z'),
     })
-    vi.mocked(useUsers).mockReturnValue(
-      mockUseQueryResult<UsersData>({ data: makeUsersData([]) }),
-    )
+    vi.mocked(useUsers).mockReturnValue(mockUseQueryResult<UsersData>({ data: makeUsersData([]) }))
     renderContent()
     expect(screen.getByRole('button', { name: /create user/i })).toBeInTheDocument()
   })
@@ -319,8 +332,13 @@ describe('UsersPageContent', () => {
       isCgvAccepted: true,
       cgvAcceptedAt: null,
       isMarketingOptedIn: false,
+      firstName: null,
+      lastName: null,
+      emailPreferences: { news: false, giftReserved: false },
+      locale: 'en' as const,
       defaultCurrency: 'EUR' as const,
       emailVerifiedAt: null,
+      emailVerificationDeadlineAt: null,
       lastActiveAt: null,
       createdAt: new Date('2024-01-01T00:00:00.000Z'),
       updatedAt: new Date('2024-01-01T00:00:00.000Z'),
@@ -372,6 +390,97 @@ describe('UsersPageContent', () => {
     it('status column header does not render as a button', () => {
       renderContent()
       expect(screen.queryByRole('button', { name: /sort by status/i })).not.toBeInTheDocument()
+    })
+  })
+
+  describe('status filter', () => {
+    beforeEach(() => {
+      vi.mocked(useUsers).mockReturnValue(
+        mockUseQueryResult<UsersData>({ data: makeUsersData([makeUser()]) }),
+      )
+    })
+
+    it('requests the default list without a status filter', () => {
+      renderContent()
+      expect(vi.mocked(useUsers)).toHaveBeenLastCalledWith(
+        expect.objectContaining({ status: undefined }),
+      )
+      expect(screen.getByLabelText('Status')).toHaveTextContent('All statuses')
+    })
+
+    it('passes the statuses kept in the URL to the users query', () => {
+      useSearchParamsMock.mockReturnValue(new URLSearchParams('status=invited,pending_deletion'))
+      renderContent()
+      expect(vi.mocked(useUsers)).toHaveBeenLastCalledWith(
+        expect.objectContaining({ status: ['invited', 'pending_deletion'] }),
+      )
+      expect(screen.getByLabelText('Status')).toHaveTextContent('Pending deletion, Invited')
+    })
+
+    it('adds a status picked in the dropdown to the URL in the SDK status order', async () => {
+      useSearchParamsMock.mockReturnValue(new URLSearchParams('status=invited'))
+      renderContent()
+      await userEvent.click(screen.getByLabelText('Status'))
+      await userEvent.click(
+        await screen.findByRole('menuitemcheckbox', { name: 'Pending deletion' }),
+      )
+      expect(replaceMock).toHaveBeenLastCalledWith('?status=pending_deletion%2Cinvited', {
+        scroll: false,
+      })
+    })
+
+    it('removes the status param when the last selected status is unchecked', async () => {
+      useSearchParamsMock.mockReturnValue(new URLSearchParams('status=invited'))
+      renderContent()
+      await userEvent.click(screen.getByLabelText('Status'))
+      await userEvent.click(await screen.findByRole('menuitemcheckbox', { name: 'Invited' }))
+      expect(replaceMock).toHaveBeenLastCalledWith('?', { scroll: false })
+    })
+  })
+
+  it('places the status column right after the role column', () => {
+    vi.mocked(useUsers).mockReturnValue(
+      mockUseQueryResult<UsersData>({ data: makeUsersData([makeUser()]) }),
+    )
+    renderContent()
+    const headers = screen.getAllByRole('columnheader').map((header) => header.textContent)
+    const roleIndex = headers.indexOf('Role')
+    expect(roleIndex).toBeGreaterThan(-1)
+    expect(headers[roleIndex + 1]).toBe('Status')
+  })
+
+  describe('resend invitation action', () => {
+    const RESEND_LABEL = 'Resend invitation to user@keimelion.app'
+
+    function renderWithStatus(status: UserStatus, role: 'admin' | 'moderator'): void {
+      vi.mocked(useCurrentUserRole).mockReturnValue(role)
+      vi.mocked(useUsers).mockReturnValue(
+        mockUseQueryResult<UsersData>({
+          data: makeUsersData([makeUser({ status, username: null })]),
+        }),
+      )
+      renderContent()
+    }
+
+    it('renders the action on an invited row for an admin', () => {
+      renderWithStatus(UserStatuses.INVITED, 'admin')
+      expect(within(firstDataRow()).getByRole('button', { name: RESEND_LABEL })).toBeEnabled()
+    })
+
+    it.each([
+      UserStatuses.ACTIVE,
+      UserStatuses.INACTIVE,
+      UserStatuses.UNVERIFIED,
+      UserStatuses.BANNED,
+      UserStatuses.PENDING_DELETION,
+    ])('does not render the action on a %s row', (status) => {
+      renderWithStatus(status, 'admin')
+      expect(screen.queryByRole('button', { name: RESEND_LABEL })).not.toBeInTheDocument()
+    })
+
+    it('does not render the action for a moderator viewer', () => {
+      renderWithStatus(UserStatuses.INVITED, 'moderator')
+      expect(screen.queryByRole('button', { name: RESEND_LABEL })).not.toBeInTheDocument()
     })
   })
 })

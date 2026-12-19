@@ -2,13 +2,7 @@
 
 import { useFormContext } from 'react-hook-form'
 import type { FieldValues, Path } from 'react-hook-form'
-import {
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from '@/components/ui/form'
+import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form'
 import { Input } from '@/components/ui/input'
 import {
   Select,
@@ -149,9 +143,7 @@ export function ItemSourceFields<TValues extends FieldValues>({
                 </SelectTrigger>
               </FormControl>
               <SelectContent>
-                <SelectItem value={NO_SHOP_VALUE}>
-                  {t('items.form.source_shop_none')}
-                </SelectItem>
+                <SelectItem value={NO_SHOP_VALUE}>{t('items.form.source_shop_none')}</SelectItem>
                 {shops.map((shop) => (
                   <SelectItem
                     key={shop.id}

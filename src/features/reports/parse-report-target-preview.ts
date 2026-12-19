@@ -1,5 +1,5 @@
-import { LIST_STATUS_VALUES, USER_ROLE_VALUES } from '@keimelion/sdk/enums'
-import type { ListStatus, UserRole } from '@keimelion/sdk/enums'
+import { USER_ROLE_VALUES } from '@keimelion/sdk/enums'
+import type { UserRole } from '@keimelion/sdk/enums'
 import type { AdminReportDetailParsed } from '@keimelion/sdk/schemas'
 import { resolveReportTargetLabel } from '@/features/reports/resolve-report-target-label'
 
@@ -8,7 +8,6 @@ export interface ReportTargetPreviewData {
   description: string | null
   imageUrl: string | null
   ownerName: string | null
-  listStatus: ListStatus | null
   role: UserRole | null
   tags: string[]
   categories: string[]
@@ -22,7 +21,6 @@ export function parseReportTargetPreview(report: AdminReportDetailParsed): Repor
     description: readText(snapshot.description),
     imageUrl: readThumbnailUrl(snapshot.image) ?? readThumbnailUrl(snapshot.avatar),
     ownerName: isRecord(snapshot.owner) ? readText(snapshot.owner.username) : null,
-    listStatus: readEnumValue(LIST_STATUS_VALUES, snapshot.listStatus),
     role: readEnumValue(USER_ROLE_VALUES, snapshot.role),
     tags: readFieldTexts(snapshot.tags, 'name'),
     categories: readFieldTexts(snapshot.categories, 'name'),

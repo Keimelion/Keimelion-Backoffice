@@ -92,9 +92,7 @@ export function ItemSourceEditorRow({
 
           <div className="flex justify-end">
             <Button type="submit" size="sm" disabled={!canValidate}>
-              {isPending
-                ? t('items.form.submit_pending')
-                : t('items.form.source_validate_button')}
+              {isPending ? t('items.form.submit_pending') : t('items.form.source_validate_button')}
             </Button>
           </div>
         </form>

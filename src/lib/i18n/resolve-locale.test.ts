@@ -5,11 +5,15 @@ const mockLocalStorage = (() => {
   let store: Record<string, string> = {}
   return {
     getItem: (key: string): string | null => store[key] ?? null,
-    setItem: (key: string, value: string): void => { store[key] = value },
+    setItem: (key: string, value: string): void => {
+      store[key] = value
+    },
     removeItem: (key: string): void => {
       store = Object.fromEntries(Object.entries(store).filter(([k]) => k !== key))
     },
-    clear: (): void => { store = {} },
+    clear: (): void => {
+      store = {}
+    },
   }
 })()
 

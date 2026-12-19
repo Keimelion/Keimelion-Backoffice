@@ -28,14 +28,18 @@ export function CurrencyPicker(): React.JSX.Element {
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
-        {CURRENCIES.filter((currencyOption) => currencyOption !== currency).map((currencyOption) => (
-          <DropdownMenuItem
-            key={currencyOption}
-            onClick={() => { setCurrency(currencyOption) }}
-          >
-            {CURRENCY_NATIVE_SYMBOLS[currencyOption]} {currencyOption}
-          </DropdownMenuItem>
-        ))}
+        {CURRENCIES.filter((currencyOption) => currencyOption !== currency).map(
+          (currencyOption) => (
+            <DropdownMenuItem
+              key={currencyOption}
+              onClick={() => {
+                setCurrency(currencyOption)
+              }}
+            >
+              {CURRENCY_NATIVE_SYMBOLS[currencyOption]} {currencyOption}
+            </DropdownMenuItem>
+          ),
+        )}
       </DropdownMenuContent>
     </DropdownMenu>
   )

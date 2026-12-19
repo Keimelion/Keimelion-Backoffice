@@ -89,9 +89,7 @@ describe('ResetPasswordForm', () => {
     await userEvent.click(screen.getByRole('button', { name: /update password/i }))
 
     await waitFor(() => {
-      expect(
-        screen.getByText('Password must be at least 8 characters.'),
-      ).toBeInTheDocument()
+      expect(screen.getByText('Password must be at least 8 characters.')).toBeInTheDocument()
     })
     expect(resetPassword).not.toHaveBeenCalled()
     expect(screen.getByRole('button', { name: /update password/i })).toBeDisabled()

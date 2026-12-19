@@ -43,7 +43,9 @@ export function BadgeToggleFilter<V extends string>({
               key={value}
               type="button"
               aria-pressed={isActive}
-              onClick={() => { handleToggle(value) }}
+              onClick={() => {
+                handleToggle(value)
+              }}
               className={`cursor-pointer rounded-full transition-opacity hover:opacity-80 ${isDimmed ? 'opacity-40' : ''}`}
             >
               {renderBadge(value)}

@@ -20,7 +20,11 @@ interface DataTablePaginationProps {
 
 const PAGE_SIZE_OPTIONS = [10, 20, 50, 100] as const
 
-export function DataTablePagination({ page, pageSize, total }: DataTablePaginationProps): React.JSX.Element {
+export function DataTablePagination({
+  page,
+  pageSize,
+  total,
+}: DataTablePaginationProps): React.JSX.Element {
   const { setPage, setPageSize } = useUrlParams()
   const t = useTranslate()
   const totalPages = Math.max(1, Math.ceil(total / pageSize))
@@ -63,7 +67,9 @@ export function DataTablePagination({ page, pageSize, total }: DataTablePaginati
             variant="outline"
             size="sm"
             disabled={isFirstPage}
-            onClick={() => { setPage(page - 1) }}
+            onClick={() => {
+              setPage(page - 1)
+            }}
           >
             <ChevronLeft className="h-4 w-4" />
             {t('common.pagination.previous')}
@@ -72,7 +78,9 @@ export function DataTablePagination({ page, pageSize, total }: DataTablePaginati
             variant="outline"
             size="sm"
             disabled={isLastPage}
-            onClick={() => { setPage(page + 1) }}
+            onClick={() => {
+              setPage(page + 1)
+            }}
           >
             {t('common.pagination.next')}
             <ChevronRight className="h-4 w-4" />

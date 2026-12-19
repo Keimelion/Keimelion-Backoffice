@@ -9,14 +9,22 @@ import {
 } from '@/data-access/items/item-sources.api'
 import { ITEMS_QUERY_KEY } from '@/data-access/items/items.api'
 import { buildAdminItemKey } from '@/features/items/hooks/use-admin-items'
-import type { AdminItemsCreateSourceRequestInput, AdminItemsUpdateSourceRequestInput, ItemSourceDetailParsed } from '@keimelion/sdk/schemas'
+import type {
+  AdminItemsCreateSourceRequestInput,
+  AdminItemsUpdateSourceRequestInput,
+  ItemSourceDetailParsed,
+} from '@keimelion/sdk/schemas'
 
 interface CreateItemSourceVariables {
   itemId: string
   input: AdminItemsCreateSourceRequestInput
 }
 
-export function useCreateItemSource(): UseMutationResult<ItemSourceDetailParsed, Error, CreateItemSourceVariables> {
+export function useCreateItemSource(): UseMutationResult<
+  ItemSourceDetailParsed,
+  Error,
+  CreateItemSourceVariables
+> {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: ({ itemId, input }) => createItemSource(itemId, input),
@@ -36,7 +44,11 @@ interface UpdateItemSourceVariables {
   input: AdminItemsUpdateSourceRequestInput
 }
 
-export function useUpdateItemSource(): UseMutationResult<ItemSourceDetailParsed, Error, UpdateItemSourceVariables> {
+export function useUpdateItemSource(): UseMutationResult<
+  ItemSourceDetailParsed,
+  Error,
+  UpdateItemSourceVariables
+> {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: ({ itemId, sourceId, input }) => updateItemSource(itemId, sourceId, input),

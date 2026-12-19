@@ -13,7 +13,12 @@ import {
   updateShop,
 } from '@/data-access/shops/admin-shops.api'
 import type { ListShopsQuery } from '@/features/shops/shops.input-schemas'
-import type { AdminShopsCreateRequestInput, AdminShopsUpdateRequestInput, PaginatedResponse, ShopDetailParsed } from '@keimelion/sdk/schemas'
+import type {
+  AdminShopsCreateRequestInput,
+  AdminShopsUpdateRequestInput,
+  PaginatedResponse,
+  ShopDetailParsed,
+} from '@keimelion/sdk/schemas'
 
 type ShopsListFilters = Partial<ListShopsQuery>
 
@@ -33,7 +38,11 @@ export function useAdminShops(
   })
 }
 
-export function useCreateShop(): UseMutationResult<ShopDetailParsed, Error, AdminShopsCreateRequestInput> {
+export function useCreateShop(): UseMutationResult<
+  ShopDetailParsed,
+  Error,
+  AdminShopsCreateRequestInput
+> {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: createShop,
@@ -74,7 +83,9 @@ function reorderShops(updates: ReorderUpdate[]): Promise<ShopDetailParsed[]> {
   return Promise.all(updates.map(({ id, sortOrder }) => updateShop(id, { sortOrder })))
 }
 
-export function useReorderShops(filters: ShopsListFilters): ReturnType<typeof useReorderMutation<ShopDetailParsed>> {
+export function useReorderShops(
+  filters: ShopsListFilters,
+): ReturnType<typeof useReorderMutation<ShopDetailParsed>> {
   return useReorderMutation<ShopDetailParsed>({
     queryKey: buildAdminShopsKey(filters),
     invalidateKey: SHOPS_QUERY_KEY,
@@ -83,4 +94,3 @@ export function useReorderShops(filters: ShopsListFilters): ReturnType<typeof us
     successMessageKey: 'common.reorder.success_message',
   })
 }
-

@@ -35,6 +35,7 @@ const MOCK_RESPONSE: Awaited<ReturnType<typeof listAdminReservations>> = {
           description: null,
           imageId: null,
           image: null,
+          gtin: null,
           createdByUserId: null,
           createdAt: new Date('2024-01-01T00:00:00.000Z'),
           updatedAt: new Date('2024-01-01T00:00:00.000Z'),
@@ -57,8 +58,13 @@ const MOCK_RESPONSE: Awaited<ReturnType<typeof listAdminReservations>> = {
         isCgvAccepted: true,
         cgvAcceptedAt: new Date('2024-01-01T00:00:00.000Z'),
         isMarketingOptedIn: false,
+        firstName: null,
+        lastName: null,
+        emailPreferences: { news: false, giftReserved: false },
+        locale: 'en' as const,
         defaultCurrency: 'EUR',
         emailVerifiedAt: new Date('2024-01-01T00:00:00.000Z'),
+        emailVerificationDeadlineAt: null,
         lastActiveAt: new Date('2024-02-01T00:00:00.000Z'),
         createdAt: new Date('2024-01-01T00:00:00.000Z'),
         updatedAt: new Date('2024-01-01T00:00:00.000Z'),
@@ -116,10 +122,9 @@ describe('useAdminReservations', () => {
   })
 
   it('is disabled and does not call fetch when enabled is false', async () => {
-    const { result } = renderHook(
-      () => useAdminReservations({ page: 1 }, { enabled: false }),
-      { wrapper: createQueryClientWrapper() },
-    )
+    const { result } = renderHook(() => useAdminReservations({ page: 1 }, { enabled: false }), {
+      wrapper: createQueryClientWrapper(),
+    })
     await waitFor(() => {
       expect(result.current.fetchStatus).toBe('idle')
     })

@@ -9,7 +9,10 @@ interface ReorderBannerProps {
   isPending?: boolean
 }
 
-export function ReorderBanner({ onDone, isPending = false }: ReorderBannerProps): React.JSX.Element {
+export function ReorderBanner({
+  onDone,
+  isPending = false,
+}: ReorderBannerProps): React.JSX.Element {
   const t = useTranslate()
   return (
     <div className="flex flex-wrap items-center gap-3">

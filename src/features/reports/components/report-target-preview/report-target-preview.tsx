@@ -18,10 +18,6 @@ export function ReportTargetPreview({ report }: ReportTargetPreviewProps): React
   const fields = [
     { label: t('reports.preview.owner'), value: preview.ownerName ?? '' },
     {
-      label: t('reports.preview.status'),
-      value: preview.listStatus === null ? '' : t(`lists.status.${preview.listStatus}`),
-    },
-    {
       label: t('reports.preview.role'),
       value: preview.role === null ? '' : t(`users.role.${preview.role}`),
     },

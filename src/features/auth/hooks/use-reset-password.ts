@@ -33,8 +33,7 @@ export function useResetPassword(): UseMutationResult<null, Error, ResetPassword
     },
     onError: (error) => {
       const isInvalidToken =
-        error instanceof ApiError &&
-        error.code === RESET_PASSWORD_INVALID_TOKEN_CODE
+        error instanceof ApiError && error.code === RESET_PASSWORD_INVALID_TOKEN_CODE
       if (isInvalidToken) {
         router.replace(FORGOT_PASSWORD_EXPIRED_LINK_URL)
         return

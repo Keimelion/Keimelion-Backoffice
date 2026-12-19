@@ -17,7 +17,9 @@ const ACCESS_TOKEN_KEY = 'keimelion_access_token'
 const REFRESH_TOKEN_KEY = 'keimelion_refresh_token'
 
 function readSessionCookie(): string | null {
-  const match = document.cookie.split('; ').find((entry) => entry.startsWith(`${SESSION_COOKIE_NAME}=`))
+  const match = document.cookie
+    .split('; ')
+    .find((entry) => entry.startsWith(`${SESSION_COOKIE_NAME}=`))
   if (!match) return null
   const value = match.split('=')[1] ?? ''
   return value === '' ? null : value
@@ -38,8 +40,13 @@ const ADMIN_USER: UserDetailParsed = {
   isCgvAccepted: true,
   cgvAcceptedAt: null,
   isMarketingOptedIn: false,
+  firstName: null,
+  lastName: null,
+  emailPreferences: { news: false, giftReserved: false },
+  locale: 'en' as const,
   defaultCurrency: 'EUR' as const,
   emailVerifiedAt: null,
+  emailVerificationDeadlineAt: null,
   lastActiveAt: null,
   createdAt: new Date('2024-01-01T00:00:00.000Z'),
   updatedAt: new Date('2024-01-01T00:00:00.000Z'),

@@ -26,7 +26,6 @@ const MOCK_SHOP = {
   logoUrl: null,
   isAffiliated: false,
   sortOrder: 0,
-  isActive: true,
   createdAt: new Date('2024-01-01T00:00:00.000Z'),
   updatedAt: new Date('2024-01-01T00:00:00.000Z'),
 }
@@ -38,9 +37,7 @@ beforeEach(() => {
 describe('DeleteShopDialog', () => {
   it('calls deleteShop when the confirm button is clicked', async () => {
     const onOpenChange = vi.fn()
-    renderWithQueryClient(
-      <DeleteShopDialog open onOpenChange={onOpenChange} shop={MOCK_SHOP} />,
-    )
+    renderWithQueryClient(<DeleteShopDialog open onOpenChange={onOpenChange} shop={MOCK_SHOP} />)
     await userEvent.click(screen.getByRole('button', { name: /yes, delete shop/i }))
     await waitFor(() => {
       expect(deleteShopMock).toHaveBeenCalledWith('shop-1')
@@ -49,9 +46,7 @@ describe('DeleteShopDialog', () => {
 
   it('does not call deleteShop when the cancel button is clicked', async () => {
     const onOpenChange = vi.fn()
-    renderWithQueryClient(
-      <DeleteShopDialog open onOpenChange={onOpenChange} shop={MOCK_SHOP} />,
-    )
+    renderWithQueryClient(<DeleteShopDialog open onOpenChange={onOpenChange} shop={MOCK_SHOP} />)
     await userEvent.click(screen.getByRole('button', { name: /no, keep shop/i }))
     expect(deleteShopMock).not.toHaveBeenCalled()
   })

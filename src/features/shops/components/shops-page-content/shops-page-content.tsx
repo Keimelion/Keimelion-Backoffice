@@ -3,7 +3,6 @@
 import { useEffect, useState } from 'react'
 import { Pencil, Plus, Trash2 } from 'lucide-react'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
-import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import {
   ClearFiltersButton,
@@ -30,28 +29,17 @@ import { useTranslate } from '@/lib/i18n/use-translate'
 import type { ShopDetailParsed } from '@keimelion/sdk/schemas'
 
 const SEARCH_PARAM = 'search'
-const IS_ACTIVE_PARAM = 'isActive'
 const IS_AFFILIATED_PARAM = 'isAffiliated'
 const SORT_PARAM = 'sort'
 const HTTPS_PREFIX = 'https://'
 
-const CLEARABLE_PARAMS = [
-  SEARCH_PARAM,
-  IS_ACTIVE_PARAM,
-  IS_AFFILIATED_PARAM,
-  SORT_PARAM,
-]
+const CLEARABLE_PARAMS = [SEARCH_PARAM, IS_AFFILIATED_PARAM, SORT_PARAM]
 
 function resolveLogoUrl(shop: ShopDetailParsed): string | null {
   if (typeof shop.logoUrl === 'string' && shop.logoUrl.startsWith(HTTPS_PREFIX)) {
     return shop.logoUrl
   }
   return null
-}
-
-function resolveRowClassName(shop: ShopDetailParsed): string | undefined {
-  if (!shop.isActive) return 'opacity-50'
-  return undefined
 }
 
 export function ShopsPageContent(): React.JSX.Element {
@@ -96,16 +84,6 @@ export function ShopsPageContent(): React.JSX.Element {
       paramName: SEARCH_PARAM,
       label: t('shops.filters.search_label'),
       placeholder: t('shops.filters.search_placeholder'),
-    },
-    {
-      type: 'select',
-      paramName: IS_ACTIVE_PARAM,
-      label: t('shops.filters.is_active_label'),
-      placeholder: t('shops.filters.all_option'),
-      options: [
-        { value: 'true', label: t('shops.admin.badge.active') },
-        { value: 'false', label: t('shops.admin.badge.inactive') },
-      ],
     },
     {
       type: 'select',
@@ -165,17 +143,6 @@ export function ShopsPageContent(): React.JSX.Element {
       cell: (shop) => <IsAffiliatedBadge isAffiliated={shop.isAffiliated} />,
     },
     {
-      key: 'isActive',
-      header: t('shops.table.column.is_active'),
-      className: 'w-24',
-      cell: (shop) =>
-        shop.isActive ? (
-          <Badge variant="default">{t('shops.admin.badge.active')}</Badge>
-        ) : (
-          <Badge variant="secondary">{t('shops.admin.badge.inactive')}</Badge>
-        ),
-    },
-    {
       key: 'createdAt',
       header: t('shops.table.column.created_at'),
       sortable: true,
@@ -191,14 +158,18 @@ export function ShopsPageContent(): React.JSX.Element {
               <div className="flex justify-end gap-1">
                 <IconButton
                   label={t('common.actions.update', { name: shop.name })}
-                  onClick={() => { setEditTarget(shop) }}
+                  onClick={() => {
+                    setEditTarget(shop)
+                  }}
                 >
                   <Pencil />
                 </IconButton>
                 <IconButton
                   label={t('common.actions.delete', { name: shop.name })}
                   tone="destructive"
-                  onClick={() => { setDeleteTarget(shop) }}
+                  onClick={() => {
+                    setDeleteTarget(shop)
+                  }}
                 >
                   <Trash2 />
                 </IconButton>
@@ -210,7 +181,12 @@ export function ShopsPageContent(): React.JSX.Element {
   ]
 
   const toolbar = isReorderMode ? (
-    <ReorderBanner onDone={() => { void handleReorderDone() }} isPending={reorderMutation.isPending} />
+    <ReorderBanner
+      onDone={() => {
+        void handleReorderDone()
+      }}
+      isPending={reorderMutation.isPending}
+    />
   ) : (
     <div className="flex flex-wrap items-end gap-3">
       <DataTableFilters filters={shopsFilters} />
@@ -218,7 +194,12 @@ export function ShopsPageContent(): React.JSX.Element {
       {isCurrentUserAdmin ? (
         <div className="ml-auto flex items-center gap-2">
           <ReorderButton onClick={enterReorderMode} />
-          <Button size="sm" onClick={() => { setIsCreateOpen(true) }}>
+          <Button
+            size="sm"
+            onClick={() => {
+              setIsCreateOpen(true)
+            }}
+          >
             <Plus className="mr-2 h-4 w-4" />
             {t('shops.admin.create_button')}
           </Button>
@@ -236,15 +217,14 @@ export function ShopsPageContent(): React.JSX.Element {
         error={shopsQuery.error}
         emptyLabel={t('shops.table.empty')}
         skeletonRowCount={filters.limit}
-        onRetry={() => { void shopsQuery.refetch() }}
-        getRowClassName={resolveRowClassName}
+        onRetry={() => {
+          void shopsQuery.refetch()
+        }}
         getRowLabel={(shop) => shop.name}
         isReorderMode={isReorderMode && isCurrentUserAdmin}
         onReorder={setPendingOrder}
         toolbar={toolbar}
-        footer={
-          <DataTablePagination page={filters.page} pageSize={filters.limit} total={total} />
-        }
+        footer={<DataTablePagination page={filters.page} pageSize={filters.limit} total={total} />}
       />
 
       {isCurrentUserAdmin ? (

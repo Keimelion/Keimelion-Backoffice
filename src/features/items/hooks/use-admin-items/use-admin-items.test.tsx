@@ -22,12 +22,7 @@ vi.mock('sonner', () => ({
   toast: { error: vi.fn(), success: vi.fn(), info: vi.fn(), warning: vi.fn() },
 }))
 
-import {
-  createItem,
-  deleteItem,
-  listAdminItems,
-  updateItem,
-} from '@/data-access/items/items.api'
+import { createItem, deleteItem, listAdminItems, updateItem } from '@/data-access/items/items.api'
 
 const MOCK_ITEM = {
   id: 'item-1',
@@ -35,6 +30,7 @@ const MOCK_ITEM = {
   description: null,
   imageId: null,
   image: null,
+  gtin: null,
   createdByUserId: null,
   createdAt: new Date('2024-01-01T00:00:00.000Z'),
   updatedAt: new Date('2024-01-01T00:00:00.000Z'),

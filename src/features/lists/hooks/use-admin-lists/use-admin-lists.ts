@@ -8,13 +8,16 @@ import {
   deleteList,
   fetchAdminList,
   listAdminLists,
-  restoreList,
   updateList,
 } from '@/data-access/lists/lists.api'
 import type { ListListsQuery } from '@/features/lists/lists.input-schemas'
 import { useCurrencyStore } from '@/lib/i18n/currency-store'
 import type { Currency } from '@/lib/i18n/currency'
-import type { AdminListDetailParsed, AdminListsUpdateRequestInput, PaginatedResponse } from '@keimelion/sdk/schemas'
+import type {
+  AdminListDetailParsed,
+  AdminListsUpdateRequestInput,
+  PaginatedResponse,
+} from '@keimelion/sdk/schemas'
 
 type ListsFilters = Partial<ListListsQuery>
 
@@ -61,7 +64,11 @@ interface UpdateListVariables {
   input: AdminListsUpdateRequestInput
 }
 
-export function useUpdateList(): UseMutationResult<AdminListDetailParsed, Error, UpdateListVariables> {
+export function useUpdateList(): UseMutationResult<
+  AdminListDetailParsed,
+  Error,
+  UpdateListVariables
+> {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: ({ id, input }) => updateList(id, input),
@@ -81,19 +88,6 @@ export function useDeleteList(): UseMutationResult<void, Error, string> {
     mutationFn: deleteList,
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: LISTS_QUERY_KEY })
-    },
-  })
-}
-
-export function useRestoreList(): UseMutationResult<AdminListDetailParsed, Error, string> {
-  const queryClient = useQueryClient()
-  return useMutation({
-    mutationFn: restoreList,
-    onSuccess: async (_data, id) => {
-      await Promise.all([
-        queryClient.invalidateQueries({ queryKey: LISTS_QUERY_KEY }),
-        queryClient.invalidateQueries({ queryKey: buildAdminListKey(id) }),
-      ])
     },
   })
 }

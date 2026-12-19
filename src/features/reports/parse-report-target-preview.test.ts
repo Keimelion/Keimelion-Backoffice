@@ -10,7 +10,6 @@ describe('parseReportTargetPreview', () => {
         targetSnapshot: {
           title: 'Birthday',
           description: 'My wishes',
-          listStatus: 'archived',
           owner: { username: 'alice' },
           tags: [{ name: 'urgent' }],
         },
@@ -19,10 +18,25 @@ describe('parseReportTargetPreview', () => {
     expect(preview).toMatchObject({
       title: 'Birthday',
       description: 'My wishes',
-      listStatus: 'archived',
       ownerName: 'alice',
       tags: ['urgent'],
     })
+  })
+
+  it('ignores the listStatus and deletedAt keys of a legacy list snapshot', () => {
+    const preview = parseReportTargetPreview(
+      buildReport({
+        targetType: 'list',
+        targetSnapshot: {
+          title: 'Birthday',
+          listStatus: 'deleted',
+          deletedAt: '2026-06-01T00:00:00.000Z',
+        },
+      }),
+    )
+    expect(preview.title).toBe('Birthday')
+    expect(preview).not.toHaveProperty('listStatus')
+    expect(preview).not.toHaveProperty('deletedAt')
   })
 
   it('reads an item snapshot', () => {
@@ -73,7 +87,6 @@ describe('parseReportTargetPreview', () => {
           description: { text: 'nope' },
           image: 'not-an-object',
           owner: 'alice',
-          listStatus: 'unknown',
           role: 'superadmin',
           tags: 'urgent',
           categories: [null, { name: 3 }],
@@ -85,7 +98,6 @@ describe('parseReportTargetPreview', () => {
       description: null,
       imageUrl: null,
       ownerName: null,
-      listStatus: null,
       role: null,
       tags: [],
       categories: [],

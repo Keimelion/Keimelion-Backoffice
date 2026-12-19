@@ -18,10 +18,7 @@ interface CreateUserDialogProps {
   onOpenChange: (open: boolean) => void
 }
 
-export function CreateUserDialog({
-  open,
-  onOpenChange,
-}: CreateUserDialogProps): React.JSX.Element {
+export function CreateUserDialog({ open, onOpenChange }: CreateUserDialogProps): React.JSX.Element {
   const t = useTranslate()
   const [isFormDirty, setIsFormDirty] = useState<boolean>(false)
   const mutation = useCreateAdminUser()

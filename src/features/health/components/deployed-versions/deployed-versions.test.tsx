@@ -31,7 +31,9 @@ describe('DeployedVersions', () => {
   })
 
   it('shows a placeholder when the health endpoint fails', () => {
-    vi.mocked(useApiVersion).mockReturnValue(mockUseQueryResult<string>({ error: new Error('Network error') }))
+    vi.mocked(useApiVersion).mockReturnValue(
+      mockUseQueryResult<string>({ error: new Error('Network error') }),
+    )
     renderWithIntl(<DeployedVersions />)
     expect(screen.getByText('Backoffice v0.2.0+a1b2c3d · API —')).toBeInTheDocument()
   })

@@ -8,8 +8,7 @@ vi.mock('@/data-access/occasion-types/occasion-types.api', () => ({
 }))
 
 vi.mock('@/lib/i18n/locale-store', () => ({
-  useLocaleStore: (selector: (state: { locale: string }) => string) =>
-    selector({ locale: 'en' }),
+  useLocaleStore: (selector: (state: { locale: string }) => string) => selector({ locale: 'en' }),
 }))
 
 import { fetchOccasionTypes } from '@/data-access/occasion-types/occasion-types.api'

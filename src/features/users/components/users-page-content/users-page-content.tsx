@@ -22,10 +22,14 @@ import { useCurrentUserRole } from '@/features/auth/hooks/use-current-user-role'
 import { RoleBadge } from '@/features/users/components/role-badge'
 import { ROLE_PARAM, RoleFilter } from '@/features/users/components/role-filter'
 import { UserStatusBadge } from '@/features/users/components/user-status-badge'
+import { ResendInvitationButton } from '@/features/users/components/resend-invitation-button'
 import { CreateUserDialog } from '@/features/users/components/create-user-dialog'
 import { EditUserDialog } from '@/features/users/components/edit-user-dialog'
 import { DeleteUserDialog } from '@/features/users/components/delete-user-dialog'
+import { USER_STATUS_VALUES, UserStatuses } from '@keimelion/sdk/enums'
 import type { AdminUserDetailParsed } from '@keimelion/sdk/schemas'
+
+const STATUS_PARAM = 'status'
 
 export function UsersPageContent(): React.JSX.Element {
   const t = useTranslate()
@@ -45,6 +49,7 @@ export function UsersPageContent(): React.JSX.Element {
     email: filters.email,
     username: filters.username,
     role: filters.role,
+    status: filters.status,
     sort: filters.sort,
   })
 
@@ -66,6 +71,16 @@ export function UsersPageContent(): React.JSX.Element {
       label: t('users.filters.username_label'),
       placeholder: t('users.filters.username_placeholder'),
     },
+    {
+      type: 'multi-select',
+      paramName: STATUS_PARAM,
+      label: t('users.filters.status_label'),
+      placeholder: t('users.filters.status_all'),
+      options: USER_STATUS_VALUES.map((status) => ({
+        value: status,
+        label: t(`users.status.${status}`),
+      })),
+    },
   ]
 
   const usersColumns: DataTableColumn<AdminUserDetailParsed>[] = [
@@ -74,10 +89,7 @@ export function UsersPageContent(): React.JSX.Element {
       header: '',
       className: 'w-10',
       cell: (user) => (
-        <UserAvatar
-          src={user.avatar?.urls.sm ?? null}
-          name={user.username ?? user.email}
-        />
+        <UserAvatar src={user.avatar?.urls.sm ?? null} name={user.username ?? user.email} />
       ),
     },
     {
@@ -90,14 +102,17 @@ export function UsersPageContent(): React.JSX.Element {
       key: 'username',
       header: t('users.table.column.username'),
       sortable: true,
-      cell: (user) => (
-        <span className="text-muted-foreground">{user.username ?? '—'}</span>
-      ),
+      cell: (user) => <span className="text-muted-foreground">{user.username ?? '—'}</span>,
     },
     {
       key: 'role',
       header: t('users.table.column.role'),
       cell: (user) => <RoleBadge role={user.role} />,
+    },
+    {
+      key: 'status',
+      header: t('users.table.column.status'),
+      cell: (user) => <UserStatusBadge status={user.status} />,
     },
     {
       key: 'createdAt',
@@ -111,24 +126,20 @@ export function UsersPageContent(): React.JSX.Element {
       sortable: true,
       cell: (user) => (user.lastActiveAt !== null ? formatDate(user.lastActiveAt) : '—'),
     },
-    {
-      key: 'status',
-      header: t('users.table.column.status'),
-      cell: (user) => (
-        <UserStatusBadge deletedAt={user.deletedAt} bannedAt={user.bannedAt} />
-      ),
-    },
     ...(isCurrentUserAdmin
       ? [
           {
             key: 'actions',
             header: t('users.table.column.actions'),
-            className: 'w-28 text-right',
+            className: 'w-36 text-right',
             cell: (user: AdminUserDetailParsed) => {
               const identifier = user.username ?? user.email
               const isSelf = user.id === currentUserId
               return (
                 <div className="flex justify-end gap-1">
+                  {user.status === UserStatuses.INVITED ? (
+                    <ResendInvitationButton user={user} />
+                  ) : null}
                   <IconButton
                     label={
                       isSelf
@@ -136,7 +147,9 @@ export function UsersPageContent(): React.JSX.Element {
                         : t('common.actions.update', { name: identifier })
                     }
                     disabled={isSelf}
-                    onClick={() => { setEditTarget(user) }}
+                    onClick={() => {
+                      setEditTarget(user)
+                    }}
                   >
                     <Pencil />
                   </IconButton>
@@ -148,7 +161,9 @@ export function UsersPageContent(): React.JSX.Element {
                     }
                     tone="destructive"
                     disabled={isSelf}
-                    onClick={() => { setDeleteTarget(user) }}
+                    onClick={() => {
+                      setDeleteTarget(user)
+                    }}
                   >
                     <Trash2 />
                   </IconButton>
@@ -160,11 +175,7 @@ export function UsersPageContent(): React.JSX.Element {
       : []),
   ]
 
-  const usersClearableParams = [
-    ...usersFilters.map((filter) => filter.paramName),
-    ROLE_PARAM,
-    'id',
-  ]
+  const usersClearableParams = [...usersFilters.map((filter) => filter.paramName), ROLE_PARAM, 'id']
 
   return (
     <>
@@ -175,7 +186,9 @@ export function UsersPageContent(): React.JSX.Element {
         error={usersQuery.error}
         emptyLabel={emptyLabel}
         skeletonRowCount={filters.limit}
-        onRetry={() => { void usersQuery.refetch() }}
+        onRetry={() => {
+          void usersQuery.refetch()
+        }}
         getRowClassName={resolveRowClassName}
         toolbar={
           <div className="flex flex-wrap items-end gap-3">
@@ -185,7 +198,12 @@ export function UsersPageContent(): React.JSX.Element {
             <ClearFiltersButton paramNames={usersClearableParams} />
             {isCurrentUserAdmin ? (
               <div className="ml-auto">
-                <Button size="sm" onClick={() => { setIsCreateOpen(true) }}>
+                <Button
+                  size="sm"
+                  onClick={() => {
+                    setIsCreateOpen(true)
+                  }}
+                >
                   <Plus className="mr-2 h-4 w-4" />
                   {t('users.actions.create_button')}
                 </Button>
@@ -193,20 +211,11 @@ export function UsersPageContent(): React.JSX.Element {
             ) : null}
           </div>
         }
-        footer={
-          <DataTablePagination
-            page={filters.page}
-            pageSize={filters.limit}
-            total={total}
-          />
-        }
+        footer={<DataTablePagination page={filters.page} pageSize={filters.limit} total={total} />}
       />
 
       {isCurrentUserAdmin ? (
-        <CreateUserDialog
-          open={isCreateOpen}
-          onOpenChange={setIsCreateOpen}
-        />
+        <CreateUserDialog open={isCreateOpen} onOpenChange={setIsCreateOpen} />
       ) : null}
 
       {editTarget !== null ? (

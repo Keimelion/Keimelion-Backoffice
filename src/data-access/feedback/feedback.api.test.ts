@@ -120,8 +120,8 @@ describe('updateAdminFeedback', () => {
       code: 'FEEDBACK_NOT_FOUND',
       message: 'Not found',
     })
-    await expect(
-      updateAdminFeedback(FEEDBACK_ID, { status: 'reviewed' }),
-    ).rejects.toBeInstanceOf(ApiError)
+    await expect(updateAdminFeedback(FEEDBACK_ID, { status: 'reviewed' })).rejects.toBeInstanceOf(
+      ApiError,
+    )
   })
 })

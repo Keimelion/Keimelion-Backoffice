@@ -12,7 +12,12 @@ import {
   updateTag,
 } from '@/data-access/tags/tags.api'
 import type { ListTagsQuery } from '@/features/tags/tags.input-schemas'
-import type { AdminTagsCreateRequestInput, AdminTagsUpdateRequestInput, PaginatedResponse, TagSummaryParsed } from '@keimelion/sdk/schemas'
+import type {
+  AdminTagsCreateRequestInput,
+  AdminTagsUpdateRequestInput,
+  PaginatedResponse,
+  TagSummaryParsed,
+} from '@keimelion/sdk/schemas'
 
 type TagsListFilters = Partial<ListTagsQuery>
 
@@ -46,7 +51,11 @@ export function useAdminTag(id: string | null): UseQueryResult<TagSummaryParsed>
   })
 }
 
-export function useCreateTag(): UseMutationResult<TagSummaryParsed, Error, AdminTagsCreateRequestInput> {
+export function useCreateTag(): UseMutationResult<
+  TagSummaryParsed,
+  Error,
+  AdminTagsCreateRequestInput
+> {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: createTag,

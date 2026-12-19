@@ -44,6 +44,7 @@ Requires `NOTION_TOKEN` in the shell env.
 - `<TICKET-ID>` — always at the end in parens: `(KEI-N)`
 
 Examples:
+
 - `feat: /login wire login form + client-side auth guard (KEI-41)`
 - `feat: /users list all Keimelion accounts (KEI-42)`
 - `refactor: _auth-storage consolidate saveSession + role cookie (KEI-44)`
@@ -65,6 +66,7 @@ Extract: title, status, priority, epic, `Repo`, description, acceptance criteria
 **Repo check**: confirm `Repo` is `BackOffice`. If it targets `API`, `Frontend`, or `Extension`, stop and inform the user — the wrong build-feature skill was invoked.
 
 **Dependency check**: inspect the `blocked_by` array. If any entry is not `Done` or `Validated`:
+
 - `add-comment` listing the blockers and their current status
 - Stop the pipeline and inform the user — do not proceed with implementation
 
@@ -75,11 +77,13 @@ Pay special attention to API dependencies: a Backoffice ticket often consumes an
 ## Step 1 — Delegate to the Dev agent
 
 Delegate to the Dev agent. Pass in the prompt:
+
 - The full ticket content (from Step 0) — title, description, acceptance criteria, technical notes, files involved
 - Any comments on the ticket that add context
 - The page ID (so the Dev can update Notion via the wrapper without another fetch)
 
 The Dev agent then executes its full workflow (documented in `.claude/agents/dev.md`):
+
 1. Sync `dev`, create the branch, mark ticket `In Progress`
 2. Read existing patterns
 3. Implement `data-access` → hooks → components → page wiring
@@ -97,6 +101,7 @@ The Dev is expected to fix issues found in its own self-review directly, on the 
 ## Final Summary
 
 Once the pipeline completes, present:
+
 1. Notion ticket final status (must be `Validated`)
 2. PR URL (ready to merge into `dev`)
 3. Branch name and files created/modified

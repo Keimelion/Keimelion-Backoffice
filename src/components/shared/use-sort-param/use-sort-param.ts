@@ -48,15 +48,18 @@ export function useSortParam(): UseSortParamReturn {
 
   const active = parseSortParam(searchParams.get(SORT_PARAM))
 
-  const cycleSort = useCallback((field: string): void => {
-    const currentDirection = active?.field === field ? active.direction : null
-    const nextDirection = resolveNextDirection(currentDirection)
-    const next = new URLSearchParams(searchParams.toString())
-    next.delete(PAGE_PARAM)
-    next.delete(SORT_PARAM)
-    if (nextDirection !== null) next.set(SORT_PARAM, `${field}:${nextDirection}`)
-    router.replace(`?${next.toString()}`, { scroll: false })
-  }, [router, searchParams, active])
+  const cycleSort = useCallback(
+    (field: string): void => {
+      const currentDirection = active?.field === field ? active.direction : null
+      const nextDirection = resolveNextDirection(currentDirection)
+      const next = new URLSearchParams(searchParams.toString())
+      next.delete(PAGE_PARAM)
+      next.delete(SORT_PARAM)
+      if (nextDirection !== null) next.set(SORT_PARAM, `${field}:${nextDirection}`)
+      router.replace(`?${next.toString()}`, { scroll: false })
+    },
+    [router, searchParams, active],
+  )
 
   return { active, cycleSort }
 }

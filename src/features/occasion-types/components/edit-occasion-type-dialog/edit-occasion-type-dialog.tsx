@@ -18,7 +18,12 @@ interface EditOccasionTypeDialogProps {
   initialValues: OccasionTypeFormValues
 }
 
-const EDITABLE_OCCASION_TYPE_FIELDS = ['emoji', 'sortOrder', 'isActive', 'translations'] as const satisfies readonly (keyof OccasionTypeFormValues)[]
+const EDITABLE_OCCASION_TYPE_FIELDS = [
+  'emoji',
+  'sortOrder',
+  'isActive',
+  'translations',
+] as const satisfies readonly (keyof OccasionTypeFormValues)[]
 
 export function EditOccasionTypeDialog({
   open,
@@ -35,7 +40,10 @@ export function EditOccasionTypeDialog({
     setError: UseFormSetError<OccasionTypeFormValues>,
   ): void {
     mutation.mutate(
-      { id: occasionTypeId, input: pickChangedFields(initialValues, values, EDITABLE_OCCASION_TYPE_FIELDS) },
+      {
+        id: occasionTypeId,
+        input: pickChangedFields(initialValues, values, EDITABLE_OCCASION_TYPE_FIELDS),
+      },
       {
         onSuccess: () => {
           notifySuccess({ title: translate('occasion_types.mutation.updated_toast') })

@@ -37,8 +37,18 @@ const OCCASION_TYPE_BIRTHDAY_ID = '55555555-5555-4555-8555-555555555555'
 vi.mock('@/features/occasion-types/hooks/use-occasion-types', () => ({
   useOccasionTypes: () => ({
     data: [
-      { id: '55555555-5555-4555-8555-555555555555', slug: 'birthday', label: 'Birthday', emoji: '🎂' },
-      { id: '66666666-6666-4666-8666-666666666666', slug: 'wedding', label: 'Wedding', emoji: '💍' },
+      {
+        id: '55555555-5555-4555-8555-555555555555',
+        slug: 'birthday',
+        label: 'Birthday',
+        emoji: '🎂',
+      },
+      {
+        id: '66666666-6666-4666-8666-666666666666',
+        slug: 'wedding',
+        label: 'Wedding',
+        emoji: '💍',
+      },
     ],
     isLoading: false,
     isError: false,
@@ -50,14 +60,14 @@ const MOCK_LIST = {
   title: 'Birthday wishlist',
   slug: 'birthday-wishlist',
   description: 'For my birthday',
-  listStatus: 'active' as const,
+  visibility: 'public' as const,
   occasionTypeId: OCCASION_TYPE_BIRTHDAY_ID,
   owner: null,
   tags: [{ id: 't-1', name: 'family', slug: 'family' }],
   itemCount: 2,
   totalEstimatedPrice: '42.00',
   displayCurrency: 'EUR' as const,
-  deletedAt: null,
+  eventDate: null,
   createdAt: new Date('2024-01-01T00:00:00.000Z'),
   updatedAt: new Date('2024-01-01T00:00:00.000Z'),
 }
@@ -110,9 +120,7 @@ describe('ListForm (edit mode)', () => {
       />,
     )
     expect(screen.getByText('family')).toBeInTheDocument()
-    expect(
-      screen.getByRole('button', { name: /remove tag family/i }),
-    ).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /remove tag family/i })).toBeInTheDocument()
   })
 
   it('submits the updated title when save is clicked', async () => {
@@ -138,12 +146,11 @@ describe('ListForm (edit mode)', () => {
   })
 
   it('surfaces an inline validation error via setError (422 mapping)', async () => {
-    const onSubmit = vi.fn((
-      _values: ListFormEditValues,
-      setError: UseFormSetError<ListFormEditValues>,
-    ) => {
-      setError('title', { message: 'A list with this title already exists.' })
-    })
+    const onSubmit = vi.fn(
+      (_values: ListFormEditValues, setError: UseFormSetError<ListFormEditValues>) => {
+        setError('title', { message: 'A list with this title already exists.' })
+      },
+    )
     render(
       <ListForm
         mode="edit"

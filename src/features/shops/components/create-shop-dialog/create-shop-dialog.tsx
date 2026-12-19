@@ -21,18 +21,12 @@ function isDomainConflictMessage(message: string): boolean {
   return /domain/i.test(message)
 }
 
-export function CreateShopDialog({
-  open,
-  onOpenChange,
-}: CreateShopDialogProps): React.JSX.Element {
+export function CreateShopDialog({ open, onOpenChange }: CreateShopDialogProps): React.JSX.Element {
   const t = useTranslate()
   const [isFormDirty, setIsFormDirty] = useState<boolean>(false)
   const mutation = useCreateShop()
 
-  function handleSubmit(
-    values: ShopFormValues,
-    setError: UseFormSetError<ShopFormValues>,
-  ): void {
+  function handleSubmit(values: ShopFormValues, setError: UseFormSetError<ShopFormValues>): void {
     mutation.mutate(values, {
       onSuccess: () => {
         notifySuccess({ title: translate('shops.mutation.created_toast', { name: values.name }) })

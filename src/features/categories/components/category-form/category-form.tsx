@@ -15,7 +15,10 @@ import {
 } from '@/components/ui/form'
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
-import { createCategoryInputSchema, type CreateCategoryInput } from '@/features/categories/categories.input-schemas'
+import {
+  createCategoryInputSchema,
+  type CreateCategoryInput,
+} from '@/features/categories/categories.input-schemas'
 import { useAdminCategories } from '@/features/categories/hooks/use-admin-categories'
 import { ParentCategorySelect } from '@/features/categories/components/parent-category-select'
 import { collectDescendantIds } from '@/features/categories/lib/category-tree'

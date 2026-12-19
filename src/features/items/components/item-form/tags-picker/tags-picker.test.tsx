@@ -68,9 +68,7 @@ describe('TagsPicker', () => {
 
   it('renders a chip per selected tag name', () => {
     useAdminTagsMock.mockReturnValue({ data: toPaginated([]), isLoading: false, isError: false })
-    render(
-      <TagsPicker value={['gaming', 'board-game']} onChange={vi.fn()} {...DEFAULT_PROPS} />,
-    )
+    render(<TagsPicker value={['gaming', 'board-game']} onChange={vi.fn()} {...DEFAULT_PROPS} />)
     expect(screen.getByText('gaming')).toBeInTheDocument()
     expect(screen.getByText('board-game')).toBeInTheDocument()
   })
@@ -78,9 +76,7 @@ describe('TagsPicker', () => {
   it('calls onChange when the user clicks a chip remove button', async () => {
     useAdminTagsMock.mockReturnValue({ data: toPaginated([]), isLoading: false, isError: false })
     const onChange = vi.fn()
-    render(
-      <TagsPicker value={['gaming', 'premium']} onChange={onChange} {...DEFAULT_PROPS} />,
-    )
+    render(<TagsPicker value={['gaming', 'premium']} onChange={onChange} {...DEFAULT_PROPS} />)
     await userEvent.click(screen.getByRole('button', { name: /remove tag gaming/i }))
     expect(onChange).toHaveBeenCalledWith(['premium'])
   })

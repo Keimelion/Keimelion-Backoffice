@@ -36,7 +36,11 @@ export function ReportAdminNoteForm({ report }: ReportAdminNoteFormProps): React
   const submitNote = ({ adminNote }: ReportAdminNoteFormValues): void => {
     mutation.mutate(
       { id: report.id, input: { adminNote: adminNote.length === 0 ? null : adminNote } },
-      { onSuccess: (updated) => { form.reset({ adminNote: updated.adminNote ?? '' }) } },
+      {
+        onSuccess: (updated) => {
+          form.reset({ adminNote: updated.adminNote ?? '' })
+        },
+      },
     )
   }
 
@@ -44,7 +48,9 @@ export function ReportAdminNoteForm({ report }: ReportAdminNoteFormProps): React
     <Form {...form}>
       <form
         className="flex flex-col gap-2"
-        onSubmit={(event) => { void form.handleSubmit(submitNote)(event) }}
+        onSubmit={(event) => {
+          void form.handleSubmit(submitNote)(event)
+        }}
         noValidate
       >
         <FormField

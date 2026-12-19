@@ -1,9 +1,5 @@
 import { render, type RenderOptions, type RenderResult } from '@testing-library/react'
-import {
-  QueryClient,
-  QueryClientProvider,
-  type UseQueryResult,
-} from '@tanstack/react-query'
+import { QueryClient, QueryClientProvider, type UseQueryResult } from '@tanstack/react-query'
 import type { ComponentType, ReactElement, ReactNode } from 'react'
 import { IntlProvider } from 'react-intl'
 import { vi } from 'vitest'

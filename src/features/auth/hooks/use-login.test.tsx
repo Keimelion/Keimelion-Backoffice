@@ -31,8 +31,13 @@ const ADMIN_USER = {
   isCgvAccepted: true,
   cgvAcceptedAt: null,
   isMarketingOptedIn: false,
+  firstName: null,
+  lastName: null,
+  emailPreferences: { news: false, giftReserved: false },
+  locale: 'en' as const,
   defaultCurrency: 'EUR' as const,
   emailVerifiedAt: null,
+  emailVerificationDeadlineAt: null,
   lastActiveAt: null,
   createdAt: new Date('2024-01-01T00:00:00.000Z'),
   updatedAt: new Date('2024-01-01T00:00:00.000Z'),
@@ -86,7 +91,12 @@ describe('useLogin', () => {
 
   it('surfaces the ApiError when login() rejects on malformed payload', async () => {
     vi.mocked(login).mockRejectedValue(
-      new ApiError({ code: 'INVALID_RESPONSE', message: 'The server returned an unexpected login payload.', status: 200, metadata: {} }),
+      new ApiError({
+        code: 'INVALID_RESPONSE',
+        message: 'The server returned an unexpected login payload.',
+        status: 200,
+        metadata: {},
+      }),
     )
 
     const { result } = renderHook(() => useLogin(), { wrapper: createQueryClientWrapper() })

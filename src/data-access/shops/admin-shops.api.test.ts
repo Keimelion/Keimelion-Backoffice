@@ -1,12 +1,7 @@
 import { describe, expect, it, vi, beforeEach } from 'vitest'
 import { createApiMock, type ApiMock } from '@/test/api-mock'
 import { HttpStatus } from '@keimelion/sdk/enums'
-import {
-  createShop,
-  deleteShop,
-  listAdminShops,
-  updateShop,
-} from './admin-shops.api'
+import { createShop, deleteShop, listAdminShops, updateShop } from './admin-shops.api'
 import { ApiError } from '@keimelion/sdk/client'
 
 const MOCK_SHOP = {
@@ -17,7 +12,6 @@ const MOCK_SHOP = {
   logoUrl: 'https://cdn.example.com/amazon.png',
   isAffiliated: false,
   sortOrder: 0,
-  isActive: true,
   createdAt: '2024-01-01T00:00:00.000Z',
   updatedAt: '2024-01-01T00:00:00.000Z',
 }
@@ -36,7 +30,6 @@ describe('listAdminShops', () => {
         page: '2',
         limit: '10',
         'name[ilike]': 'amazon',
-        'isActive[eq]': 'true',
         'isAffiliated[eq]': 'false',
         sort: 'name:asc',
       })
@@ -53,7 +46,6 @@ describe('listAdminShops', () => {
       page: 2,
       limit: 10,
       search: 'amazon',
-      isActive: true,
       isAffiliated: false,
       sort: 'name:asc',
     })
@@ -75,7 +67,6 @@ describe('listAdminShops', () => {
 
     await listAdminShops({ page: 1, limit: 20 })
   })
-
 })
 
 describe('createShop', () => {
@@ -94,7 +85,6 @@ describe('createShop', () => {
       logoUrl: 'https://cdn.example.com/amazon.png',
       isAffiliated: false,
       sortOrder: 0,
-      isActive: true,
     })
     expect(shop.slug).toBe('amazon')
   })
@@ -112,7 +102,6 @@ describe('createShop', () => {
         logoUrl: null,
         isAffiliated: false,
         sortOrder: 0,
-        isActive: true,
       }),
     ).rejects.toBeInstanceOf(ApiError)
   })
@@ -146,7 +135,9 @@ describe('updateShop', () => {
       code: 'CONFLICT',
       message: 'Domain already exists',
     })
-    await expect(updateShop('cccccccc-cccc-4ccc-8ccc-cccccccccccc', { domain: 'x.com' })).rejects.toBeInstanceOf(ApiError)
+    await expect(
+      updateShop('cccccccc-cccc-4ccc-8ccc-cccccccccccc', { domain: 'x.com' }),
+    ).rejects.toBeInstanceOf(ApiError)
   })
 })
 

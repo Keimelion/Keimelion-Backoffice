@@ -41,7 +41,9 @@ export function resolveInitialLocale(): Locale {
 
   const browserLocales =
     typeof navigator !== 'undefined'
-      ? (navigator.languages.length > 0 ? navigator.languages : [navigator.language])
+      ? navigator.languages.length > 0
+        ? navigator.languages
+        : [navigator.language]
       : [DEFAULT_LOCALE]
 
   const resolved = resolveFromBrowser(browserLocales)

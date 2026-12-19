@@ -65,7 +65,10 @@ export function ReservationsList(): React.JSX.Element {
   )
 
   const columns = useMemo<DataTableColumn<AdminReservationDetailParsed>[]>(
-    () => buildColumns(t, (reservation) => { setCancelTarget(reservation) }),
+    () =>
+      buildColumns(t, (reservation) => {
+        setCancelTarget(reservation)
+      }),
     [t],
   )
 
@@ -78,7 +81,9 @@ export function ReservationsList(): React.JSX.Element {
         error={reservationsQuery.error}
         emptyLabel={t('reservations.table.empty')}
         skeletonRowCount={filters.limit}
-        onRetry={() => { void reservationsQuery.refetch() }}
+        onRetry={() => {
+          void reservationsQuery.refetch()
+        }}
         getRowLabel={(reservation) => reservation.listItem.item.name}
         toolbar={
           <div className="flex flex-wrap items-end gap-3">
@@ -86,9 +91,7 @@ export function ReservationsList(): React.JSX.Element {
             <ClearFiltersButton paramNames={CLEARABLE_PARAMS} />
           </div>
         }
-        footer={
-          <DataTablePagination page={filters.page} pageSize={filters.limit} total={total} />
-        }
+        footer={<DataTablePagination page={filters.page} pageSize={filters.limit} total={total} />}
       />
 
       {cancelTarget !== null ? (
@@ -98,7 +101,9 @@ export function ReservationsList(): React.JSX.Element {
             if (!open) setCancelTarget(null)
           }}
           reservation={cancelTarget}
-          onCancelled={() => { setCancelTarget(null) }}
+          onCancelled={() => {
+            setCancelTarget(null)
+          }}
         />
       ) : null}
     </>
@@ -156,9 +161,7 @@ function buildColumns(
       header: t('reservations.table.column.quantity'),
       sortable: true,
       className: 'w-24',
-      cell: (reservation) => (
-        <span className="text-sm">{reservation.quantityBooked}</span>
-      ),
+      cell: (reservation) => <span className="text-sm">{reservation.quantityBooked}</span>,
     },
     {
       key: 'createdAt',
@@ -176,7 +179,9 @@ function buildColumns(
           <IconButton
             label={t('reservations.actions.cancel')}
             tone="destructive"
-            onClick={() => { onCancel(reservation) }}
+            onClick={() => {
+              onCancel(reservation)
+            }}
           >
             <XCircle />
           </IconButton>

@@ -28,12 +28,7 @@ beforeEach(() => {
 describe('TagForm (create mode)', () => {
   it('renders both name and slug fields', () => {
     renderWithQueryClient(
-      <TagForm
-        mode="create"
-        onSubmit={vi.fn()}
-        onDirtyChange={vi.fn()}
-        isPending={false}
-      />,
+      <TagForm mode="create" onSubmit={vi.fn()} onDirtyChange={vi.fn()} isPending={false} />,
     )
     expect(screen.getByLabelText(/^name$/i)).toBeInTheDocument()
     expect(screen.getByLabelText(/^slug$/i)).toBeInTheDocument()
@@ -41,24 +36,14 @@ describe('TagForm (create mode)', () => {
 
   it('keeps the submit button disabled while the form is empty', () => {
     renderWithQueryClient(
-      <TagForm
-        mode="create"
-        onSubmit={vi.fn()}
-        onDirtyChange={vi.fn()}
-        isPending={false}
-      />,
+      <TagForm mode="create" onSubmit={vi.fn()} onDirtyChange={vi.fn()} isPending={false} />,
     )
     expect(screen.getByRole('button', { name: /create/i })).toBeDisabled()
   })
 
   it('auto-fills the slug from the name and enables the submit button', async () => {
     renderWithQueryClient(
-      <TagForm
-        mode="create"
-        onSubmit={vi.fn()}
-        onDirtyChange={vi.fn()}
-        isPending={false}
-      />,
+      <TagForm mode="create" onSubmit={vi.fn()} onDirtyChange={vi.fn()} isPending={false} />,
     )
     await userEvent.type(screen.getByLabelText(/^name$/i), 'Video Games')
     await waitFor(() => {
@@ -69,12 +54,7 @@ describe('TagForm (create mode)', () => {
 
   it('stops auto-filling once the user edits the slug directly', async () => {
     renderWithQueryClient(
-      <TagForm
-        mode="create"
-        onSubmit={vi.fn()}
-        onDirtyChange={vi.fn()}
-        isPending={false}
-      />,
+      <TagForm mode="create" onSubmit={vi.fn()} onDirtyChange={vi.fn()} isPending={false} />,
     )
     const nameInput = screen.getByLabelText(/^name$/i)
     const slugInput = screen.getByLabelText(/^slug$/i)
@@ -92,12 +72,7 @@ describe('TagForm (create mode)', () => {
 
   it('rejects a slug that is not kebab-case', async () => {
     renderWithQueryClient(
-      <TagForm
-        mode="create"
-        onSubmit={vi.fn()}
-        onDirtyChange={vi.fn()}
-        isPending={false}
-      />,
+      <TagForm mode="create" onSubmit={vi.fn()} onDirtyChange={vi.fn()} isPending={false} />,
     )
     await userEvent.type(screen.getByLabelText(/^name$/i), 'Gaming')
     const slugInput = screen.getByLabelText(/^slug$/i)
@@ -112,12 +87,7 @@ describe('TagForm (create mode)', () => {
   it('reports dirty state via onDirtyChange as the user types', async () => {
     const onDirtyChange = vi.fn()
     renderWithQueryClient(
-      <TagForm
-        mode="create"
-        onSubmit={vi.fn()}
-        onDirtyChange={onDirtyChange}
-        isPending={false}
-      />,
+      <TagForm mode="create" onSubmit={vi.fn()} onDirtyChange={onDirtyChange} isPending={false} />,
     )
     expect(onDirtyChange).toHaveBeenLastCalledWith(false)
     await userEvent.type(screen.getByLabelText(/^name$/i), 'g')
@@ -127,18 +97,11 @@ describe('TagForm (create mode)', () => {
   })
 
   it('surfaces a field-level error on slug via setError (409 pattern)', async () => {
-    const onSubmit = vi.fn(
-      (_values: TagFormValues, setError: UseFormSetError<TagFormValues>) => {
-        setError('slug', { message: 'This slug is already taken.' })
-      },
-    )
+    const onSubmit = vi.fn((_values: TagFormValues, setError: UseFormSetError<TagFormValues>) => {
+      setError('slug', { message: 'This slug is already taken.' })
+    })
     renderWithQueryClient(
-      <TagForm
-        mode="create"
-        onSubmit={onSubmit}
-        onDirtyChange={vi.fn()}
-        isPending={false}
-      />,
+      <TagForm mode="create" onSubmit={onSubmit} onDirtyChange={vi.fn()} isPending={false} />,
     )
     await userEvent.type(screen.getByLabelText(/^name$/i), 'Gaming')
     await waitFor(() => {
@@ -172,11 +135,9 @@ describe('TagForm (edit mode)', () => {
   })
 
   it('surfaces a field-level error on slug via setError (409 pattern)', async () => {
-    const onSubmit = vi.fn(
-      (_values: TagFormValues, setError: UseFormSetError<TagFormValues>) => {
-        setError('slug', { message: 'This slug is already taken.' })
-      },
-    )
+    const onSubmit = vi.fn((_values: TagFormValues, setError: UseFormSetError<TagFormValues>) => {
+      setError('slug', { message: 'This slug is already taken.' })
+    })
     renderWithQueryClient(
       <TagForm
         mode="edit"

@@ -14,7 +14,11 @@ interface UpdateProfileVariables {
   avatar: File | null
 }
 
-export function useUpdateProfile(): UseMutationResult<UserDetailParsed, Error, UpdateProfileVariables> {
+export function useUpdateProfile(): UseMutationResult<
+  UserDetailParsed,
+  Error,
+  UpdateProfileVariables
+> {
   return useMutation<UserDetailParsed, Error, UpdateProfileVariables>({
     meta: { silent: true },
     mutationFn: ({ input, avatar }) => updateMe(input, avatar),

@@ -81,7 +81,9 @@ export function FeedbackStatusActions({ feedback }: FeedbackStatusActionsProps):
             key={nextStatus}
             label={t(labelId)}
             disabled={mutation.isPending}
-            onClick={() => { handleSelect(nextStatus) }}
+            onClick={() => {
+              handleSelect(nextStatus)
+            }}
             className={className}
           >
             <Icon />

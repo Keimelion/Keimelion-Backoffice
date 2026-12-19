@@ -99,9 +99,7 @@ export function ResetPasswordForm(): React.JSX.Element {
             )}
           />
           <Button type="submit" className="mt-2" disabled={isSubmitDisabled}>
-            {isPending
-              ? t('auth.reset_password.submit_pending')
-              : t('auth.reset_password.submit')}
+            {isPending ? t('auth.reset_password.submit_pending') : t('auth.reset_password.submit')}
           </Button>
         </form>
       </Form>

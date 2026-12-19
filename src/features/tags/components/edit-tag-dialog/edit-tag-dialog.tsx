@@ -19,19 +19,12 @@ interface EditTagDialogProps {
   tag: TagSummaryParsed
 }
 
-export function EditTagDialog({
-  open,
-  onOpenChange,
-  tag,
-}: EditTagDialogProps): React.JSX.Element {
+export function EditTagDialog({ open, onOpenChange, tag }: EditTagDialogProps): React.JSX.Element {
   const t = useTranslate()
   const [isFormDirty, setIsFormDirty] = useState<boolean>(false)
   const mutation = useUpdateTag()
 
-  function handleSubmit(
-    values: TagFormValues,
-    setError: UseFormSetError<TagFormValues>,
-  ): void {
+  function handleSubmit(values: TagFormValues, setError: UseFormSetError<TagFormValues>): void {
     const trimmedName = values.name.trim()
     const trimmedSlug = values.slug.trim()
     const patch: { name?: string; slug?: string } = {}

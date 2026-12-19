@@ -108,30 +108,28 @@ const FormItem = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivEl
 )
 FormItem.displayName = 'FormItem'
 
-interface FormLabelProps
-  extends React.ComponentPropsWithoutRef<typeof LabelPrimitive.Root> {
+interface FormLabelProps extends React.ComponentPropsWithoutRef<typeof LabelPrimitive.Root> {
   required?: boolean
 }
 
-const FormLabel = React.forwardRef<
-  React.ComponentRef<typeof LabelPrimitive.Root>,
-  FormLabelProps
->(({ className, required = false, ...props }, ref) => {
-  const { error, ids, markRequired } = useFormField()
-  if (required) markRequired()
-  return (
-    <Label
-      ref={ref}
-      className={cn(
-        error ? 'text-destructive' : null,
-        required && "after:ml-0.5 after:text-destructive after:content-['*']",
-        className,
-      )}
-      htmlFor={ids.item}
-      {...props}
-    />
-  )
-})
+const FormLabel = React.forwardRef<React.ComponentRef<typeof LabelPrimitive.Root>, FormLabelProps>(
+  ({ className, required = false, ...props }, ref) => {
+    const { error, ids, markRequired } = useFormField()
+    if (required) markRequired()
+    return (
+      <Label
+        ref={ref}
+        className={cn(
+          error ? 'text-destructive' : null,
+          required && "after:ml-0.5 after:text-destructive after:content-['*']",
+          className,
+        )}
+        htmlFor={ids.item}
+        {...props}
+      />
+    )
+  },
+)
 FormLabel.displayName = 'FormLabel'
 
 const FormControl = React.forwardRef<
@@ -172,10 +170,7 @@ const FormMessage = React.forwardRef<
     <p
       ref={ref}
       id={ids.message}
-      className={cn(
-        'min-h-4 text-xs font-medium leading-4 text-destructive',
-        className,
-      )}
+      className={cn('min-h-4 text-xs font-medium leading-4 text-destructive', className)}
       aria-live="polite"
       {...props}
     >

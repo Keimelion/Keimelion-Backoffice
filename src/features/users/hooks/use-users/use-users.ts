@@ -8,10 +8,16 @@ import {
   createAdminUser,
   deleteAdminUser,
   listUsers,
+  resendStaffInvitation,
   updateAdminUser,
 } from '@/data-access/users/admin-users.api'
 import type { ListUsersQuery } from '@/features/users/users.input-schemas'
-import type { AdminUserDetailParsed, AdminUsersCreateRequestInput, AdminUsersUpdateRequestInput, PaginatedResponse } from '@keimelion/sdk/schemas'
+import type {
+  AdminUserDetailParsed,
+  AdminUsersCreateRequestInput,
+  AdminUsersUpdateRequestInput,
+  PaginatedResponse,
+} from '@keimelion/sdk/schemas'
 
 type UsersListFilters = Partial<ListUsersQuery>
 
@@ -19,17 +25,25 @@ export function buildUsersListKey(
   filters: UsersListFilters,
 ): readonly ['users', 'list', UsersListFilters] {
   const normalized = normalizeFilters(filters)
-  return [...ADMIN_USERS_QUERY_KEY, 'list', normalized] as const
+  return [...USERS_LIST_QUERY_KEY, normalized] as const
 }
 
-export function useUsers(filters: UsersListFilters): UseQueryResult<PaginatedResponse<AdminUserDetailParsed>> {
+const USERS_LIST_QUERY_KEY = [...ADMIN_USERS_QUERY_KEY, 'list'] as const
+
+export function useUsers(
+  filters: UsersListFilters,
+): UseQueryResult<PaginatedResponse<AdminUserDetailParsed>> {
   return useQuery({
     queryKey: buildUsersListKey(filters),
     queryFn: () => listUsers(filters),
   })
 }
 
-export function useCreateAdminUser(): UseMutationResult<AdminUserDetailParsed, Error, AdminUsersCreateRequestInput> {
+export function useCreateAdminUser(): UseMutationResult<
+  AdminUserDetailParsed,
+  Error,
+  AdminUsersCreateRequestInput
+> {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: createAdminUser,
@@ -45,7 +59,11 @@ interface UpdateAdminUserVariables {
   input: AdminUsersUpdateRequestInput
 }
 
-export function useUpdateAdminUser(): UseMutationResult<AdminUserDetailParsed, Error, UpdateAdminUserVariables> {
+export function useUpdateAdminUser(): UseMutationResult<
+  AdminUserDetailParsed,
+  Error,
+  UpdateAdminUserVariables
+> {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: ({ id, input }) => updateAdminUser(id, input),
@@ -64,4 +82,36 @@ export function useDeleteAdminUser(): UseMutationResult<void, Error, string> {
       await queryClient.invalidateQueries({ queryKey: ADMIN_USERS_QUERY_KEY })
     },
   })
+}
+
+export function useResendStaffInvitation(): UseMutationResult<
+  AdminUserDetailParsed,
+  Error,
+  string
+> {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: resendStaffInvitation,
+    meta: { silent: true },
+    onSuccess: (user) => {
+      queryClient.setQueriesData<PaginatedResponse<AdminUserDetailParsed>>(
+        { queryKey: USERS_LIST_QUERY_KEY },
+        (page) => replaceUserInPage(page, user),
+      )
+    },
+    onError: async () => {
+      await queryClient.invalidateQueries({ queryKey: ADMIN_USERS_QUERY_KEY })
+    },
+  })
+}
+
+function replaceUserInPage(
+  page: PaginatedResponse<AdminUserDetailParsed> | undefined,
+  user: AdminUserDetailParsed,
+): PaginatedResponse<AdminUserDetailParsed> | undefined {
+  if (page === undefined) return undefined
+  return {
+    ...page,
+    items: page.items.map((item) => (item.id === user.id ? user : item)),
+  }
 }

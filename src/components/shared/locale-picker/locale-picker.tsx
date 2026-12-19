@@ -25,11 +25,7 @@ export function LocalePicker(): React.JSX.Element {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button
-          variant="outline"
-          size="sm"
-          aria-label={t('common.locale_picker.select_language')}
-        >
+        <Button variant="outline" size="sm" aria-label={t('common.locale_picker.select_language')}>
           {LOCALE_FLAG[locale]} {LOCALE_NATIVE_NAMES[locale]}
         </Button>
       </DropdownMenuTrigger>
@@ -37,7 +33,9 @@ export function LocalePicker(): React.JSX.Element {
         {LOCALES.filter((localeOption) => localeOption !== locale).map((localeOption) => (
           <DropdownMenuItem
             key={localeOption}
-            onClick={() => { setLocale(localeOption) }}
+            onClick={() => {
+              setLocale(localeOption)
+            }}
           >
             {LOCALE_FLAG[localeOption]} {LOCALE_NATIVE_NAMES[localeOption]}
           </DropdownMenuItem>

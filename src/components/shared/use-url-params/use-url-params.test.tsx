@@ -24,7 +24,9 @@ describe('useUrlParams', () => {
   describe('setFilterParam', () => {
     it('sets the param and calls router.replace with { scroll: false }', () => {
       const { result } = renderHook(() => useUrlParams())
-      act(() => { result.current.setFilterParam('email', 'foo@bar.com') })
+      act(() => {
+        result.current.setFilterParam('email', 'foo@bar.com')
+      })
       expect(lastCalledUrl()).toContain('email=foo%40bar.com')
       expect(replaceMock.mock.calls.at(-1)?.[1]).toEqual({ scroll: false })
     })
@@ -32,28 +34,36 @@ describe('useUrlParams', () => {
     it('deletes the param when value is null', () => {
       useSearchParamsMock.mockReturnValue(new URLSearchParams('email=foo'))
       const { result } = renderHook(() => useUrlParams())
-      act(() => { result.current.setFilterParam('email', null) })
+      act(() => {
+        result.current.setFilterParam('email', null)
+      })
       expect(lastCalledUrl()).not.toContain('email=')
     })
 
     it('deletes the param when value is empty string', () => {
       useSearchParamsMock.mockReturnValue(new URLSearchParams('email=foo'))
       const { result } = renderHook(() => useUrlParams())
-      act(() => { result.current.setFilterParam('email', '') })
+      act(() => {
+        result.current.setFilterParam('email', '')
+      })
       expect(lastCalledUrl()).not.toContain('email=')
     })
 
     it('resets page to remove pagination on filter change', () => {
       useSearchParamsMock.mockReturnValue(new URLSearchParams('page=3'))
       const { result } = renderHook(() => useUrlParams())
-      act(() => { result.current.setFilterParam('email', 'x') })
+      act(() => {
+        result.current.setFilterParam('email', 'x')
+      })
       expect(lastCalledUrl()).not.toContain('page=')
     })
 
     it('preserves unrelated params', () => {
       useSearchParamsMock.mockReturnValue(new URLSearchParams('sort=createdAt:desc'))
       const { result } = renderHook(() => useUrlParams())
-      act(() => { result.current.setFilterParam('email', 'x') })
+      act(() => {
+        result.current.setFilterParam('email', 'x')
+      })
       expect(lastCalledUrl()).toContain('sort=')
     })
   })
@@ -62,7 +72,9 @@ describe('useUrlParams', () => {
     it('sets the page param without touching other params', () => {
       useSearchParamsMock.mockReturnValue(new URLSearchParams('email=foo'))
       const { result } = renderHook(() => useUrlParams())
-      act(() => { result.current.setPage(2) })
+      act(() => {
+        result.current.setPage(2)
+      })
       const url = lastCalledUrl()
       expect(url).toContain('page=2')
       expect(url).toContain('email=foo')
@@ -73,7 +85,9 @@ describe('useUrlParams', () => {
     it('sets the limit param and removes the page param', () => {
       useSearchParamsMock.mockReturnValue(new URLSearchParams('page=3&email=foo'))
       const { result } = renderHook(() => useUrlParams())
-      act(() => { result.current.setPageSize(50) })
+      act(() => {
+        result.current.setPageSize(50)
+      })
       const url = lastCalledUrl()
       expect(url).toContain('limit=50')
       expect(url).not.toContain('page=')
@@ -83,7 +97,9 @@ describe('useUrlParams', () => {
     it('replaces an existing limit value', () => {
       useSearchParamsMock.mockReturnValue(new URLSearchParams('limit=20'))
       const { result } = renderHook(() => useUrlParams())
-      act(() => { result.current.setPageSize(100) })
+      act(() => {
+        result.current.setPageSize(100)
+      })
       const url = lastCalledUrl()
       expect(url).toContain('limit=100')
       expect(url).not.toContain('limit=20')
@@ -94,7 +110,9 @@ describe('useUrlParams', () => {
     it('deletes every listed param plus page', () => {
       useSearchParamsMock.mockReturnValue(new URLSearchParams('email=foo&role=admin&page=2'))
       const { result } = renderHook(() => useUrlParams())
-      act(() => { result.current.clearParams(['email', 'role']) })
+      act(() => {
+        result.current.clearParams(['email', 'role'])
+      })
       const url = lastCalledUrl()
       expect(url).not.toContain('email=')
       expect(url).not.toContain('role=')
@@ -104,7 +122,9 @@ describe('useUrlParams', () => {
     it('does not touch params outside the list', () => {
       useSearchParamsMock.mockReturnValue(new URLSearchParams('email=foo&sort=createdAt:desc'))
       const { result } = renderHook(() => useUrlParams())
-      act(() => { result.current.clearParams(['email']) })
+      act(() => {
+        result.current.clearParams(['email'])
+      })
       expect(lastCalledUrl()).toContain('sort=')
     })
   })

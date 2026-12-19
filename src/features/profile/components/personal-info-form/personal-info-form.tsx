@@ -5,13 +5,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { ErrorCode } from '@keimelion/sdk/enums'
 import { HttpStatus } from '@keimelion/sdk/enums'
 import { Button } from '@/components/ui/button'
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import {
   Form,
   FormControl,
@@ -41,7 +35,10 @@ import type { UserDetailParsed, UsersUpdateProfileRequestInput } from '@keimelio
 const EMAIL_INPUT_ID = 'profile-personal-info-email'
 
 const CONFLICT_FIELD = 'username'
-const EDITABLE_FIELDS = ['username', 'isMarketingOptedIn'] as const satisfies readonly (keyof PersonalInfoFormValues)[]
+const EDITABLE_FIELDS = [
+  'username',
+  'isMarketingOptedIn',
+] as const satisfies readonly (keyof PersonalInfoFormValues)[]
 const UPDATE_ISSUE_PATHS = ['username', 'isMarketingOptedIn'] as const
 
 interface PersonalInfoFormProps {
@@ -81,35 +78,35 @@ export function PersonalInfoForm({ user }: PersonalInfoFormProps): React.JSX.Ele
 
     if (Object.keys(patch).length === 0 && values.avatar === null) return
 
-    mutation.mutate({ input: patch, avatar: values.avatar }, {
-      onSuccess: () => {
-        notifySuccess({ title: translate('profile.personal_info.submit_success') })
-        form.reset({ ...values, avatar: null, clearAvatar: false })
+    mutation.mutate(
+      { input: patch, avatar: values.avatar },
+      {
+        onSuccess: () => {
+          notifySuccess({ title: translate('profile.personal_info.submit_success') })
+          form.reset({ ...values, avatar: null, clearAvatar: false })
+        },
+        onError: (error) => {
+          if (error instanceof ApiError && error.status === HttpStatus.CONFLICT) {
+            form.setError(CONFLICT_FIELD, { message: t('users.form.error.conflict') })
+            return
+          }
+          const imageErrorMessageId = resolveImageUploadErrorMessageId(error)
+          if (imageErrorMessageId !== null) {
+            form.setError('avatar', { message: t(imageErrorMessageId) })
+            return
+          }
+          if (error instanceof ApiError && error.code === ErrorCode.UNPROCESSABLE_ENTITY) {
+            const appliedCount = applyApiValidationIssues(
+              error.issues,
+              form.setError as (path: string, errorValue: { message: string }) => void,
+              UPDATE_ISSUE_PATHS,
+            )
+            if (appliedCount > 0) return
+          }
+          form.setError('root', { message: error.message })
+        },
       },
-      onError: (error) => {
-        if (error instanceof ApiError && error.status === HttpStatus.CONFLICT) {
-          form.setError(CONFLICT_FIELD, { message: t('users.form.error.conflict') })
-          return
-        }
-        const imageErrorMessageId = resolveImageUploadErrorMessageId(error)
-        if (imageErrorMessageId !== null) {
-          form.setError('avatar', { message: t(imageErrorMessageId) })
-          return
-        }
-        if (
-          error instanceof ApiError
-          && error.code === ErrorCode.UNPROCESSABLE_ENTITY
-        ) {
-          const appliedCount = applyApiValidationIssues(
-            error.issues,
-            form.setError as (path: string, errorValue: { message: string }) => void,
-            UPDATE_ISSUE_PATHS,
-          )
-          if (appliedCount > 0) return
-        }
-        form.setError('root', { message: error.message })
-      },
-    })
+    )
   }
 
   const isPending = mutation.isPending
@@ -134,9 +131,7 @@ export function PersonalInfoForm({ user }: PersonalInfoFormProps): React.JSX.Ele
             noValidate
           >
             <div className="flex flex-col gap-1.5">
-              <Label htmlFor={EMAIL_INPUT_ID}>
-                {t('profile.personal_info.email_label')}
-              </Label>
+              <Label htmlFor={EMAIL_INPUT_ID}>{t('profile.personal_info.email_label')}</Label>
               <Input id={EMAIL_INPUT_ID} value={user.email} disabled readOnly />
               <FormDescription>{t('profile.personal_info.email_help')}</FormDescription>
             </div>

@@ -209,7 +209,10 @@ describe('DataTable', () => {
   describe('expandable rows', () => {
     const EXPANDED_MARKER = 'expanded-content'
 
-    function makeExpandedRenderer(): { renderExpanded: (row: FixtureRow) => React.JSX.Element; calls: string[] } {
+    function makeExpandedRenderer(): {
+      renderExpanded: (row: FixtureRow) => React.JSX.Element
+      calls: string[]
+    } {
       const calls: string[] = []
       function renderExpanded(row: FixtureRow): React.JSX.Element {
         calls.push(row.id)

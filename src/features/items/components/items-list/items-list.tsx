@@ -103,9 +103,7 @@ export function ItemsList(): React.JSX.Element {
           <div className="flex flex-col gap-0.5">
             <span className="font-medium">{item.name}</span>
             {item.description !== null ? (
-              <span className="line-clamp-1 text-xs text-muted-foreground">
-                {item.description}
-              </span>
+              <span className="line-clamp-1 text-xs text-muted-foreground">{item.description}</span>
             ) : null}
           </div>
         ),
@@ -147,14 +145,18 @@ export function ItemsList(): React.JSX.Element {
           <div className="flex justify-end gap-1">
             <IconButton
               label={t('common.actions.update', { name: item.name })}
-              onClick={() => { setEditTarget(item) }}
+              onClick={() => {
+                setEditTarget(item)
+              }}
             >
               <Pencil />
             </IconButton>
             <IconButton
               label={t('common.actions.delete', { name: item.name })}
               tone="destructive"
-              onClick={() => { setDeleteTarget(item) }}
+              onClick={() => {
+                setDeleteTarget(item)
+              }}
             >
               <Trash2 />
             </IconButton>
@@ -184,26 +186,33 @@ export function ItemsList(): React.JSX.Element {
         error={itemsQuery.error}
         emptyLabel={t('items.table.empty')}
         skeletonRowCount={filters.limit}
-        onRetry={() => { void itemsQuery.refetch() }}
+        onRetry={() => {
+          void itemsQuery.refetch()
+        }}
         getRowLabel={(item) => item.name}
         renderExpandedRow={renderExpandedRow}
         isRowExpanded={isRowExpanded}
-        onRowClick={(item) => { toggleExpanded(item.id) }}
+        onRowClick={(item) => {
+          toggleExpanded(item.id)
+        }}
         toolbar={
           <div className="flex flex-wrap items-end gap-3">
             <DataTableFilters filters={itemsFilters} />
             <ClearFiltersButton paramNames={CLEARABLE_PARAMS} />
             <div className="ml-auto">
-              <Button size="sm" onClick={() => { setIsCreateOpen(true) }}>
+              <Button
+                size="sm"
+                onClick={() => {
+                  setIsCreateOpen(true)
+                }}
+              >
                 <Plus className="mr-2 h-4 w-4" />
                 {t('items.admin.create_button')}
               </Button>
             </div>
           </div>
         }
-        footer={
-          <DataTablePagination page={filters.page} pageSize={filters.limit} total={total} />
-        }
+        footer={<DataTablePagination page={filters.page} pageSize={filters.limit} total={total} />}
       />
 
       <CreateItemDialog open={isCreateOpen} onOpenChange={setIsCreateOpen} />

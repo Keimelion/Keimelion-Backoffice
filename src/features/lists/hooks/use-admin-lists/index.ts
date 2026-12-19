@@ -4,6 +4,5 @@ export {
   useAdminList,
   useAdminLists,
   useDeleteList,
-  useRestoreList,
   useUpdateList,
 } from './use-admin-lists'

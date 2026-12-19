@@ -53,7 +53,10 @@ const BASE_FEEDBACK: AdminFeedbackDetailParsed = {
   },
 }
 
-function mockFeedbackResult(data: AdminFeedbackDetailParsed[] | null, overrides: Partial<UseAdminFeedbackReturn> = {}): void {
+function mockFeedbackResult(
+  data: AdminFeedbackDetailParsed[] | null,
+  overrides: Partial<UseAdminFeedbackReturn> = {},
+): void {
   const response =
     data === null
       ? undefined

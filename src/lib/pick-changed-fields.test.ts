@@ -19,11 +19,11 @@ const ENTITY: Entity = {
 
 describe('pickChangedFields', () => {
   it('returns only the keys whose values differ', () => {
-    const patch = pickChangedFields(
-      ENTITY,
-      { ...ENTITY, name: 'Alice B.', age: 31 },
-      ['name', 'age', 'active'] as const,
-    )
+    const patch = pickChangedFields(ENTITY, { ...ENTITY, name: 'Alice B.', age: 31 }, [
+      'name',
+      'age',
+      'active',
+    ] as const)
     expect(patch).toEqual({ name: 'Alice B.', age: 31 })
   })
 
@@ -55,11 +55,9 @@ describe('pickChangedFields', () => {
       createdAt: string
     }
     const wider: Wider = { ...ENTITY, createdAt: '2026-01-01' }
-    const patch = pickChangedFields<Entity, 'name'>(
-      wider,
-      { ...ENTITY, name: 'Alice B.' },
-      ['name'] as const,
-    )
+    const patch = pickChangedFields<Entity, 'name'>(wider, { ...ENTITY, name: 'Alice B.' }, [
+      'name',
+    ] as const)
     expect(patch).toEqual({ name: 'Alice B.' })
   })
 })

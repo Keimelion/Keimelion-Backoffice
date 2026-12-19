@@ -60,7 +60,9 @@ export async function patchOccasionTypeSortOrder(
   return occasionType
 }
 
-function buildCreatePayload(input: CreateOccasionTypePayload): AdminOccasionTypesCreateRequestInput {
+function buildCreatePayload(
+  input: CreateOccasionTypePayload,
+): AdminOccasionTypesCreateRequestInput {
   const translations = LOCALES.flatMap((locale) => {
     const label = input.translations[locale]
     if (typeof label !== 'string' || label.length === 0) return []
@@ -75,7 +77,9 @@ function buildCreatePayload(input: CreateOccasionTypePayload): AdminOccasionType
   }
 }
 
-function buildUpdatePayload(input: UpdateOccasionTypePayload): AdminOccasionTypesUpdateRequestInput {
+function buildUpdatePayload(
+  input: UpdateOccasionTypePayload,
+): AdminOccasionTypesUpdateRequestInput {
   const payload: AdminOccasionTypesUpdateRequestInput = {}
   if (input.emoji !== undefined) payload.emoji = input.emoji
   if (input.sortOrder !== undefined) payload.sortOrder = input.sortOrder
