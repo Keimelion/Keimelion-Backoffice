@@ -1,3 +1,27 @@
+## [1.0.0](https://github.com/Keimelion/Keimelion-Backoffice/compare/v0.2.0...v1.0.0) (2026-12-19)
+
+### ⚠ BREAKING CHANGES
+
+* first stable release. A breaking change now bumps the major version.
+
+Co-authored-by: Claude Opus 5.5 <noreply@anthropic.com>
+
+### Features
+
+* / charts for the daily activity stats (KEI-253) ([#138](https://github.com/Keimelion/Keimelion-Backoffice/issues/138)) ([0b1d537](https://github.com/Keimelion/Keimelion-Backoffice/commit/0b1d5378029e20fa978a7a9efa6b8489f7e9c9b9))
+* / daily activity stats on the back-office home (KEI-244) ([#133](https://github.com/Keimelion/Keimelion-Backoffice/issues/133)) ([2e05cd5](https://github.com/Keimelion/Keimelion-Backoffice/commit/2e05cd568460948ae871f41fdf29b10f0dd3a49e))
+* /shops confirm before disabling shop affiliation (KEI-172) ([#84](https://github.com/Keimelion/Keimelion-Backoffice/issues/84)) ([f5e1de7](https://github.com/Keimelion/Keimelion-Backoffice/commit/f5e1de761ba1ff5a0eb1c1904b0730a1bb79c3b7))
+* /users status badge, status filter and resend staff invitation (KEI-192) ([#85](https://github.com/Keimelion/Keimelion-Backoffice/issues/85)) ([dbc0b80](https://github.com/Keimelion/Keimelion-Backoffice/commit/dbc0b803199bc23a462c026bf18a286ddd2a182d))
+* shops remove the isActive flag (KEI-167) ([#83](https://github.com/Keimelion/Keimelion-Backoffice/issues/83)) ([b107f47](https://github.com/Keimelion/Keimelion-Backoffice/commit/b107f47d4a9f313dbe8aa4544310f8f59cd03666))
+
+### Bug Fixes
+
+* sidebar fit the viewport without scrolling (KEI-181) ([#82](https://github.com/Keimelion/Keimelion-Backoffice/issues/82)) ([3a3ad24](https://github.com/Keimelion/Keimelion-Backoffice/commit/3a3ad24b2de813eb9d67f284af8586670624b40c))
+
+### Miscellaneous Chores
+
+* release 1.0.0, breaking changes bump the major version (KEI-279) ([#155](https://github.com/Keimelion/Keimelion-Backoffice/issues/155)) ([87597b6](https://github.com/Keimelion/Keimelion-Backoffice/commit/87597b6f648e78a88c0c4e56c260f25710a6f889))
+
 ## [0.2.0](https://github.com/Keimelion/Keimelion-Backoffice/compare/v0.1.0...v0.2.0) (2026-11-11)
 
 ### Features
