@@ -35,6 +35,8 @@ const OWNER_PARAM = 'ownerUserId'
 const SORT_PARAM = 'sort'
 const ID_PARAM = 'id'
 const PRICE_DECIMALS = 2
+const INSPIRATION_BADGE_CLASSES =
+  'border-transparent bg-amber-500 text-xs text-white hover:bg-amber-500/80'
 
 const LANGUAGE_BADGE_MESSAGE_IDS: Record<ListLanguageParsed, MessageId> = {
   fr: 'lists.table.language_badge.fr',
@@ -250,7 +252,7 @@ function buildColumns({
           <span className="flex items-center gap-2 font-medium">
             {list.title}
             {list.isInspiration ? (
-              <Badge variant="secondary" className="text-xs">
+              <Badge className={INSPIRATION_BADGE_CLASSES}>
                 {t('lists.table.inspiration_badge')}
               </Badge>
             ) : null}

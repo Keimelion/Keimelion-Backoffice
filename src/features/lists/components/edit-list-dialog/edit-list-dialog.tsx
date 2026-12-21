@@ -124,6 +124,7 @@ export function EditListDialog({
       onOpenChange={onOpenChange}
       title={t('lists.admin.edit_dialog_title')}
       isFormDirty={isFormDirty}
+      size="wide"
     >
       <ListForm
         mode="edit"
