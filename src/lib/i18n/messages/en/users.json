@@ -70,5 +70,9 @@
   "users.unban_dialog.confirm": "Yes, unban user",
   "users.unban_dialog.cancel": "No, keep the ban",
   "users.mutation.banned_toast": "{email} has been banned.",
-  "users.mutation.unbanned_toast": "{email} has been unbanned."
+  "users.mutation.unbanned_toast": "{email} has been unbanned.",
+  "users.ban_dialog.title": "Ban this user?",
+  "users.ban_dialog.description": "{email} will lose access to Keimelion immediately.",
+  "users.ban_dialog.confirm": "Yes, ban user",
+  "users.ban_dialog.cancel": "No, go back"
 }

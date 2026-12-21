@@ -34,12 +34,16 @@ function renderDialog(): ReturnType<typeof vi.fn> {
   return onOpenChange
 }
 
+async function confirmBan(): Promise<void> {
+  await userEvent.click(await screen.findByRole('button', { name: 'Yes, ban user' }))
+}
+
 function submitButton(): HTMLElement {
   return screen.getByRole('button', { name: 'Ban user' })
 }
 
 describe('BanUserDialog', () => {
-  it('sends the trimmed reason, confirms and closes', async () => {
+  it('sends the trimmed reason once confirmed, then closes', async () => {
     let sentBody: unknown
     mock.onPatch(BAN_PATH).reply((config) => {
       sentBody = config.data
@@ -61,12 +65,30 @@ describe('BanUserDialog', () => {
 
     await userEvent.type(screen.getByLabelText(/reason/i), '  Spam ')
     await userEvent.click(submitButton())
+    expect(await screen.findByRole('alertdialog', { name: 'Ban this user?' })).toBeInTheDocument()
+    expect(sentBody).toBeUndefined()
+    await confirmBan()
 
     await waitFor(() => {
       expect(onOpenChange).toHaveBeenCalledWith(false)
     })
     expect(sentBody).toBe(JSON.stringify({ reason: 'Spam' }))
     expect(toast.success).toHaveBeenCalledWith(`${USER.email} has been banned.`, expect.anything())
+  })
+
+  it('goes back to the form with the reason kept when the confirmation is declined', async () => {
+    const onOpenChange = renderDialog()
+    await userEvent.type(screen.getByLabelText(/reason/i), 'Spam')
+    await userEvent.click(submitButton())
+
+    await userEvent.click(await screen.findByRole('button', { name: 'No, go back' }))
+
+    await waitFor(() => {
+      expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
+    })
+    expect(screen.getByLabelText(/reason/i)).toHaveValue('Spam')
+    expect(mock.history.patch).toHaveLength(0)
+    expect(onOpenChange).not.toHaveBeenCalled()
   })
 
   it('keeps the submit button disabled until a reason is entered', async () => {
@@ -101,6 +123,7 @@ describe('BanUserDialog', () => {
 
     await userEvent.type(screen.getByLabelText(/reason/i), 'Spam')
     await userEvent.click(submitButton())
+    await confirmBan()
 
     expect(await screen.findByText(FORBIDDEN_MESSAGE)).toBeInTheDocument()
     expect(onOpenChange).not.toHaveBeenCalled()

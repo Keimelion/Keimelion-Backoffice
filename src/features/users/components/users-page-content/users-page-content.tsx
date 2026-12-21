@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { Ban, LockOpen, Pencil, Plus, Trash2 } from 'lucide-react'
+import { Pencil, Plus, Trash2, UserCheck, UserX } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import {
   ClearFiltersButton,
@@ -158,7 +158,7 @@ export function UsersPageContent(): React.JSX.Element {
                         setBanTarget(user)
                       }}
                     >
-                      <Ban />
+                      <UserX />
                     </IconButton>
                   ) : null}
                   {canUnban(user) && !isSelf ? (
@@ -168,7 +168,7 @@ export function UsersPageContent(): React.JSX.Element {
                         setUnbanTarget(user)
                       }}
                     >
-                      <LockOpen />
+                      <UserCheck />
                     </IconButton>
                   ) : null}
                   {isCurrentUserAdmin ? (

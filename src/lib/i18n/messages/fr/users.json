@@ -70,5 +70,9 @@
   "users.unban_dialog.confirm": "Oui, débannir l'utilisateur",
   "users.unban_dialog.cancel": "Non, maintenir le bannissement",
   "users.mutation.banned_toast": "{email} a été banni.",
-  "users.mutation.unbanned_toast": "{email} a été débanni."
+  "users.mutation.unbanned_toast": "{email} a été débanni.",
+  "users.ban_dialog.title": "Bannir cet utilisateur ?",
+  "users.ban_dialog.description": "{email} perdra immédiatement l'accès à Keimelion.",
+  "users.ban_dialog.confirm": "Oui, bannir l'utilisateur",
+  "users.ban_dialog.cancel": "Non, revenir"
 }
