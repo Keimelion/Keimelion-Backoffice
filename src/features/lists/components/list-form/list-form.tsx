@@ -15,25 +15,39 @@ import {
   FormMessage,
 } from '@/components/ui/form'
 import { Input } from '@/components/ui/input'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
 import { Switch } from '@/components/ui/switch'
 import { Textarea } from '@/components/ui/textarea'
 import {
   MAX_LIST_PERSONAL_NOTE_LENGTH,
   MAX_TAG_NAME_LENGTH,
   MAX_TAGS_PER_RESOURCE,
+  listLanguageSchema,
 } from '@keimelion/sdk/schemas'
+import type { ListLanguageParsed } from '@keimelion/sdk/schemas'
 import {
   editListFormResolverSchema,
-  updateListInputSchema,
-  type UpdateListInput,
+  type EditListFormValues,
 } from '@/features/lists/lists.input-schemas'
 import { TagsPicker } from '@/features/items/components/item-form/tags-picker'
 import { OccasionTypePicker } from '@/features/occasion-types/components/occasion-type-picker'
 import { haveSameUnorderedValues } from '@/lib/have-same-unordered-values'
 import { useTranslate } from '@/lib/i18n/use-translate'
+import type { MessageId } from '@/lib/i18n/messages/en'
 import type { AdminListDetailParsed } from '@keimelion/sdk/schemas'
 
-export type ListFormEditValues = UpdateListInput
+export type ListFormEditValues = EditListFormValues
+
+const LANGUAGE_MESSAGE_IDS: Record<ListLanguageParsed, MessageId> = {
+  fr: 'lists.form.language_option.fr',
+  en: 'lists.form.language_option.en',
+}
 
 interface ListFormProps {
   mode: 'edit'
@@ -51,6 +65,7 @@ function buildDefaultValues(list: AdminListDetailParsed): ListFormEditValues {
     occasionTypeId: list.occasionTypeId,
     personalNote: list.personalNote,
     isInspiration: list.isInspiration,
+    language: list.language,
     tags: list.tags.map((tag) => tag.name),
   }
 }
@@ -61,6 +76,7 @@ function computeHasChanges(list: AdminListDetailParsed, values: ListFormEditValu
   if (values.occasionTypeId !== list.occasionTypeId) return true
   if (values.personalNote !== list.personalNote) return true
   if (values.isInspiration !== list.isInspiration) return true
+  if (values.language !== list.language) return true
   const originalTagNames = list.tags.map((tag) => tag.name)
   const submittedTagNames = values.tags ?? []
   return !haveSameUnorderedValues(originalTagNames, submittedTagNames)
@@ -80,7 +96,7 @@ export function ListForm(props: ListFormProps): React.JSX.Element {
   })
 
   const values = form.watch()
-  const isFormValid = updateListInputSchema.safeParse(values).success
+  const isFormValid = editListFormResolverSchema.safeParse(values).success
   const hasChanges = useMemo(() => computeHasChanges(list, values), [list, values])
   const canSubmit = isFormValid && hasChanges && !isPending
 
@@ -180,28 +196,59 @@ export function ListForm(props: ListFormProps): React.JSX.Element {
           )}
         />
 
-        {canPublishToInspiration ? (
+        <div className="grid grid-cols-1 items-start gap-4 sm:grid-cols-2">
           <FormField
             control={form.control}
-            name="isInspiration"
+            name="language"
             render={({ field }) => (
               <FormItem>
-                <div className="flex flex-row items-center gap-3">
+                <FormLabel>{t('lists.form.language_label')}</FormLabel>
+                <Select
+                  value={field.value ?? ''}
+                  onValueChange={field.onChange}
+                  disabled={isPending}
+                >
                   <FormControl>
-                    <Switch
-                      checked={field.value ?? false}
-                      onCheckedChange={field.onChange}
-                      disabled={isPending}
-                    />
+                    <SelectTrigger>
+                      <SelectValue placeholder={t('lists.form.language_placeholder')} />
+                    </SelectTrigger>
                   </FormControl>
-                  <FormLabel className="mb-0">{t('lists.form.is_inspiration_label')}</FormLabel>
-                </div>
-                <FormDescription>{t('lists.form.is_inspiration_help')}</FormDescription>
+                  <SelectContent>
+                    {listLanguageSchema.options.map((language) => (
+                      <SelectItem key={language} value={language}>
+                        {t(LANGUAGE_MESSAGE_IDS[language])}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
                 <FormMessage />
               </FormItem>
             )}
           />
-        ) : null}
+
+          {canPublishToInspiration ? (
+            <FormField
+              control={form.control}
+              name="isInspiration"
+              render={({ field }) => (
+                <FormItem>
+                  <div className="flex flex-row items-center gap-3">
+                    <FormControl>
+                      <Switch
+                        checked={field.value ?? false}
+                        onCheckedChange={field.onChange}
+                        disabled={isPending}
+                      />
+                    </FormControl>
+                    <FormLabel className="mb-0">{t('lists.form.is_inspiration_label')}</FormLabel>
+                  </div>
+                  <FormDescription>{t('lists.form.is_inspiration_help')}</FormDescription>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+          ) : null}
+        </div>
 
         <FormField
           control={form.control}

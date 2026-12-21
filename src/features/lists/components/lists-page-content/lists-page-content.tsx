@@ -26,7 +26,8 @@ import { ForbiddenState } from '@/components/shared/forbidden-state'
 import { formatDate } from '@/lib/format-date'
 import { useTranslate } from '@/lib/i18n/use-translate'
 import type { TranslateFn } from '@/lib/i18n/use-translate'
-import type { AdminListDetailParsed } from '@keimelion/sdk/schemas'
+import type { AdminListDetailParsed, ListLanguageParsed } from '@keimelion/sdk/schemas'
+import type { MessageId } from '@/lib/i18n/messages/en'
 
 const SEARCH_PARAM = 'search'
 const OCCASION_TYPE_PARAM = 'occasionTypeId'
@@ -34,6 +35,11 @@ const OWNER_PARAM = 'ownerUserId'
 const SORT_PARAM = 'sort'
 const ID_PARAM = 'id'
 const PRICE_DECIMALS = 2
+
+const LANGUAGE_BADGE_MESSAGE_IDS: Record<ListLanguageParsed, MessageId> = {
+  fr: 'lists.table.language_badge.fr',
+  en: 'lists.table.language_badge.en',
+}
 
 const CLEARABLE_PARAMS = [SEARCH_PARAM, OCCASION_TYPE_PARAM, OWNER_PARAM, SORT_PARAM, ID_PARAM]
 
@@ -246,6 +252,11 @@ function buildColumns({
             {list.isInspiration ? (
               <Badge variant="secondary" className="text-xs">
                 {t('lists.table.inspiration_badge')}
+              </Badge>
+            ) : null}
+            {list.isInspiration && list.language !== null ? (
+              <Badge variant="outline" className="text-xs">
+                {t(LANGUAGE_BADGE_MESSAGE_IDS[list.language])}
               </Badge>
             ) : null}
           </span>

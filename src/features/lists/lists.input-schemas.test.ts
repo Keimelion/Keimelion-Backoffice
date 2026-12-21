@@ -57,6 +57,13 @@ describe('updateListInputSchema', () => {
     expect(result.success).toBe(false)
   })
 
+  it('accepts fr and en languages but refuses null', () => {
+    expect(updateListInputSchema.safeParse({ language: 'fr' }).success).toBe(true)
+    expect(updateListInputSchema.safeParse({ language: 'en' }).success).toBe(true)
+    expect(updateListInputSchema.safeParse({ language: null }).success).toBe(false)
+    expect(updateListInputSchema.safeParse({ language: 'de' }).success).toBe(false)
+  })
+
   it('rejects an unknown field (strict)', () => {
     const result = updateListInputSchema.safeParse({ title: 'x', unknown: 'y' })
     expect(result.success).toBe(false)

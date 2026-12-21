@@ -4,6 +4,7 @@ import {
   MAX_LIST_PERSONAL_NOTE_LENGTH,
   MAX_LIST_TITLE_LENGTH,
   MAX_TAGS_PER_RESOURCE,
+  listLanguageSchema,
 } from '@keimelion/sdk/schemas'
 import { translate } from '@/lib/i18n/translate'
 import { basePaginationShape, buildSortValues } from '@/lib/list-query-input-schema'
@@ -67,11 +68,19 @@ const editableListFieldsShape = {
   tags: tagsSchema.optional(),
 }
 
-export const updateListInputSchema = z.strictObject(editableListFieldsShape)
+export const updateListInputSchema = z.strictObject({
+  ...editableListFieldsShape,
+  language: listLanguageSchema.optional(),
+})
 
 export type UpdateListInput = z.infer<typeof updateListInputSchema>
 
-export const editListFormResolverSchema = z.object(editableListFieldsShape)
+export const editListFormResolverSchema = z.object({
+  ...editableListFieldsShape,
+  language: listLanguageSchema.nullable().optional(),
+})
+
+export type EditListFormValues = z.infer<typeof editListFormResolverSchema>
 
 export const listItemsPaginationQuerySchema = z.object({ ...basePaginationShape })
 

@@ -48,6 +48,7 @@ const MOCK_LIST = {
   eventDate: null,
   personalNote: null,
   isInspiration: false,
+  language: null,
   owner: MOCK_OWNER,
   tags: [],
   itemCount: 3,

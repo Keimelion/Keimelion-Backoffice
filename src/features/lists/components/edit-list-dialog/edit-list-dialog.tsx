@@ -25,6 +25,7 @@ const UPDATE_LIST_ISSUE_PATHS = [
   'occasionTypeId',
   'personalNote',
   'isInspiration',
+  'language',
   'tags',
 ] as const
 
@@ -72,6 +73,10 @@ export function EditListDialog({
     const submittedTagNames = values.tags ?? []
     if (!haveSameUnorderedValues(originalTagNames, submittedTagNames)) {
       patch.tags = submittedTagNames
+    }
+    const submittedLanguage = values.language ?? null
+    if (submittedLanguage !== null && submittedLanguage !== list.language) {
+      patch.language = submittedLanguage
     }
 
     mutation.mutate(

@@ -31,7 +31,10 @@ const PUBLISH_LABEL = 'Publish to inspiration'
 const PERSONAL_NOTE_LABEL = 'Personal note'
 const SAVE_BUTTON_NAME = /save changes/i
 
-function buildList(ownerRole: UserRole): AdminListDetailParsed {
+function buildList(
+  ownerRole: UserRole,
+  overrides: Partial<AdminListDetailParsed> = {},
+): AdminListDetailParsed {
   return {
     id: LIST_ID,
     title: 'Birthday wishlist',
@@ -42,6 +45,7 @@ function buildList(ownerRole: UserRole): AdminListDetailParsed {
     eventDate: null,
     personalNote: null,
     isInspiration: false,
+    language: null,
     owner: buildAdminUser({ role: ownerRole }),
     tags: [],
     itemCount: 2,
@@ -49,6 +53,7 @@ function buildList(ownerRole: UserRole): AdminListDetailParsed {
     displayCurrency: 'EUR',
     createdAt: new Date('2024-01-01T00:00:00.000Z'),
     updatedAt: new Date('2024-01-01T00:00:00.000Z'),
+    ...overrides,
   }
 }
 
@@ -95,6 +100,7 @@ describe('EditListDialog — inspiration', () => {
     await waitFor(() => {
       expect(readPatchBody()).toEqual({ isInspiration: true })
     })
+    expect(readPatchBody()).not.toHaveProperty('language')
   })
 
   it.each([
@@ -150,5 +156,69 @@ describe('EditListDialog — personal note', () => {
       await screen.findByText('The personal note must be 240 characters or fewer.'),
     ).toBeInTheDocument()
     expect(screen.getByRole('button', { name: SAVE_BUTTON_NAME })).toBeDisabled()
+  })
+})
+
+describe('EditListDialog — language', () => {
+  const LANGUAGE_LABEL = 'Language'
+
+  it('shows a placeholder when the list has no language', () => {
+    renderDialog(buildList('creator'))
+    expect(screen.getByRole('combobox', { name: LANGUAGE_LABEL })).toHaveTextContent('Not set')
+  })
+
+  it('sends the chosen language', async () => {
+    const list = buildList('creator')
+    mock
+      .onPatch(`/admin/lists/${LIST_ID}`)
+      .reply(HttpStatus.OK, { list: { ...list, language: 'en' } })
+    renderDialog(list)
+
+    await userEvent.click(screen.getByRole('combobox', { name: LANGUAGE_LABEL }))
+    await userEvent.click(await screen.findByRole('option', { name: 'English' }))
+    await userEvent.click(screen.getByRole('button', { name: SAVE_BUTTON_NAME }))
+
+    await waitFor(() => {
+      expect(readPatchBody()).toEqual({ language: 'en' })
+    })
+  })
+
+  it('shows the stored language and offers no empty option', async () => {
+    renderDialog(buildList('creator', { language: 'fr', isInspiration: true }))
+    const select = screen.getByRole('combobox', { name: LANGUAGE_LABEL })
+    expect(select).toHaveTextContent('French')
+
+    await userEvent.click(select)
+
+    const options = await screen.findAllByRole('option')
+    expect(options.map((option) => option.textContent)).toEqual(['French', 'English'])
+  })
+
+  it('does not send an unchanged language with another field', async () => {
+    const list = buildList('creator', { language: 'fr' })
+    mock.onPatch(`/admin/lists/${LIST_ID}`).reply(HttpStatus.OK, { list })
+    renderDialog(list)
+
+    await userEvent.type(screen.getByLabelText(PERSONAL_NOTE_LABEL), 'Hi')
+    await userEvent.click(screen.getByRole('button', { name: SAVE_BUTTON_NAME }))
+
+    await waitFor(() => {
+      expect(readPatchBody()).toEqual({ personalNote: 'Hi' })
+    })
+  })
+
+  it('maps a 422 on the language to the field', async () => {
+    mock.onPatch(`/admin/lists/${LIST_ID}`).reply(HttpStatus.UNPROCESSABLE_ENTITY, {
+      code: ErrorCode.UNPROCESSABLE_ENTITY,
+      message: 'Validation failed',
+      metadata: { issues: [{ path: 'language', message: 'Invalid language.', code: 'custom' }] },
+    })
+    renderDialog(buildList('creator'))
+
+    await userEvent.click(screen.getByRole('combobox', { name: LANGUAGE_LABEL }))
+    await userEvent.click(await screen.findByRole('option', { name: 'French' }))
+    await userEvent.click(screen.getByRole('button', { name: SAVE_BUTTON_NAME }))
+
+    expect(await screen.findByText('Invalid language.')).toBeInTheDocument()
   })
 })

@@ -157,6 +157,7 @@ export const LISTS_LIST_RESPONSE: AdminListsListResponseInput = {
       eventDate: null,
       personalNote: null,
       isInspiration: false,
+      language: null,
       owner: OWNER_USER,
       tags: [],
       itemCount: 3,
