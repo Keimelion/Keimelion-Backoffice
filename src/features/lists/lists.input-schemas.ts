@@ -1,9 +1,11 @@
 import { z } from 'zod'
 import {
   LIST_SORT_FIELDS,
+  MAX_LIST_PERSONAL_NOTE_LENGTH,
   MAX_LIST_TITLE_LENGTH,
   MAX_TAGS_PER_RESOURCE,
 } from '@keimelion/sdk/schemas'
+import { translate } from '@/lib/i18n/translate'
 import { basePaginationShape, buildSortValues } from '@/lib/list-query-input-schema'
 import { resourceTagNameSchema } from '@/features/tags/tags.input-schemas'
 
@@ -43,6 +45,15 @@ const descriptionSchema = z
 
 const occasionTypeIdSchema = z.uuid({ message: OCCASION_TYPE_INVALID_MESSAGE }).nullable()
 
+const personalNoteSchema = z
+  .string()
+  .trim()
+  .max(MAX_LIST_PERSONAL_NOTE_LENGTH, {
+    error: () =>
+      translate('lists.form.personal_note_too_long', { max: MAX_LIST_PERSONAL_NOTE_LENGTH }),
+  })
+  .nullable()
+
 const tagsSchema = z
   .array(resourceTagNameSchema)
   .max(MAX_TAGS_PER_RESOURCE, { message: TAGS_MAX_MESSAGE })
@@ -51,6 +62,8 @@ const editableListFieldsShape = {
   title: titleSchema.optional(),
   description: descriptionSchema.optional(),
   occasionTypeId: occasionTypeIdSchema.optional(),
+  personalNote: personalNoteSchema.optional(),
+  isInspiration: z.boolean().optional(),
   tags: tagsSchema.optional(),
 }
 

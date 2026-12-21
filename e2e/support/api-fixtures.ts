@@ -155,6 +155,8 @@ export const LISTS_LIST_RESPONSE: AdminListsListResponseInput = {
       visibility: 'public',
       occasionTypeId: BIRTHDAY_OCCASION_TYPE_ID,
       eventDate: null,
+      personalNote: null,
+      isInspiration: false,
       owner: OWNER_USER,
       tags: [],
       itemCount: 3,

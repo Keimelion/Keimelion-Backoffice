@@ -5,7 +5,7 @@ import { mockUseQueryResult, renderWithQueryClient } from '@/test/test-utils'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import type * as AuthStorageModule from '@/data-access/_shared/auth-storage'
 import { UserStatuses } from '@keimelion/sdk/enums'
-import type { UserStatus } from '@keimelion/sdk/enums'
+import type { UserRole, UserStatus } from '@keimelion/sdk/enums'
 
 const replaceMock = vi.fn()
 const useSearchParamsMock = vi.fn(() => new URLSearchParams())
@@ -80,7 +80,7 @@ function makeUser(
     username: string | null
     deletedAt: Date | null
     bannedAt: Date | null
-    role: 'admin' | 'moderator' | 'user'
+    role: UserRole
     status: UserStatus
     avatar: AvatarImage | null
     emailVerifiedAt: Date | null
@@ -148,6 +148,28 @@ describe('UsersPageContent', () => {
     )
     renderContent()
     expect(within(firstDataRow()).getByText('Moderator')).toBeInTheDocument()
+  })
+
+  it('renders RoleBadge with correct label for creator', () => {
+    vi.mocked(useUsers).mockReturnValue(
+      mockUseQueryResult<UsersData>({ data: makeUsersData([makeUser({ role: 'creator' })]) }),
+    )
+    renderContent()
+    expect(within(firstDataRow()).getByText('Creator')).toBeInTheDocument()
+  })
+
+  it('filters the users on the creator role', async () => {
+    renderContent()
+    await userEvent.click(screen.getByRole('button', { name: 'Creator' }))
+    expect(replaceMock).toHaveBeenLastCalledWith('?role=creator', { scroll: false })
+  })
+
+  it('passes the creator role kept in the URL to the users query', () => {
+    useSearchParamsMock.mockReturnValue(new URLSearchParams('role=creator'))
+    renderContent()
+    expect(vi.mocked(useUsers)).toHaveBeenLastCalledWith(
+      expect.objectContaining({ role: 'creator' }),
+    )
   })
 
   it.each([
@@ -541,8 +563,13 @@ describe('UsersPageContent', () => {
       renderContent()
     }
 
-    it.each(['admin', 'moderator'] as const)('offers to ban a user to a %s', async (viewerRole) => {
-      renderRow({}, viewerRole)
+    it.each([
+      ['user', 'admin'],
+      ['user', 'moderator'],
+      ['creator', 'admin'],
+      ['creator', 'moderator'],
+    ] as const)('offers to ban a %s account to a %s', async (role, viewerRole) => {
+      renderRow({ role }, viewerRole)
       expect(screen.queryByRole('button', { name: UNBAN_LABEL })).not.toBeInTheDocument()
 
       await userEvent.click(screen.getByRole('button', { name: BAN_LABEL }))

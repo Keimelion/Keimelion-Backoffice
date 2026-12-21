@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { MAX_LIST_PERSONAL_NOTE_LENGTH } from '@keimelion/sdk/schemas'
 import { listListsQuerySchema, updateListInputSchema } from '@/features/lists/lists.input-schemas'
 
 describe('listListsQuerySchema', () => {
@@ -42,6 +43,18 @@ describe('updateListInputSchema', () => {
   it('accepts a partial update', () => {
     const result = updateListInputSchema.safeParse({ title: 'Renamed' })
     expect(result.success).toBe(true)
+  })
+
+  it('accepts a personal note and an inspiration flag', () => {
+    const result = updateListInputSchema.safeParse({ personalNote: 'Hi', isInspiration: true })
+    expect(result.success).toBe(true)
+  })
+
+  it('rejects a personal note longer than the SDK maximum', () => {
+    const result = updateListInputSchema.safeParse({
+      personalNote: 'a'.repeat(MAX_LIST_PERSONAL_NOTE_LENGTH + 1),
+    })
+    expect(result.success).toBe(false)
   })
 
   it('rejects an unknown field (strict)', () => {

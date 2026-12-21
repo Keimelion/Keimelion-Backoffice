@@ -241,7 +241,14 @@ function buildColumns({
       sortable: true,
       cell: (list) => (
         <div className="flex flex-col gap-0.5">
-          <span className="font-medium">{list.title}</span>
+          <span className="flex items-center gap-2 font-medium">
+            {list.title}
+            {list.isInspiration ? (
+              <Badge variant="secondary" className="text-xs">
+                {t('lists.table.inspiration_badge')}
+              </Badge>
+            ) : null}
+          </span>
           <span className="text-xs text-muted-foreground">{list.slug}</span>
         </div>
       ),

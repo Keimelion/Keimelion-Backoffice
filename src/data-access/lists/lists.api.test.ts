@@ -46,6 +46,8 @@ const MOCK_LIST = {
   visibility: 'public' as const,
   occasionTypeId: OCCASION_TYPE_ID,
   eventDate: null,
+  personalNote: null,
+  isInspiration: false,
   owner: MOCK_OWNER,
   tags: [],
   itemCount: 3,

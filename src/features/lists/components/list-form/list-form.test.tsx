@@ -68,6 +68,8 @@ const MOCK_LIST = {
   totalEstimatedPrice: '42.00',
   displayCurrency: 'EUR' as const,
   eventDate: null,
+  personalNote: null,
+  isInspiration: false,
   createdAt: new Date('2024-01-01T00:00:00.000Z'),
   updatedAt: new Date('2024-01-01T00:00:00.000Z'),
 }
@@ -85,6 +87,7 @@ describe('ListForm (edit mode)', () => {
         onSubmit={vi.fn()}
         onDirtyChange={vi.fn()}
         isPending={false}
+        canPublishToInspiration={false}
       />,
     )
     expect(screen.getByDisplayValue('Birthday wishlist')).toBeInTheDocument()
@@ -100,6 +103,7 @@ describe('ListForm (edit mode)', () => {
         onSubmit={vi.fn()}
         onDirtyChange={onDirtyChange}
         isPending={false}
+        canPublishToInspiration={false}
       />,
     )
     expect(onDirtyChange).toHaveBeenLastCalledWith(false)
@@ -117,6 +121,7 @@ describe('ListForm (edit mode)', () => {
         onSubmit={vi.fn()}
         onDirtyChange={vi.fn()}
         isPending={false}
+        canPublishToInspiration={false}
       />,
     )
     expect(screen.getByText('family')).toBeInTheDocument()
@@ -132,6 +137,7 @@ describe('ListForm (edit mode)', () => {
         onSubmit={onSubmit}
         onDirtyChange={vi.fn()}
         isPending={false}
+        canPublishToInspiration={false}
       />,
     )
     const titleInput = screen.getByDisplayValue('Birthday wishlist')
@@ -158,6 +164,7 @@ describe('ListForm (edit mode)', () => {
         onSubmit={onSubmit}
         onDirtyChange={vi.fn()}
         isPending={false}
+        canPublishToInspiration={false}
       />,
     )
     const titleInput = screen.getByDisplayValue('Birthday wishlist')
@@ -178,6 +185,7 @@ describe('ListForm (edit mode)', () => {
         onSubmit={vi.fn()}
         onDirtyChange={vi.fn()}
         isPending={false}
+        canPublishToInspiration={false}
       />,
     )
     expect(screen.getByRole('button', { name: /save changes/i })).toBeDisabled()

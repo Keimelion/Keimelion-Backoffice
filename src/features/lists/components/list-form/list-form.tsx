@@ -15,8 +15,13 @@ import {
   FormMessage,
 } from '@/components/ui/form'
 import { Input } from '@/components/ui/input'
+import { Switch } from '@/components/ui/switch'
 import { Textarea } from '@/components/ui/textarea'
-import { MAX_TAG_NAME_LENGTH, MAX_TAGS_PER_RESOURCE } from '@keimelion/sdk/schemas'
+import {
+  MAX_LIST_PERSONAL_NOTE_LENGTH,
+  MAX_TAG_NAME_LENGTH,
+  MAX_TAGS_PER_RESOURCE,
+} from '@keimelion/sdk/schemas'
 import {
   editListFormResolverSchema,
   updateListInputSchema,
@@ -36,6 +41,7 @@ interface ListFormProps {
   onSubmit: (values: ListFormEditValues, setError: UseFormSetError<ListFormEditValues>) => void
   onDirtyChange: (isDirty: boolean) => void
   isPending: boolean
+  canPublishToInspiration: boolean
 }
 
 function buildDefaultValues(list: AdminListDetailParsed): ListFormEditValues {
@@ -43,6 +49,8 @@ function buildDefaultValues(list: AdminListDetailParsed): ListFormEditValues {
     title: list.title,
     description: list.description,
     occasionTypeId: list.occasionTypeId,
+    personalNote: list.personalNote,
+    isInspiration: list.isInspiration,
     tags: list.tags.map((tag) => tag.name),
   }
 }
@@ -51,13 +59,15 @@ function computeHasChanges(list: AdminListDetailParsed, values: ListFormEditValu
   if (values.title !== list.title) return true
   if (values.description !== list.description) return true
   if (values.occasionTypeId !== list.occasionTypeId) return true
+  if (values.personalNote !== list.personalNote) return true
+  if (values.isInspiration !== list.isInspiration) return true
   const originalTagNames = list.tags.map((tag) => tag.name)
   const submittedTagNames = values.tags ?? []
   return !haveSameUnorderedValues(originalTagNames, submittedTagNames)
 }
 
 export function ListForm(props: ListFormProps): React.JSX.Element {
-  const { list, onDirtyChange, isPending, onSubmit } = props
+  const { list, onDirtyChange, isPending, onSubmit, canPublishToInspiration } = props
   const t = useTranslate()
 
   const defaultValues = useMemo(() => buildDefaultValues(list), [list])
@@ -137,6 +147,61 @@ export function ListForm(props: ListFormProps): React.JSX.Element {
             </FormItem>
           )}
         />
+
+        <FormField
+          control={form.control}
+          name="personalNote"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>{t('lists.form.personal_note_label')}</FormLabel>
+              <FormControl>
+                <Textarea
+                  placeholder={t('lists.form.personal_note_placeholder')}
+                  disabled={isPending}
+                  value={field.value ?? ''}
+                  onChange={(event) => {
+                    const next = event.target.value
+                    field.onChange(next.length > 0 ? next : null)
+                  }}
+                  onBlur={field.onBlur}
+                  name={field.name}
+                  ref={field.ref}
+                  rows={2}
+                />
+              </FormControl>
+              <FormDescription className="text-right">
+                {t('lists.form.personal_note_counter', {
+                  count: field.value?.length ?? 0,
+                  max: MAX_LIST_PERSONAL_NOTE_LENGTH,
+                })}
+              </FormDescription>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+
+        {canPublishToInspiration ? (
+          <FormField
+            control={form.control}
+            name="isInspiration"
+            render={({ field }) => (
+              <FormItem>
+                <div className="flex flex-row items-center gap-3">
+                  <FormControl>
+                    <Switch
+                      checked={field.value ?? false}
+                      onCheckedChange={field.onChange}
+                      disabled={isPending}
+                    />
+                  </FormControl>
+                  <FormLabel className="mb-0">{t('lists.form.is_inspiration_label')}</FormLabel>
+                </div>
+                <FormDescription>{t('lists.form.is_inspiration_help')}</FormDescription>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+        ) : null}
 
         <FormField
           control={form.control}

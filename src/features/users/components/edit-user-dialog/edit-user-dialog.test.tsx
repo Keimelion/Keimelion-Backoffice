@@ -41,4 +41,76 @@ describe('EditUserDialog', () => {
       expect(screen.getByText(INVALID_OPERATION_MESSAGE)).toBeInTheDocument()
     })
   })
+
+  it('asks for confirmation before demoting a creator and saves once confirmed', async () => {
+    mock.onPatch(`/admin/users/${USER_ID}`).reply(HttpStatus.OK, {
+      user: buildAdminUser({ role: 'user', status: 'active' }),
+    })
+    renderWithQueryClient(
+      <EditUserDialog
+        open
+        onOpenChange={vi.fn()}
+        user={buildAdminUser({ role: 'creator', status: 'active' })}
+      />,
+    )
+
+    await userEvent.click(screen.getByRole('combobox'))
+    await userEvent.click(await screen.findByRole('option', { name: 'User' }))
+    await userEvent.click(screen.getByRole('button', { name: /save/i }))
+
+    expect(
+      await screen.findByRole('alertdialog', { name: 'Remove the creator role?' }),
+    ).toBeInTheDocument()
+    expect(mock.history.patch).toHaveLength(0)
+
+    await userEvent.click(screen.getByRole('button', { name: 'Yes, change the role' }))
+
+    await waitFor(() => {
+      expect(mock.history.patch).toHaveLength(1)
+    })
+    expect(JSON.parse(mock.history.patch[0]?.data as string)).toEqual({ role: 'user' })
+  })
+
+  it('cancels a creator demotion without calling the API', async () => {
+    renderWithQueryClient(
+      <EditUserDialog
+        open
+        onOpenChange={vi.fn()}
+        user={buildAdminUser({ role: 'creator', status: 'active' })}
+      />,
+    )
+
+    await userEvent.click(screen.getByRole('combobox'))
+    await userEvent.click(await screen.findByRole('option', { name: 'Moderator' }))
+    await userEvent.click(screen.getByRole('button', { name: /save/i }))
+    await userEvent.click(await screen.findByRole('button', { name: 'No, keep creator' }))
+
+    await waitFor(() => {
+      expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
+    })
+    expect(mock.history.patch).toHaveLength(0)
+  })
+
+  it('promotes a user to creator without confirmation', async () => {
+    mock.onPatch(`/admin/users/${USER_ID}`).reply(HttpStatus.OK, {
+      user: buildAdminUser({ role: 'creator', status: 'active' }),
+    })
+    renderWithQueryClient(
+      <EditUserDialog
+        open
+        onOpenChange={vi.fn()}
+        user={buildAdminUser({ role: 'user', status: 'active' })}
+      />,
+    )
+
+    await userEvent.click(screen.getByRole('combobox'))
+    await userEvent.click(await screen.findByRole('option', { name: 'Creator' }))
+    await userEvent.click(screen.getByRole('button', { name: /save/i }))
+
+    await waitFor(() => {
+      expect(mock.history.patch).toHaveLength(1)
+    })
+    expect(JSON.parse(mock.history.patch[0]?.data as string)).toEqual({ role: 'creator' })
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
+  })
 })
