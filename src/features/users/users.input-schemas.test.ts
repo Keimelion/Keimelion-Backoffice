@@ -31,12 +31,12 @@ describe('createAdminUserInputSchema', () => {
     expect(result.success).toBe(false)
   })
 
-  it('rejects the user role: only staff accounts are created from the backoffice', () => {
+  it('accepts the user role', () => {
     const result = createAdminUserInputSchema.safeParse({
       email: 'new@keimelion.app',
       role: 'user',
     })
-    expect(result.success).toBe(false)
+    expect(result.success).toBe(true)
   })
 
   it('fails for an invalid role', () => {

@@ -83,6 +83,7 @@ function makeUser(
     role: 'admin' | 'moderator' | 'user'
     status: UserStatus
     avatar: AvatarImage | null
+    emailVerifiedAt: Date | null
   }> = {},
 ) {
   return {
@@ -101,7 +102,10 @@ function makeUser(
     emailPreferences: { news: false, giftReserved: false },
     locale: 'en' as const,
     defaultCurrency: 'EUR' as const,
-    emailVerifiedAt: null,
+    emailVerifiedAt:
+      overrides.emailVerifiedAt === undefined
+        ? new Date('2024-01-01T00:00:00.000Z')
+        : overrides.emailVerifiedAt,
     emailVerificationDeadlineAt: null,
     lastActiveAt: null,
     createdAt: new Date('2024-01-01T00:00:00.000Z'),
@@ -481,6 +485,40 @@ describe('UsersPageContent', () => {
     it('does not render the action for a moderator viewer', () => {
       renderWithStatus(UserStatuses.INVITED, 'moderator')
       expect(screen.queryByRole('button', { name: RESEND_LABEL })).not.toBeInTheDocument()
+    })
+  })
+
+  describe('verify email action', () => {
+    const VERIFY_LABEL = 'Mark the email of user@keimelion.app as verified'
+
+    function renderWithVerification(
+      emailVerifiedAt: Date | null,
+      role: 'admin' | 'moderator',
+    ): void {
+      vi.mocked(useCurrentUserRole).mockReturnValue(role)
+      vi.mocked(useUsers).mockReturnValue(
+        mockUseQueryResult<UsersData>({
+          data: makeUsersData([
+            makeUser({ status: UserStatuses.UNVERIFIED, emailVerifiedAt, username: null }),
+          ]),
+        }),
+      )
+      renderContent()
+    }
+
+    it('renders the action on an unverified row for an admin', () => {
+      renderWithVerification(null, 'admin')
+      expect(within(firstDataRow()).getByRole('button', { name: VERIFY_LABEL })).toBeEnabled()
+    })
+
+    it('does not render the action once the email is verified', () => {
+      renderWithVerification(new Date('2024-01-02T00:00:00.000Z'), 'admin')
+      expect(screen.queryByRole('button', { name: VERIFY_LABEL })).not.toBeInTheDocument()
+    })
+
+    it('does not render the action for a moderator viewer', () => {
+      renderWithVerification(null, 'moderator')
+      expect(screen.queryByRole('button', { name: VERIFY_LABEL })).not.toBeInTheDocument()
     })
   })
 })

@@ -4,7 +4,7 @@ import { useEffect } from 'react'
 import { useForm } from 'react-hook-form'
 import type { Resolver, UseFormSetError } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { STAFF_ROLE_VALUES, USER_ROLE_VALUES, UserRoles } from '@keimelion/sdk/enums'
+import { USER_ROLE_VALUES, UserRoles } from '@keimelion/sdk/enums'
 import type { UserRole } from '@keimelion/sdk/enums'
 import { UserAvatar } from '@/components/shared/user-avatar'
 import { Button } from '@/components/ui/button'
@@ -36,7 +36,7 @@ import { useTranslate } from '@/lib/i18n/use-translate'
 import { RoleBadge } from '@/features/users/components/role-badge'
 import type { AdminUserDetailParsed } from '@keimelion/sdk/schemas'
 
-const DEFAULT_STAFF_ROLE = UserRoles.MODERATOR
+const DEFAULT_CREATE_ROLE = UserRoles.USER
 
 export type UserFormCreateValues = CreateAdminUserInput
 export type UserFormEditValues = UpdateAdminUserInput
@@ -71,15 +71,13 @@ function buildDefaultValues(props: UserFormProps): UserFormValues {
       role: props.user.role,
     }
   }
-  return { email: '', username: null, role: DEFAULT_STAFF_ROLE }
+  return { email: '', username: null, role: DEFAULT_CREATE_ROLE }
 }
 
 export function UserForm(props: UserFormProps): React.JSX.Element {
   const { mode, onDirtyChange, isPending } = props
   const t = useTranslate()
   const isEdit = mode === 'edit'
-
-  const roleOptions = isEdit ? USER_ROLE_VALUES : STAFF_ROLE_VALUES
 
   const form = useForm<UserFormValues>({
     resolver: (isEdit
@@ -197,7 +195,7 @@ export function UserForm(props: UserFormProps): React.JSX.Element {
                   </SelectTrigger>
                 </FormControl>
                 <SelectContent>
-                  {roleOptions.map((role) => (
+                  {USER_ROLE_VALUES.map((role) => (
                     <SelectItem key={role} value={role}>
                       <RoleBadge role={role} />
                     </SelectItem>

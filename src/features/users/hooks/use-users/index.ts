@@ -1,8 +1,9 @@
 export {
   useCreateAdminUser,
   useDeleteAdminUser,
-  useResendStaffInvitation,
+  useResendInvitation,
   useUpdateAdminUser,
   useUsers,
+  useVerifyAdminUserEmail,
   buildUsersListKey,
 } from './use-users'

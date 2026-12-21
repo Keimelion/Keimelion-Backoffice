@@ -23,6 +23,7 @@ import { RoleBadge } from '@/features/users/components/role-badge'
 import { ROLE_PARAM, RoleFilter } from '@/features/users/components/role-filter'
 import { UserStatusBadge } from '@/features/users/components/user-status-badge'
 import { ResendInvitationButton } from '@/features/users/components/resend-invitation-button'
+import { VerifyEmailButton } from '@/features/users/components/verify-email-button'
 import { CreateUserDialog } from '@/features/users/components/create-user-dialog'
 import { EditUserDialog } from '@/features/users/components/edit-user-dialog'
 import { DeleteUserDialog } from '@/features/users/components/delete-user-dialog'
@@ -140,6 +141,7 @@ export function UsersPageContent(): React.JSX.Element {
                   {user.status === UserStatuses.INVITED ? (
                     <ResendInvitationButton user={user} />
                   ) : null}
+                  {user.emailVerifiedAt === null ? <VerifyEmailButton user={user} /> : null}
                   <IconButton
                     label={
                       isSelf

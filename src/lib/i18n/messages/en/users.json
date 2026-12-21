@@ -28,7 +28,7 @@
   "users.form.username_placeholder": "username",
   "users.form.username_help": "Optional. 3–30 characters.",
   "users.form.role_label": "Role",
-  "users.form.role_help_create": "The staff role granted to this account. Regular users sign up from the app.",
+  "users.form.role_help_create": "The role granted to this account. The user receives an email to set their password.",
   "users.form.role_change_warning": "Changing this user's role will sign them out of all sessions.",
   "users.form.invitation_note": "The user will receive an email to set their password.",
   "users.form.submit_create": "Create",
@@ -51,5 +51,7 @@
   "users.status.invited": "Invited",
   "users.status.pending_deletion": "Pending deletion",
   "users.actions.resend_invitation": "Resend invitation to {name}",
-  "users.mutation.invitation_resent_toast": "Invitation email resent to {email}."
+  "users.mutation.invitation_resent_toast": "Invitation email resent to {email}.",
+  "users.actions.verify_email": "Mark the email of {name} as verified",
+  "users.mutation.email_verified_toast": "Email {email} marked as verified."
 }

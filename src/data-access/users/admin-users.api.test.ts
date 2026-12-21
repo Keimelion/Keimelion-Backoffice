@@ -1,7 +1,12 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { createApiMock, type ApiMock } from '@/test/api-mock'
 import { HttpStatus } from '@keimelion/sdk/enums'
-import { buildStatusFilter, listUsers, resendStaffInvitation } from './admin-users.api'
+import {
+  buildStatusFilter,
+  listUsers,
+  resendInvitation,
+  verifyAdminUserEmail,
+} from './admin-users.api'
 
 describe('listUsers', () => {
   let mock: ApiMock
@@ -104,16 +109,36 @@ describe('listUsers status filter', () => {
   })
 })
 
-describe('resendStaffInvitation', () => {
+describe('resendInvitation', () => {
   it('posts to the resend-invitation endpoint and returns the user', async () => {
     const mock = createApiMock()
     mock
       .onPost('/admin/users/0b6f3c1e-1c1f-4f4e-9a55-3c5f0d7a2b11/resend-invitation')
       .reply(HttpStatus.OK, { user: INVITED_USER_WIRE })
 
-    const user = await resendStaffInvitation('0b6f3c1e-1c1f-4f4e-9a55-3c5f0d7a2b11')
+    const user = await resendInvitation('0b6f3c1e-1c1f-4f4e-9a55-3c5f0d7a2b11')
 
     expect(user.status).toBe('invited')
+    expect(mock.history.post).toHaveLength(1)
+  })
+})
+
+describe('verifyAdminUserEmail', () => {
+  it('posts to the verify-email endpoint and returns the user', async () => {
+    const mock = createApiMock()
+    mock
+      .onPost('/admin/users/0b6f3c1e-1c1f-4f4e-9a55-3c5f0d7a2b11/verify-email')
+      .reply(HttpStatus.OK, {
+        user: {
+          ...INVITED_USER_WIRE,
+          emailVerifiedAt: '2024-02-01T00:00:00.000Z',
+          status: 'active',
+        },
+      })
+
+    const user = await verifyAdminUserEmail('0b6f3c1e-1c1f-4f4e-9a55-3c5f0d7a2b11')
+
+    expect(user.emailVerifiedAt).toEqual(new Date('2024-02-01T00:00:00.000Z'))
     expect(mock.history.post).toHaveLength(1)
   })
 })
