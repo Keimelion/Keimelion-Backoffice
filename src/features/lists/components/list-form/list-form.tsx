@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useMemo } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 import { useForm } from 'react-hook-form'
 import type { UseFormSetError } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
@@ -43,6 +43,8 @@ import type { MessageId } from '@/lib/i18n/messages/en'
 import type { AdminListDetailParsed } from '@keimelion/sdk/schemas'
 
 export type ListFormEditValues = EditListFormValues
+
+const INSPIRATION_SECTION_TITLE_ID = 'list-form-inspiration-section-title'
 
 const LANGUAGE_MESSAGE_IDS: Record<ListLanguageParsed, MessageId> = {
   fr: 'lists.form.language_option.fr',
@@ -104,6 +106,14 @@ export function ListForm(props: ListFormProps): React.JSX.Element {
     onDirtyChange(hasChanges)
   }, [hasChanges, onDirtyChange])
 
+  const inspirationSectionRef = useRef<HTMLElement>(null)
+  const inspirationErrorMessage = form.formState.errors.isInspiration?.message ?? null
+
+  useEffect(() => {
+    if (inspirationErrorMessage === null) return
+    inspirationSectionRef.current?.scrollIntoView({ block: 'nearest' })
+  }, [inspirationErrorMessage])
+
   return (
     <Form {...form}>
       <form
@@ -115,6 +125,77 @@ export function ListForm(props: ListFormProps): React.JSX.Element {
         }}
         noValidate
       >
+        {canPublishToInspiration ? (
+          <section
+            ref={inspirationSectionRef}
+            aria-labelledby={INSPIRATION_SECTION_TITLE_ID}
+            className="flex flex-col gap-3 rounded-md border border-border bg-muted/20 p-4"
+          >
+            <header className="flex flex-col gap-1">
+              <h3
+                id={INSPIRATION_SECTION_TITLE_ID}
+                className="text-sm font-semibold text-foreground"
+              >
+                {t('lists.form.inspiration_section.title')}
+              </h3>
+              <p className="text-xs text-muted-foreground">
+                {t('lists.form.inspiration_section.description')}
+              </p>
+            </header>
+            <div className="grid grid-cols-1 items-start gap-4 sm:grid-cols-2">
+              <FormField
+                control={form.control}
+                name="isInspiration"
+                render={({ field }) => (
+                  <FormItem>
+                    <div className="flex flex-row items-center gap-3">
+                      <FormControl>
+                        <Switch
+                          checked={field.value ?? false}
+                          onCheckedChange={field.onChange}
+                          disabled={isPending}
+                        />
+                      </FormControl>
+                      <FormLabel className="mb-0">{t('lists.form.is_inspiration_label')}</FormLabel>
+                    </div>
+                    <FormDescription>{t('lists.form.is_inspiration_help')}</FormDescription>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="language"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>{t('lists.form.language_label')}</FormLabel>
+                    <Select
+                      value={field.value ?? ''}
+                      onValueChange={field.onChange}
+                      disabled={isPending}
+                    >
+                      <FormControl>
+                        <SelectTrigger>
+                          <SelectValue placeholder={t('lists.form.language_placeholder')} />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        {listLanguageSchema.options.map((language) => (
+                          <SelectItem key={language} value={language}>
+                            {t(LANGUAGE_MESSAGE_IDS[language])}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
+          </section>
+        ) : null}
+
         <FormField
           control={form.control}
           name="title"
@@ -195,60 +276,6 @@ export function ListForm(props: ListFormProps): React.JSX.Element {
             </FormItem>
           )}
         />
-
-        <div className="grid grid-cols-1 items-start gap-4 sm:grid-cols-2">
-          <FormField
-            control={form.control}
-            name="language"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>{t('lists.form.language_label')}</FormLabel>
-                <Select
-                  value={field.value ?? ''}
-                  onValueChange={field.onChange}
-                  disabled={isPending}
-                >
-                  <FormControl>
-                    <SelectTrigger>
-                      <SelectValue placeholder={t('lists.form.language_placeholder')} />
-                    </SelectTrigger>
-                  </FormControl>
-                  <SelectContent>
-                    {listLanguageSchema.options.map((language) => (
-                      <SelectItem key={language} value={language}>
-                        {t(LANGUAGE_MESSAGE_IDS[language])}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-
-          {canPublishToInspiration ? (
-            <FormField
-              control={form.control}
-              name="isInspiration"
-              render={({ field }) => (
-                <FormItem>
-                  <div className="flex flex-row items-center gap-3">
-                    <FormControl>
-                      <Switch
-                        checked={field.value ?? false}
-                        onCheckedChange={field.onChange}
-                        disabled={isPending}
-                      />
-                    </FormControl>
-                    <FormLabel className="mb-0">{t('lists.form.is_inspiration_label')}</FormLabel>
-                  </div>
-                  <FormDescription>{t('lists.form.is_inspiration_help')}</FormDescription>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-          ) : null}
-        </div>
 
         <FormField
           control={form.control}

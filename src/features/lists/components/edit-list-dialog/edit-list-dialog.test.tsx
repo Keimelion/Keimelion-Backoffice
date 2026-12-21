@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ErrorCode, HttpStatus } from '@keimelion/sdk/enums'
@@ -28,6 +28,7 @@ vi.mock('@/features/occasion-types/hooks/use-occasion-types', () => ({
 
 const LIST_ID = '11111111-1111-4111-8111-111111111111'
 const PUBLISH_LABEL = 'Publish to inspiration'
+const INSPIRATION_SECTION_NAME = 'Inspiration'
 const PERSONAL_NOTE_LABEL = 'Personal note'
 const SAVE_BUTTON_NAME = /save changes/i
 
@@ -82,9 +83,24 @@ afterEach(() => {
 })
 
 describe('EditListDialog — inspiration', () => {
-  it('hides the publish toggle when the owner is not a creator', () => {
+  it('hides the inspiration box, toggle and language when the owner is not a creator', () => {
     renderDialog(buildList('user'))
+    expect(screen.queryByRole('region', { name: INSPIRATION_SECTION_NAME })).not.toBeInTheDocument()
     expect(screen.queryByRole('switch', { name: PUBLISH_LABEL })).not.toBeInTheDocument()
+    expect(screen.queryByRole('combobox', { name: 'Language' })).not.toBeInTheDocument()
+    expect(screen.getByLabelText(PERSONAL_NOTE_LABEL)).toBeInTheDocument()
+  })
+
+  it('groups the toggle and the language in an inspiration box at the top for a creator', () => {
+    renderDialog(buildList('creator'))
+    const section = screen.getByRole('region', { name: INSPIRATION_SECTION_NAME })
+    expect(within(section).getByRole('switch', { name: PUBLISH_LABEL })).toBeInTheDocument()
+    expect(within(section).getByRole('combobox', { name: 'Language' })).toBeInTheDocument()
+    expect(within(section).queryByLabelText(PERSONAL_NOTE_LABEL)).not.toBeInTheDocument()
+    const titleInput = screen.getByDisplayValue('Birthday wishlist')
+    expect(
+      section.compareDocumentPosition(titleInput) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy()
   })
 
   it('publishes a creator list to inspiration', async () => {
@@ -107,7 +123,7 @@ describe('EditListDialog — inspiration', () => {
     [
       ErrorCode.INSPIRATION_LIST_HAS_RESERVATIONS,
       HttpStatus.CONFLICT,
-      'This list has reservations: an inspiration list cannot be reserved. Remove them first.',
+      'This list has reservations, so it cannot be published to inspiration.',
     ],
     [
       ErrorCode.INSPIRATION_CREATOR_ONLY,
