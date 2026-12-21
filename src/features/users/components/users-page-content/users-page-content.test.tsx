@@ -521,4 +521,59 @@ describe('UsersPageContent', () => {
       expect(screen.queryByRole('button', { name: VERIFY_LABEL })).not.toBeInTheDocument()
     })
   })
+
+  describe('ban and unban actions', () => {
+    const BAN_LABEL = 'Ban user@keimelion.app'
+    const UNBAN_LABEL = 'Unban user@keimelion.app'
+    const BANNED_AT = new Date('2026-12-01T00:00:00.000Z')
+    const DELETED_AT = new Date('2026-12-02T00:00:00.000Z')
+
+    function renderRow(
+      overrides: Parameters<typeof makeUser>[0],
+      viewerRole: 'admin' | 'moderator',
+    ): void {
+      vi.mocked(useCurrentUserRole).mockReturnValue(viewerRole)
+      vi.mocked(useUsers).mockReturnValue(
+        mockUseQueryResult<UsersData>({
+          data: makeUsersData([makeUser({ username: null, ...overrides })]),
+        }),
+      )
+      renderContent()
+    }
+
+    it.each(['admin', 'moderator'] as const)('offers to ban a user to a %s', async (viewerRole) => {
+      renderRow({}, viewerRole)
+      expect(screen.queryByRole('button', { name: UNBAN_LABEL })).not.toBeInTheDocument()
+
+      await userEvent.click(screen.getByRole('button', { name: BAN_LABEL }))
+
+      expect(await screen.findByRole('dialog', { name: 'Ban user' })).toBeInTheDocument()
+    })
+
+    it.each(['admin', 'moderator'] as const)(
+      'offers to unban a banned user to a %s',
+      async (viewerRole) => {
+        renderRow({ bannedAt: BANNED_AT, status: UserStatuses.BANNED }, viewerRole)
+        expect(screen.queryByRole('button', { name: BAN_LABEL })).not.toBeInTheDocument()
+
+        await userEvent.click(screen.getByRole('button', { name: UNBAN_LABEL }))
+
+        expect(await screen.findByRole('alertdialog', { name: 'Unban user' })).toBeInTheDocument()
+      },
+    )
+
+    it.each(['admin', 'moderator'] as const)('does not offer to ban a %s account', (role) => {
+      renderRow({ role }, 'admin')
+      expect(screen.queryByRole('button', { name: BAN_LABEL })).not.toBeInTheDocument()
+    })
+
+    it.each([
+      ['active', null],
+      ['banned', BANNED_AT],
+    ])('offers neither action on a deleted account that was %s', (_case, bannedAt) => {
+      renderRow({ bannedAt, deletedAt: DELETED_AT, status: UserStatuses.PENDING_DELETION }, 'admin')
+      expect(screen.queryByRole('button', { name: BAN_LABEL })).not.toBeInTheDocument()
+      expect(screen.queryByRole('button', { name: UNBAN_LABEL })).not.toBeInTheDocument()
+    })
+  })
 })

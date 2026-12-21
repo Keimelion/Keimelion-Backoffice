@@ -1,6 +1,11 @@
 import { z } from 'zod'
 import { USER_ROLE_VALUES, USER_STATUS_VALUES } from '@keimelion/sdk/enums'
-import { ADMIN_USERS_SORT_FIELDS, adminUsersCreateRequestSchema } from '@keimelion/sdk/schemas'
+import {
+  ADMIN_USERS_SORT_FIELDS,
+  BAN_REASON_MAX_LENGTH,
+  adminUsersCreateRequestSchema,
+} from '@keimelion/sdk/schemas'
+import { translate } from '@/lib/i18n/translate'
 import { basePaginationShape, buildSortValues } from '@/lib/list-query-input-schema'
 import { MULTI_VALUE_SEPARATOR } from '@/lib/url-params'
 
@@ -36,3 +41,15 @@ export type UpdateAdminUserInput = z.infer<typeof updateAdminUserInputSchema>
 export const editUserFormResolverSchema = z.object({
   role: z.enum(USER_ROLE_VALUES),
 })
+
+export const banUserFormSchema = z.object({
+  reason: z
+    .string()
+    .trim()
+    .min(1, { error: () => translate('users.ban.reason_required') })
+    .max(BAN_REASON_MAX_LENGTH, {
+      error: () => translate('users.ban.reason_too_long', { max: BAN_REASON_MAX_LENGTH }),
+    }),
+})
+
+export type BanUserFormValues = z.infer<typeof banUserFormSchema>
