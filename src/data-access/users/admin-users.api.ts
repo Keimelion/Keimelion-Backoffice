@@ -1,6 +1,7 @@
 import type { UserRole, UserStatus } from '@keimelion/sdk/enums'
 import type {
   AdminUserDetailParsed,
+  AdminUsersBanRequestInput,
   AdminUsersCreateRequestInput,
   AdminUsersListFilters,
   AdminUsersListResponseParsed,
@@ -70,5 +71,18 @@ export async function resendInvitation(id: string): Promise<AdminUserDetailParse
 
 export async function verifyAdminUserEmail(id: string): Promise<AdminUserDetailParsed> {
   const { user } = await apiClient.admin.users.verifyEmail(id)
+  return user
+}
+
+export async function banAdminUser(
+  id: string,
+  input: AdminUsersBanRequestInput,
+): Promise<AdminUserDetailParsed> {
+  const { user } = await apiClient.admin.users.ban(id, input)
+  return user
+}
+
+export async function unbanAdminUser(id: string): Promise<AdminUserDetailParsed> {
+  const { user } = await apiClient.admin.users.unban(id)
   return user
 }

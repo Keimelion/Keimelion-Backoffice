@@ -53,5 +53,22 @@
   "users.actions.resend_invitation": "Renvoyer l'invitation à {name}",
   "users.mutation.invitation_resent_toast": "E-mail d'invitation renvoyé à {email}.",
   "users.actions.verify_email": "Marquer l'e-mail de {name} comme vérifié",
-  "users.mutation.email_verified_toast": "E-mail {email} marqué comme vérifié."
+  "users.mutation.email_verified_toast": "E-mail {email} marqué comme vérifié.",
+  "users.actions.ban": "Bannir {name}",
+  "users.actions.unban": "Débannir {name}",
+  "users.ban.dialog_title": "Bannir l'utilisateur",
+  "users.ban.description": "{email} ne pourra plus se connecter ni utiliser Keimelion. Vous pouvez lever le bannissement à tout moment.",
+  "users.ban.reason_label": "Raison",
+  "users.ban.reason_placeholder": "Pourquoi ce compte est-il banni ?",
+  "users.ban.reason_help": "Visible uniquement par l'équipe Keimelion.",
+  "users.ban.reason_required": "Indiquez une raison.",
+  "users.ban.reason_too_long": "La raison doit contenir {max} caractères maximum.",
+  "users.ban.submit": "Bannir l'utilisateur",
+  "users.ban.submit_pending": "Bannissement…",
+  "users.unban_dialog.title": "Débannir l'utilisateur",
+  "users.unban_dialog.description": "{email} pourra de nouveau se connecter. Raison du bannissement : {reason}",
+  "users.unban_dialog.confirm": "Oui, débannir l'utilisateur",
+  "users.unban_dialog.cancel": "Non, maintenir le bannissement",
+  "users.mutation.banned_toast": "{email} a été banni.",
+  "users.mutation.unbanned_toast": "{email} a été débanni."
 }

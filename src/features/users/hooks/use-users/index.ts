@@ -1,7 +1,9 @@
 export {
+  useBanAdminUser,
   useCreateAdminUser,
   useDeleteAdminUser,
   useResendInvitation,
+  useUnbanAdminUser,
   useUpdateAdminUser,
   useUsers,
   useVerifyAdminUserEmail,

@@ -53,5 +53,22 @@
   "users.actions.resend_invitation": "Resend invitation to {name}",
   "users.mutation.invitation_resent_toast": "Invitation email resent to {email}.",
   "users.actions.verify_email": "Mark the email of {name} as verified",
-  "users.mutation.email_verified_toast": "Email {email} marked as verified."
+  "users.mutation.email_verified_toast": "Email {email} marked as verified.",
+  "users.actions.ban": "Ban {name}",
+  "users.actions.unban": "Unban {name}",
+  "users.ban.dialog_title": "Ban user",
+  "users.ban.description": "{email} will no longer be able to sign in or use Keimelion. You can lift the ban at any time.",
+  "users.ban.reason_label": "Reason",
+  "users.ban.reason_placeholder": "Why is this account banned?",
+  "users.ban.reason_help": "Visible to the Keimelion team only.",
+  "users.ban.reason_required": "Enter a reason.",
+  "users.ban.reason_too_long": "The reason must be {max} characters or fewer.",
+  "users.ban.submit": "Ban user",
+  "users.ban.submit_pending": "Banning…",
+  "users.unban_dialog.title": "Unban user",
+  "users.unban_dialog.description": "{email} will be able to sign in again. Reason for the ban: {reason}",
+  "users.unban_dialog.confirm": "Yes, unban user",
+  "users.unban_dialog.cancel": "No, keep the ban",
+  "users.mutation.banned_toast": "{email} has been banned.",
+  "users.mutation.unbanned_toast": "{email} has been unbanned."
 }

@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { Pencil, Plus, Trash2 } from 'lucide-react'
+import { Ban, LockOpen, Pencil, Plus, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import {
   ClearFiltersButton,
@@ -13,7 +13,7 @@ import type { DataTableColumn, FilterDefinition } from '@/components/shared/data
 import { IconButton } from '@/components/shared/icon-button'
 import { useListSearchParams } from '@/components/shared/use-list-search-params'
 import { UserAvatar } from '@/components/shared/user-avatar'
-import { getStoredUser, isAdmin } from '@/data-access/_shared/auth-storage'
+import { getStoredUser, isAdmin, isAllowedBackofficeRole } from '@/data-access/_shared/auth-storage'
 import { listUsersQuerySchema } from '@/features/users/users.input-schemas'
 import { formatDate } from '@/lib/format-date'
 import { useTranslate } from '@/lib/i18n/use-translate'
@@ -24,10 +24,12 @@ import { ROLE_PARAM, RoleFilter } from '@/features/users/components/role-filter'
 import { UserStatusBadge } from '@/features/users/components/user-status-badge'
 import { ResendInvitationButton } from '@/features/users/components/resend-invitation-button'
 import { VerifyEmailButton } from '@/features/users/components/verify-email-button'
+import { BanUserDialog } from '@/features/users/components/ban-user-dialog'
+import { UnbanUserDialog } from '@/features/users/components/unban-user-dialog'
 import { CreateUserDialog } from '@/features/users/components/create-user-dialog'
 import { EditUserDialog } from '@/features/users/components/edit-user-dialog'
 import { DeleteUserDialog } from '@/features/users/components/delete-user-dialog'
-import { USER_STATUS_VALUES, UserStatuses } from '@keimelion/sdk/enums'
+import { USER_STATUS_VALUES, UserRoles, UserStatuses } from '@keimelion/sdk/enums'
 import type { AdminUserDetailParsed } from '@keimelion/sdk/schemas'
 
 const STATUS_PARAM = 'status'
@@ -37,11 +39,15 @@ export function UsersPageContent(): React.JSX.Element {
   const filters = useListSearchParams(listUsersQuerySchema)
   const currentRole = useCurrentUserRole()
   const isCurrentUserAdmin = currentRole !== null && isAdmin(currentRole)
+  const isCurrentUserStaff = currentRole !== null && isAllowedBackofficeRole(currentRole)
   const currentUserId = getStoredUser()?.id ?? null
 
   const [isCreateOpen, setIsCreateOpen] = useState<boolean>(false)
   const [editTarget, setEditTarget] = useState<AdminUserDetailParsed | null>(null)
   const [deleteTarget, setDeleteTarget] = useState<AdminUserDetailParsed | null>(null)
+
+  const [banTarget, setBanTarget] = useState<AdminUserDetailParsed | null>(null)
+  const [unbanTarget, setUnbanTarget] = useState<AdminUserDetailParsed | null>(null)
 
   const usersQuery = useUsers({
     page: filters.page,
@@ -127,48 +133,75 @@ export function UsersPageContent(): React.JSX.Element {
       sortable: true,
       cell: (user) => (user.lastActiveAt !== null ? formatDate(user.lastActiveAt) : '—'),
     },
-    ...(isCurrentUserAdmin
+    ...(isCurrentUserStaff
       ? [
           {
             key: 'actions',
             header: t('users.table.column.actions'),
-            className: 'w-36 text-right',
+            className: 'w-44 text-right',
             cell: (user: AdminUserDetailParsed) => {
               const identifier = user.username ?? user.email
               const isSelf = user.id === currentUserId
               return (
-                <div className="flex justify-end gap-1">
-                  {user.status === UserStatuses.INVITED ? (
+                <div className="flex justify-end gap-0.5">
+                  {isCurrentUserAdmin && user.status === UserStatuses.INVITED ? (
                     <ResendInvitationButton user={user} />
                   ) : null}
-                  {user.emailVerifiedAt === null ? <VerifyEmailButton user={user} /> : null}
-                  <IconButton
-                    label={
-                      isSelf
-                        ? t('users.actions.edit_own_tooltip')
-                        : t('common.actions.update', { name: identifier })
-                    }
-                    disabled={isSelf}
-                    onClick={() => {
-                      setEditTarget(user)
-                    }}
-                  >
-                    <Pencil />
-                  </IconButton>
-                  <IconButton
-                    label={
-                      isSelf
-                        ? t('users.actions.delete_own_tooltip')
-                        : t('common.actions.delete', { name: identifier })
-                    }
-                    tone="destructive"
-                    disabled={isSelf}
-                    onClick={() => {
-                      setDeleteTarget(user)
-                    }}
-                  >
-                    <Trash2 />
-                  </IconButton>
+                  {isCurrentUserAdmin && user.emailVerifiedAt === null ? (
+                    <VerifyEmailButton user={user} />
+                  ) : null}
+                  {canBan(user) ? (
+                    <IconButton
+                      label={t('users.actions.ban', { name: identifier })}
+                      tone="destructive"
+                      onClick={() => {
+                        setBanTarget(user)
+                      }}
+                    >
+                      <Ban />
+                    </IconButton>
+                  ) : null}
+                  {canUnban(user) && !isSelf ? (
+                    <IconButton
+                      label={t('users.actions.unban', { name: identifier })}
+                      onClick={() => {
+                        setUnbanTarget(user)
+                      }}
+                    >
+                      <LockOpen />
+                    </IconButton>
+                  ) : null}
+                  {isCurrentUserAdmin ? (
+                    <>
+                      <IconButton
+                        label={
+                          isSelf
+                            ? t('users.actions.edit_own_tooltip')
+                            : t('common.actions.update', { name: identifier })
+                        }
+                        disabled={isSelf}
+                        onClick={() => {
+                          setEditTarget(user)
+                        }}
+                      >
+                        <Pencil />
+                      </IconButton>
+                      <IconButton
+                        label={
+                          isSelf
+                            ? t('users.actions.delete_own_tooltip')
+                            : t('common.actions.delete', { name: identifier })
+                        }
+                        tone="destructive"
+                        disabled={isSelf}
+                        onClick={() => {
+                          setDeleteTarget(user)
+                        }}
+                      >
+                        <Trash2 />
+                      </IconButton>
+                    </>
+                  ) : null}
                 </div>
               )
             },
@@ -239,8 +272,36 @@ export function UsersPageContent(): React.JSX.Element {
           user={deleteTarget}
         />
       ) : null}
+
+      {banTarget !== null ? (
+        <BanUserDialog
+          open
+          onOpenChange={(open) => {
+            if (!open) setBanTarget(null)
+          }}
+          user={banTarget}
+        />
+      ) : null}
+
+      {unbanTarget !== null ? (
+        <UnbanUserDialog
+          open
+          onOpenChange={(open) => {
+            if (!open) setUnbanTarget(null)
+          }}
+          user={unbanTarget}
+        />
+      ) : null}
     </>
   )
+}
+
+function canBan(user: AdminUserDetailParsed): boolean {
+  return user.role === UserRoles.USER && user.bannedAt === null && user.deletedAt === null
+}
+
+function canUnban(user: AdminUserDetailParsed): boolean {
+  return user.bannedAt !== null && user.deletedAt === null
 }
 
 function resolveRowClassName(user: AdminUserDetailParsed): string | undefined {

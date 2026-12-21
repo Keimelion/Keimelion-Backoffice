@@ -2,9 +2,11 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { createApiMock, type ApiMock } from '@/test/api-mock'
 import { HttpStatus } from '@keimelion/sdk/enums'
 import {
+  banAdminUser,
   buildStatusFilter,
   listUsers,
   resendInvitation,
+  unbanAdminUser,
   verifyAdminUserEmail,
 } from './admin-users.api'
 
@@ -140,6 +142,43 @@ describe('verifyAdminUserEmail', () => {
 
     expect(user.emailVerifiedAt).toEqual(new Date('2024-02-01T00:00:00.000Z'))
     expect(mock.history.post).toHaveLength(1)
+  })
+})
+
+describe('banAdminUser and unbanAdminUser', () => {
+  const USER_PATH = '/admin/users/0b6f3c1e-1c1f-4f4e-9a55-3c5f0d7a2b11'
+
+  it('patches the ban endpoint with the reason and returns the banned user', async () => {
+    const mock = createApiMock()
+    mock.onPatch(`${USER_PATH}/ban`).reply((config) => {
+      expect(config.data).toBe(JSON.stringify({ reason: 'Spam' }))
+      return [
+        HttpStatus.OK,
+        {
+          user: {
+            ...INVITED_USER_WIRE,
+            bannedAt: '2026-12-01T00:00:00.000Z',
+            banReason: 'Spam',
+            status: 'banned',
+          },
+        },
+      ]
+    })
+
+    const user = await banAdminUser('0b6f3c1e-1c1f-4f4e-9a55-3c5f0d7a2b11', { reason: 'Spam' })
+
+    expect(user.bannedAt).toEqual(new Date('2026-12-01T00:00:00.000Z'))
+    expect(user.status).toBe('banned')
+  })
+
+  it('patches the unban endpoint and returns the user', async () => {
+    const mock = createApiMock()
+    mock.onPatch(`${USER_PATH}/unban`).reply(HttpStatus.OK, { user: INVITED_USER_WIRE })
+
+    const user = await unbanAdminUser('0b6f3c1e-1c1f-4f4e-9a55-3c5f0d7a2b11')
+
+    expect(user.bannedAt).toBeNull()
+    expect(mock.history.patch).toHaveLength(1)
   })
 })
 
