@@ -63,7 +63,12 @@ export async function deleteAdminUser(id: string): Promise<void> {
   await apiClient.admin.users.delete(id)
 }
 
-export async function resendStaffInvitation(id: string): Promise<AdminUserDetailParsed> {
+export async function resendInvitation(id: string): Promise<AdminUserDetailParsed> {
   const { user } = await apiClient.admin.users.resendInvitation(id)
+  return user
+}
+
+export async function verifyAdminUserEmail(id: string): Promise<AdminUserDetailParsed> {
+  const { user } = await apiClient.admin.users.verifyEmail(id)
   return user
 }

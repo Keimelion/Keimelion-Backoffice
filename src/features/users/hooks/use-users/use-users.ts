@@ -8,8 +8,9 @@ import {
   createAdminUser,
   deleteAdminUser,
   listUsers,
-  resendStaffInvitation,
+  resendInvitation,
   updateAdminUser,
+  verifyAdminUserEmail,
 } from '@/data-access/users/admin-users.api'
 import type { ListUsersQuery } from '@/features/users/users.input-schemas'
 import type {
@@ -84,14 +85,27 @@ export function useDeleteAdminUser(): UseMutationResult<void, Error, string> {
   })
 }
 
-export function useResendStaffInvitation(): UseMutationResult<
-  AdminUserDetailParsed,
-  Error,
-  string
-> {
+export function useResendInvitation(): UseMutationResult<AdminUserDetailParsed, Error, string> {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: resendStaffInvitation,
+    mutationFn: resendInvitation,
+    meta: { silent: true },
+    onSuccess: (user) => {
+      queryClient.setQueriesData<PaginatedResponse<AdminUserDetailParsed>>(
+        { queryKey: USERS_LIST_QUERY_KEY },
+        (page) => replaceUserInPage(page, user),
+      )
+    },
+    onError: async () => {
+      await queryClient.invalidateQueries({ queryKey: ADMIN_USERS_QUERY_KEY })
+    },
+  })
+}
+
+export function useVerifyAdminUserEmail(): UseMutationResult<AdminUserDetailParsed, Error, string> {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: verifyAdminUserEmail,
     meta: { silent: true },
     onSuccess: (user) => {
       queryClient.setQueriesData<PaginatedResponse<AdminUserDetailParsed>>(

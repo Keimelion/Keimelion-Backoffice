@@ -144,24 +144,24 @@ describe('UserForm (create mode)', () => {
   })
 })
 
-describe('UserForm (create mode) staff roles', () => {
-  it('only offers staff roles and defaults to moderator', async () => {
+describe('UserForm (create mode) roles', () => {
+  it('offers every role and defaults to user', async () => {
     renderCreateForm()
     const combobox = screen.getByRole('combobox')
-    expect(combobox).toHaveTextContent('Moderator')
+    expect(combobox).toHaveTextContent('User')
     await userEvent.click(combobox)
-    expect(await screen.findByRole('option', { name: 'Admin' })).toBeInTheDocument()
-    expect(screen.queryByRole('option', { name: 'User' })).not.toBeInTheDocument()
+    expect(await screen.findByRole('option', { name: 'Moderator' })).toBeInTheDocument()
+    expect(screen.getByRole('option', { name: 'Admin' })).toBeInTheDocument()
   })
 
-  it('submits the staff role with the create values', async () => {
+  it('submits the default user role with the create values', async () => {
     const onSubmit = vi.fn()
     renderCreateForm(onSubmit)
     await userEvent.type(screen.getByPlaceholderText(EMAIL_PLACEHOLDER), 'new@keimelion.app')
     await userEvent.click(screen.getByRole('button', { name: /create/i }))
     await waitFor(() => {
       expect(onSubmit).toHaveBeenCalledWith(
-        { email: 'new@keimelion.app', username: null, role: 'moderator' },
+        { email: 'new@keimelion.app', username: null, role: 'user' },
         expect.any(Function),
       )
     })

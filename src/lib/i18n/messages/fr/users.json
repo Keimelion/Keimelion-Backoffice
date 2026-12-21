@@ -28,7 +28,7 @@
   "users.form.username_placeholder": "nom_utilisateur",
   "users.form.username_help": "Optionnel. 3 à 30 caractères.",
   "users.form.role_label": "Rôle",
-  "users.form.role_help_create": "Le rôle staff accordé à ce compte. Les utilisateurs standards s'inscrivent depuis l'application.",
+  "users.form.role_help_create": "Le rôle accordé à ce compte. L'utilisateur reçoit un e-mail pour définir son mot de passe.",
   "users.form.role_change_warning": "Modifier le rôle de cet utilisateur le déconnectera de toutes ses sessions.",
   "users.form.invitation_note": "L'utilisateur recevra un e-mail pour définir son mot de passe.",
   "users.form.submit_create": "Créer",
@@ -51,5 +51,7 @@
   "users.status.invited": "Invité",
   "users.status.pending_deletion": "Suppression en attente",
   "users.actions.resend_invitation": "Renvoyer l'invitation à {name}",
-  "users.mutation.invitation_resent_toast": "E-mail d'invitation renvoyé à {email}."
+  "users.mutation.invitation_resent_toast": "E-mail d'invitation renvoyé à {email}.",
+  "users.actions.verify_email": "Marquer l'e-mail de {name} comme vérifié",
+  "users.mutation.email_verified_toast": "E-mail {email} marqué comme vérifié."
 }
