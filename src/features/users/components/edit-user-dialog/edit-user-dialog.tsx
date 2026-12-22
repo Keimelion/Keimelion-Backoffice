@@ -53,7 +53,10 @@ export function EditUserDialog({
     values: UserFormEditValues,
     setError: UseFormSetError<UserFormEditValues>,
   ): void {
-    const isCreatorDemotion = user.role === UserRoles.CREATOR && values.role !== UserRoles.CREATOR
+    const isCreatorDemotion =
+      user.role === UserRoles.CREATOR &&
+      values.role !== undefined &&
+      values.role !== UserRoles.CREATOR
     if (isCreatorDemotion) {
       setPendingDemotion({ values, setError })
       return

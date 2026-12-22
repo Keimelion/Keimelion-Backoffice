@@ -43,6 +43,7 @@ export type UserFormEditValues = UpdateAdminUserInput
 
 interface UserFormValues extends Omit<UserFormCreateValues, 'role'> {
   role: UserRole
+  clearAvatar?: boolean
 }
 
 type UserFormProps =
@@ -69,6 +70,7 @@ function buildDefaultValues(props: UserFormProps): UserFormValues {
       email: props.user.email,
       username: props.user.username,
       role: props.user.role,
+      clearAvatar: false,
     }
   }
   return { email: '', username: null, role: DEFAULT_CREATE_ROLE }
@@ -92,7 +94,7 @@ export function UserForm(props: UserFormProps): React.JSX.Element {
   const isFormValid = isEdit
     ? updateAdminUserInputSchema.safeParse({ role: values.role }).success
     : createAdminUserInputSchema.safeParse(values).success
-  const { isDirty } = form.formState
+  const { isDirty, dirtyFields } = form.formState
   const canSubmit = isFormValid && isDirty && !isPending
 
   useEffect(() => {
@@ -108,7 +110,13 @@ export function UserForm(props: UserFormProps): React.JSX.Element {
         onSubmit={(event) => {
           void form.handleSubmit((submittedValues) => {
             if (props.mode === 'edit') {
-              props.onSubmit({ role: submittedValues.role }, form.setError)
+              props.onSubmit(
+                {
+                  ...(submittedValues.role !== props.user.role && { role: submittedValues.role }),
+                  ...(submittedValues.clearAvatar && { clearAvatar: true }),
+                },
+                form.setError,
+              )
               return
             }
             const createInput = createAdminUserInputSchema.safeParse(submittedValues)
@@ -121,11 +129,11 @@ export function UserForm(props: UserFormProps): React.JSX.Element {
         {editUser !== null ? (
           <div className="flex items-center gap-3 rounded-md border border-border bg-muted/20 p-3">
             <UserAvatar
-              src={editUser.avatar?.urls.md ?? null}
+              src={values.clearAvatar ? null : (editUser.avatar?.urls.md ?? null)}
               name={editUser.username ?? editUser.email}
               size="md"
             />
-            <div className="flex min-w-0 flex-col gap-0.5">
+            <div className="flex min-w-0 flex-1 flex-col gap-0.5">
               <span className="truncate text-sm font-medium">
                 {editUser.username ?? editUser.email}
               </span>
@@ -133,6 +141,19 @@ export function UserForm(props: UserFormProps): React.JSX.Element {
                 <span className="truncate text-xs text-muted-foreground">{editUser.email}</span>
               ) : null}
             </div>
+            {editUser.avatar === null ? null : (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={isPending}
+                onClick={() => {
+                  form.setValue('clearAvatar', !values.clearAvatar, { shouldDirty: true })
+                }}
+              >
+                {values.clearAvatar ? t('users.form.keep_photo') : t('users.form.remove_photo')}
+              </Button>
+            )}
           </div>
         ) : null}
 
@@ -210,7 +231,13 @@ export function UserForm(props: UserFormProps): React.JSX.Element {
           )}
         />
 
-        {isEdit && isDirty ? (
+        {values.clearAvatar ? (
+          <p role="status" className="text-sm text-muted-foreground">
+            {t('users.form.remove_photo_notice')}
+          </p>
+        ) : null}
+
+        {isEdit && dirtyFields.role ? (
           <p className="text-sm font-medium text-amber-600 dark:text-amber-400">
             {t('users.form.role_change_warning')}
           </p>

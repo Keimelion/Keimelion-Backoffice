@@ -32,14 +32,21 @@ export const createAdminUserInputSchema = adminUsersCreateRequestSchema
 
 export type CreateAdminUserInput = z.input<typeof createAdminUserInputSchema>
 
-export const updateAdminUserInputSchema = z.strictObject({
-  role: z.enum(USER_ROLE_VALUES),
-})
+export const updateAdminUserInputSchema = z
+  .strictObject({
+    role: z.enum(USER_ROLE_VALUES).optional(),
+    clearAvatar: z.literal(true).optional(),
+  })
+  .superRefine((input, context) => {
+    if (Object.keys(input).length > 0) return
+    context.addIssue({ code: 'custom', message: 'At least one field is required' })
+  })
 
 export type UpdateAdminUserInput = z.infer<typeof updateAdminUserInputSchema>
 
 export const editUserFormResolverSchema = z.object({
   role: z.enum(USER_ROLE_VALUES),
+  clearAvatar: z.boolean(),
 })
 
 export const banUserFormSchema = z.object({
