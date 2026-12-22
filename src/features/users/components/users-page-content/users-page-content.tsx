@@ -30,6 +30,7 @@ import { CreateUserDialog } from '@/features/users/components/create-user-dialog
 import { EditUserDialog } from '@/features/users/components/edit-user-dialog'
 import { DeleteUserDialog } from '@/features/users/components/delete-user-dialog'
 import { USER_STATUS_VALUES, UserRoles, UserStatuses } from '@keimelion/sdk/enums'
+import type { UserRole } from '@keimelion/sdk/enums'
 import type { AdminUserDetailParsed } from '@keimelion/sdk/schemas'
 
 const STATUS_PARAM = 'status'
@@ -296,8 +297,10 @@ export function UsersPageContent(): React.JSX.Element {
   )
 }
 
+const BANNABLE_ROLES: readonly UserRole[] = [UserRoles.USER, UserRoles.CREATOR]
+
 function canBan(user: AdminUserDetailParsed): boolean {
-  return user.role === UserRoles.USER && user.bannedAt === null && user.deletedAt === null
+  return BANNABLE_ROLES.includes(user.role) && user.bannedAt === null && user.deletedAt === null
 }
 
 function canUnban(user: AdminUserDetailParsed): boolean {

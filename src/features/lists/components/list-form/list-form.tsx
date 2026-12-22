@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useMemo } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 import { useForm } from 'react-hook-form'
 import type { UseFormSetError } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
@@ -15,12 +15,17 @@ import {
   FormMessage,
 } from '@/components/ui/form'
 import { Input } from '@/components/ui/input'
+import { LocaleSelect } from '@/components/shared/locale-select'
+import { Switch } from '@/components/ui/switch'
 import { Textarea } from '@/components/ui/textarea'
-import { MAX_TAG_NAME_LENGTH, MAX_TAGS_PER_RESOURCE } from '@keimelion/sdk/schemas'
+import {
+  MAX_LIST_PERSONAL_NOTE_LENGTH,
+  MAX_TAG_NAME_LENGTH,
+  MAX_TAGS_PER_RESOURCE,
+} from '@keimelion/sdk/schemas'
 import {
   editListFormResolverSchema,
-  updateListInputSchema,
-  type UpdateListInput,
+  type EditListFormValues,
 } from '@/features/lists/lists.input-schemas'
 import { TagsPicker } from '@/features/items/components/item-form/tags-picker'
 import { OccasionTypePicker } from '@/features/occasion-types/components/occasion-type-picker'
@@ -28,7 +33,9 @@ import { haveSameUnorderedValues } from '@/lib/have-same-unordered-values'
 import { useTranslate } from '@/lib/i18n/use-translate'
 import type { AdminListDetailParsed } from '@keimelion/sdk/schemas'
 
-export type ListFormEditValues = UpdateListInput
+export type ListFormEditValues = EditListFormValues
+
+const INSPIRATION_SECTION_TITLE_ID = 'list-form-inspiration-section-title'
 
 interface ListFormProps {
   mode: 'edit'
@@ -36,6 +43,7 @@ interface ListFormProps {
   onSubmit: (values: ListFormEditValues, setError: UseFormSetError<ListFormEditValues>) => void
   onDirtyChange: (isDirty: boolean) => void
   isPending: boolean
+  canPublishToInspiration: boolean
 }
 
 function buildDefaultValues(list: AdminListDetailParsed): ListFormEditValues {
@@ -43,6 +51,9 @@ function buildDefaultValues(list: AdminListDetailParsed): ListFormEditValues {
     title: list.title,
     description: list.description,
     occasionTypeId: list.occasionTypeId,
+    personalNote: list.personalNote,
+    isInspiration: list.isInspiration,
+    language: list.language,
     tags: list.tags.map((tag) => tag.name),
   }
 }
@@ -51,13 +62,16 @@ function computeHasChanges(list: AdminListDetailParsed, values: ListFormEditValu
   if (values.title !== list.title) return true
   if (values.description !== list.description) return true
   if (values.occasionTypeId !== list.occasionTypeId) return true
+  if (values.personalNote !== list.personalNote) return true
+  if (values.isInspiration !== list.isInspiration) return true
+  if (values.language !== list.language) return true
   const originalTagNames = list.tags.map((tag) => tag.name)
   const submittedTagNames = values.tags ?? []
   return !haveSameUnorderedValues(originalTagNames, submittedTagNames)
 }
 
 export function ListForm(props: ListFormProps): React.JSX.Element {
-  const { list, onDirtyChange, isPending, onSubmit } = props
+  const { list, onDirtyChange, isPending, onSubmit, canPublishToInspiration } = props
   const t = useTranslate()
 
   const defaultValues = useMemo(() => buildDefaultValues(list), [list])
@@ -70,13 +84,21 @@ export function ListForm(props: ListFormProps): React.JSX.Element {
   })
 
   const values = form.watch()
-  const isFormValid = updateListInputSchema.safeParse(values).success
+  const isFormValid = editListFormResolverSchema.safeParse(values).success
   const hasChanges = useMemo(() => computeHasChanges(list, values), [list, values])
   const canSubmit = isFormValid && hasChanges && !isPending
 
   useEffect(() => {
     onDirtyChange(hasChanges)
   }, [hasChanges, onDirtyChange])
+
+  const inspirationSectionRef = useRef<HTMLElement>(null)
+  const inspirationErrorMessage = form.formState.errors.isInspiration?.message ?? null
+
+  useEffect(() => {
+    if (inspirationErrorMessage === null) return
+    inspirationSectionRef.current?.scrollIntoView({ block: 'nearest' })
+  }, [inspirationErrorMessage])
 
   return (
     <Form {...form}>
@@ -89,6 +111,69 @@ export function ListForm(props: ListFormProps): React.JSX.Element {
         }}
         noValidate
       >
+        {canPublishToInspiration ? (
+          <section
+            ref={inspirationSectionRef}
+            aria-labelledby={INSPIRATION_SECTION_TITLE_ID}
+            className="flex flex-col gap-3 rounded-md border border-border bg-muted/20 p-4"
+          >
+            <header className="flex flex-col gap-1">
+              <h3
+                id={INSPIRATION_SECTION_TITLE_ID}
+                className="text-sm font-semibold text-foreground"
+              >
+                {t('lists.form.inspiration_section.title')}
+              </h3>
+              <p className="text-xs text-muted-foreground">
+                {t('lists.form.inspiration_section.description')}
+              </p>
+            </header>
+            <div className="grid grid-cols-1 items-start gap-4 sm:grid-cols-2">
+              <FormField
+                control={form.control}
+                name="isInspiration"
+                render={({ field }) => (
+                  <FormItem>
+                    <div className="flex flex-row items-center gap-3">
+                      <FormControl>
+                        <Switch
+                          checked={field.value ?? false}
+                          onCheckedChange={field.onChange}
+                          disabled={isPending}
+                        />
+                      </FormControl>
+                      <FormLabel className="mb-0">{t('lists.form.is_inspiration_label')}</FormLabel>
+                    </div>
+                    <FormDescription>{t('lists.form.is_inspiration_help')}</FormDescription>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="language"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>{t('lists.form.language_label')}</FormLabel>
+                    <FormControl>
+                      <LocaleSelect
+                        value={field.value ?? null}
+                        onChange={field.onChange}
+                        placeholder={t('lists.form.language_placeholder')}
+                        disabled={isPending}
+                        name={field.name}
+                        ref={field.ref}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
+          </section>
+        ) : null}
+
         <FormField
           control={form.control}
           name="title"
@@ -133,6 +218,38 @@ export function ListForm(props: ListFormProps): React.JSX.Element {
                 />
               </FormControl>
               <FormDescription>{t('lists.form.description_help')}</FormDescription>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+
+        <FormField
+          control={form.control}
+          name="personalNote"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>{t('lists.form.personal_note_label')}</FormLabel>
+              <FormControl>
+                <Textarea
+                  placeholder={t('lists.form.personal_note_placeholder')}
+                  disabled={isPending}
+                  value={field.value ?? ''}
+                  onChange={(event) => {
+                    const next = event.target.value
+                    field.onChange(next.length > 0 ? next : null)
+                  }}
+                  onBlur={field.onBlur}
+                  name={field.name}
+                  ref={field.ref}
+                  rows={2}
+                />
+              </FormControl>
+              <FormDescription className="text-right">
+                {t('lists.form.personal_note_counter', {
+                  count: field.value?.length ?? 0,
+                  max: MAX_LIST_PERSONAL_NOTE_LENGTH,
+                })}
+              </FormDescription>
               <FormMessage />
             </FormItem>
           )}

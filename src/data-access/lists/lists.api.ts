@@ -1,5 +1,6 @@
 import type {
   AdminListDetailParsed,
+  ListLanguageParsed,
   AdminListsListItemsResponseParsed,
   AdminListsListResponseParsed,
   AdminListsUpdateRequestInput,
@@ -18,6 +19,8 @@ export interface ListAdminListsParams {
   search?: string | undefined
   occasionTypeId?: string | undefined
   ownerUserId?: string | undefined
+  isInspiration?: boolean | undefined
+  language?: ListLanguageParsed | undefined
   sort?: string | undefined
 }
 
@@ -38,6 +41,8 @@ export async function listAdminLists(
     'id[eq]': input.id,
     'title[ilike]': emptyToUndefined(input.search),
     'occasionTypeId[eq]': input.occasionTypeId,
+    'isInspiration[eq]': input.isInspiration,
+    'language[eq]': input.language,
   })
 }
 

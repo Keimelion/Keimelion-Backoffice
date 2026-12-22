@@ -1,8 +1,6 @@
 [data-sonner-toaster] [data-sonner-toast][data-styled='true'] {
-  position: relative;
   overflow: hidden;
   padding: 16px 44px 16px 16px;
-  min-height: 68px;
   border-radius: 12px;
   gap: 12px;
   align-items: flex-start;
@@ -59,6 +57,10 @@
 
   &:hover::after {
     animation-play-state: paused;
+  }
+
+  &[data-expanded='false'][data-front='false']::after {
+    opacity: 0;
   }
 
   &[data-type='error'] {

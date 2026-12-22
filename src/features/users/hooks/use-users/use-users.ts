@@ -3,6 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { UseMutationResult, UseQueryResult } from '@tanstack/react-query'
 import { normalizeFilters } from '@/data-access/_shared/normalize-filters'
+import { LISTS_QUERY_KEY } from '@/data-access/lists/lists.api'
 import {
   ADMIN_USERS_QUERY_KEY,
   banAdminUser,
@@ -73,7 +74,10 @@ export function useUpdateAdminUser(): UseMutationResult<
     mutationFn: ({ id, input }) => updateAdminUser(id, input),
     meta: { silent: true },
     onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: ADMIN_USERS_QUERY_KEY })
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ADMIN_USERS_QUERY_KEY }),
+        queryClient.invalidateQueries({ queryKey: LISTS_QUERY_KEY }),
+      ])
     },
   })
 }

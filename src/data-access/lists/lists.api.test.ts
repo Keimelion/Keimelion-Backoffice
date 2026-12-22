@@ -46,6 +46,9 @@ const MOCK_LIST = {
   visibility: 'public' as const,
   occasionTypeId: OCCASION_TYPE_ID,
   eventDate: null,
+  personalNote: null,
+  isInspiration: false,
+  language: null,
   owner: MOCK_OWNER,
   tags: [],
   itemCount: 3,
@@ -180,6 +183,24 @@ describe('listAdminLists', () => {
     })
 
     expect(response.items).toHaveLength(1)
+  })
+
+  it.each([
+    [true, 'true'],
+    [false, 'false'],
+  ])('sends isInspiration[eq]=%s and the language filter', async (isInspiration, expected) => {
+    let sentParams: unknown = null
+    mock.onGet('/admin/lists').reply((config) => {
+      sentParams = config.params
+      return [
+        HttpStatus.OK,
+        { items: [], pagination: { page: 1, limit: 20, total: 0, totalPages: 0 } },
+      ]
+    })
+
+    await listAdminLists({ isInspiration, language: 'fr' })
+
+    expect(sentParams).toMatchObject({ 'isInspiration[eq]': expected, 'language[eq]': 'fr' })
   })
 
   it('omits optional params when not set', async () => {

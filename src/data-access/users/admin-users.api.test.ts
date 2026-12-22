@@ -48,6 +48,12 @@ describe('listUsers', () => {
     })
   })
 
+  it('filters on the creator role', async () => {
+    await listUsers({ page: 1, limit: 20, role: 'creator' })
+
+    expect(sentParams).toMatchObject({ 'role[eq]': 'creator' })
+  })
+
   it('omits empty filters', async () => {
     await listUsers({ page: 1, limit: 20, email: '', username: '' })
 

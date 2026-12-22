@@ -15,18 +15,25 @@ import { UserRefCell } from '@/components/shared/user-ref-cell'
 import { useListSearchParams } from '@/components/shared/use-list-search-params'
 import { Badge } from '@/components/ui/badge'
 import { isAdmin } from '@/data-access/_shared/auth-storage'
-import { listListsQuerySchema } from '@/features/lists/lists.input-schemas'
+import {
+  INSPIRATION_PUBLISHED_VALUE,
+  listListsQuerySchema,
+} from '@/features/lists/lists.input-schemas'
 import { useAdminLists } from '@/features/lists/hooks/use-admin-lists'
 import { useCurrentUserRole } from '@/features/auth/hooks/use-current-user-role'
 import { useOccasionTypes } from '@/features/occasion-types/hooks/use-occasion-types'
+import { BadgeToggleFilter } from '@/components/shared/badge-toggle-filter'
+import { InspirationBadge } from '@/features/lists/components/inspiration-badge'
 import { DeleteListDialog } from '@/features/lists/components/delete-list-dialog'
 import { EditListDialog } from '@/features/lists/components/edit-list-dialog'
 import { ListItemsSubTable } from '@/features/lists/components/list-items-sub-table'
 import { ForbiddenState } from '@/components/shared/forbidden-state'
 import { formatDate } from '@/lib/format-date'
 import { useTranslate } from '@/lib/i18n/use-translate'
+import { LOCALES, LOCALE_FLAGS, LOCALE_NATIVE_NAMES } from '@/lib/i18n/locale'
 import type { TranslateFn } from '@/lib/i18n/use-translate'
-import type { AdminListDetailParsed } from '@keimelion/sdk/schemas'
+import type { AdminListDetailParsed, ListLanguageParsed } from '@keimelion/sdk/schemas'
+import type { MessageId } from '@/lib/i18n/messages/en'
 
 const SEARCH_PARAM = 'search'
 const OCCASION_TYPE_PARAM = 'occasionTypeId'
@@ -35,7 +42,24 @@ const SORT_PARAM = 'sort'
 const ID_PARAM = 'id'
 const PRICE_DECIMALS = 2
 
-const CLEARABLE_PARAMS = [SEARCH_PARAM, OCCASION_TYPE_PARAM, OWNER_PARAM, SORT_PARAM, ID_PARAM]
+const LANGUAGE_BADGE_MESSAGE_IDS: Record<ListLanguageParsed, MessageId> = {
+  fr: 'lists.table.language_badge.fr',
+  en: 'lists.table.language_badge.en',
+}
+
+const INSPIRATION_PARAM = 'isInspiration'
+const INSPIRATION_FILTER_VALUES = [INSPIRATION_PUBLISHED_VALUE] as const
+const LANGUAGE_PARAM = 'language'
+
+const CLEARABLE_PARAMS = [
+  SEARCH_PARAM,
+  OCCASION_TYPE_PARAM,
+  OWNER_PARAM,
+  INSPIRATION_PARAM,
+  LANGUAGE_PARAM,
+  SORT_PARAM,
+  ID_PARAM,
+]
 
 export function ListsPageContent(): React.JSX.Element {
   const t = useTranslate()
@@ -119,6 +143,17 @@ export function ListsPageContent(): React.JSX.Element {
         label: t('lists.filters.owner_label'),
         placeholder: t('lists.filters.owner_placeholder'),
       },
+      {
+        type: 'select',
+        paramName: LANGUAGE_PARAM,
+        label: t('lists.filters.language_label'),
+        placeholder: t('lists.filters.all_option'),
+        options: LOCALES.map((locale) => ({
+          value: locale,
+          label: LOCALE_NATIVE_NAMES[locale],
+          icon: LOCALE_FLAGS[locale],
+        })),
+      },
     ],
     [t, occasionTypes],
   )
@@ -182,6 +217,13 @@ export function ListsPageContent(): React.JSX.Element {
         toolbar={
           <div className="flex flex-wrap items-end gap-3">
             <DataTableFilters filters={listsFilters} />
+            <div className="mb-1.5 h-6 w-px self-end bg-border" />
+            <BadgeToggleFilter<typeof INSPIRATION_PUBLISHED_VALUE>
+              paramName={INSPIRATION_PARAM}
+              label={t('lists.filters.inspiration_label')}
+              values={INSPIRATION_FILTER_VALUES}
+              renderBadge={() => <InspirationBadge />}
+            />
             <ClearFiltersButton paramNames={CLEARABLE_PARAMS} />
           </div>
         }
@@ -241,7 +283,15 @@ function buildColumns({
       sortable: true,
       cell: (list) => (
         <div className="flex flex-col gap-0.5">
-          <span className="font-medium">{list.title}</span>
+          <span className="flex items-center gap-2 font-medium">
+            {list.title}
+            {list.isInspiration ? <InspirationBadge /> : null}
+            {list.isInspiration && list.language !== null ? (
+              <Badge variant="outline" className="text-xs">
+                {t(LANGUAGE_BADGE_MESSAGE_IDS[list.language])}
+              </Badge>
+            ) : null}
+          </span>
           <span className="text-xs text-muted-foreground">{list.slug}</span>
         </div>
       ),

@@ -2,8 +2,7 @@
 
 import { useState } from 'react'
 import type { UseFormSetError } from 'react-hook-form'
-import { ErrorCode } from '@keimelion/sdk/enums'
-import { HttpStatus } from '@keimelion/sdk/enums'
+import { ErrorCode, HttpStatus, UserRoles } from '@keimelion/sdk/enums'
 import { FormDialog } from '@/components/shared/form-dialog'
 import { ListForm } from '@/features/lists/components/list-form'
 import type { ListFormEditValues } from '@/features/lists/components/list-form'
@@ -16,10 +15,19 @@ import { translate } from '@/lib/i18n/translate'
 import { notifySuccess } from '@/lib/notify'
 import { pickChangedFields } from '@/lib/pick-changed-fields'
 import { useTranslate } from '@/lib/i18n/use-translate'
+import type { MessageId } from '@/lib/i18n/messages/en'
 import { ApiError } from '@keimelion/sdk/client'
 import type { AdminListDetailParsed } from '@keimelion/sdk/schemas'
 
-const UPDATE_LIST_ISSUE_PATHS = ['title', 'description', 'occasionTypeId', 'tags'] as const
+const UPDATE_LIST_ISSUE_PATHS = [
+  'title',
+  'description',
+  'occasionTypeId',
+  'personalNote',
+  'isInspiration',
+  'language',
+  'tags',
+] as const
 
 interface EditListDialogProps {
   open: boolean
@@ -31,6 +39,8 @@ const EDITABLE_LIST_FIELDS = [
   'title',
   'description',
   'occasionTypeId',
+  'personalNote',
+  'isInspiration',
 ] as const satisfies readonly (keyof ListFormEditValues)[]
 
 export function EditListDialog({
@@ -41,18 +51,18 @@ export function EditListDialog({
   const t = useTranslate()
   const [isFormDirty, setIsFormDirty] = useState<boolean>(false)
   const mutation = useUpdateList()
+  const canPublishToInspiration = list.owner?.role === UserRoles.CREATOR
 
   function handleSubmit(
     values: ListFormEditValues,
     setError: UseFormSetError<ListFormEditValues>,
   ): void {
-    const originalScalarFields: Pick<
-      ListFormEditValues,
-      'title' | 'description' | 'occasionTypeId'
-    > = {
+    const originalScalarFields: Pick<ListFormEditValues, (typeof EDITABLE_LIST_FIELDS)[number]> = {
       title: list.title,
       description: list.description,
       occasionTypeId: list.occasionTypeId,
+      personalNote: list.personalNote,
+      isInspiration: list.isInspiration,
     }
     const patch: UpdateListInput = pickChangedFields(
       originalScalarFields,
@@ -63,6 +73,10 @@ export function EditListDialog({
     const submittedTagNames = values.tags ?? []
     if (!haveSameUnorderedValues(originalTagNames, submittedTagNames)) {
       patch.tags = submittedTagNames
+    }
+    const submittedLanguage = values.language ?? null
+    if (submittedLanguage !== null && submittedLanguage !== list.language) {
+      patch.language = submittedLanguage
     }
 
     mutation.mutate(
@@ -75,6 +89,13 @@ export function EditListDialog({
           onOpenChange(false)
         },
         onError: (error) => {
+          const inspirationRefusalMessageId = findInspirationRefusalMessageId(error)
+          if (inspirationRefusalMessageId !== null) {
+            setError(canPublishToInspiration ? 'isInspiration' : 'root', {
+              message: t(inspirationRefusalMessageId),
+            })
+            return
+          }
           if (error instanceof ApiError && error.status === HttpStatus.CONFLICT) {
             setError('title', { message: t('lists.form.error.conflict') })
             return
@@ -103,6 +124,7 @@ export function EditListDialog({
       onOpenChange={onOpenChange}
       title={t('lists.admin.edit_dialog_title')}
       isFormDirty={isFormDirty}
+      size="wide"
     >
       <ListForm
         mode="edit"
@@ -110,7 +132,19 @@ export function EditListDialog({
         onSubmit={handleSubmit}
         onDirtyChange={setIsFormDirty}
         isPending={mutation.isPending}
+        canPublishToInspiration={canPublishToInspiration}
       />
     </FormDialog>
   )
+}
+
+function findInspirationRefusalMessageId(error: Error): MessageId | null {
+  if (!(error instanceof ApiError)) return null
+  if (error.code === ErrorCode.INSPIRATION_CREATOR_ONLY) {
+    return 'lists.form.error.inspiration_creator_only'
+  }
+  if (error.code === ErrorCode.INSPIRATION_LIST_HAS_RESERVATIONS) {
+    return 'lists.form.error.inspiration_list_has_reservations'
+  }
+  return null
 }

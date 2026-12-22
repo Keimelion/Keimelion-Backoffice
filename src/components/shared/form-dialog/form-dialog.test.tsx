@@ -71,4 +71,24 @@ describe('FormDialog', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Back to the form' }))
     expect(onOpenChange).not.toHaveBeenCalled()
   })
+
+  it('keeps the default width unless the wide size is asked', () => {
+    renderWithIntl(
+      <FormDialog open onOpenChange={vi.fn()} title="Edit X" isFormDirty={false}>
+        <p>form</p>
+      </FormDialog>,
+    )
+    expect(screen.getByRole('dialog')).toHaveClass('max-w-xl')
+  })
+
+  it('widens the dialog with the wide size', () => {
+    renderWithIntl(
+      <FormDialog open onOpenChange={vi.fn()} title="Edit X" isFormDirty={false} size="wide">
+        <p>form</p>
+      </FormDialog>,
+    )
+    const dialog = screen.getByRole('dialog')
+    expect(dialog).toHaveClass('max-w-3xl')
+    expect(dialog).not.toHaveClass('max-w-xl')
+  })
 })

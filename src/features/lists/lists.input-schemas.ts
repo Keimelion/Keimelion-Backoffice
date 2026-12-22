@@ -1,9 +1,12 @@
 import { z } from 'zod'
 import {
   LIST_SORT_FIELDS,
+  MAX_LIST_PERSONAL_NOTE_LENGTH,
   MAX_LIST_TITLE_LENGTH,
   MAX_TAGS_PER_RESOURCE,
+  listLanguageSchema,
 } from '@keimelion/sdk/schemas'
+import { translate } from '@/lib/i18n/translate'
 import { basePaginationShape, buildSortValues } from '@/lib/list-query-input-schema'
 import { resourceTagNameSchema } from '@/features/tags/tags.input-schemas'
 
@@ -18,12 +21,19 @@ const TAGS_MAX_MESSAGE = `A list can have at most ${String(MAX_TAGS_PER_RESOURCE
 
 const SORT_VALUES = buildSortValues(LIST_SORT_FIELDS)
 
+export const INSPIRATION_PUBLISHED_VALUE = 'true'
+
 export const listListsQuerySchema = z.object({
   ...basePaginationShape,
   id: z.uuid().optional(),
   search: z.string().trim().min(1).optional(),
   occasionTypeId: z.uuid().optional(),
   ownerUserId: z.uuid().optional(),
+  isInspiration: z
+    .literal(INSPIRATION_PUBLISHED_VALUE)
+    .transform(() => true)
+    .optional(),
+  language: listLanguageSchema.optional(),
   sort: z.enum(SORT_VALUES).optional(),
 })
 
@@ -43,6 +53,15 @@ const descriptionSchema = z
 
 const occasionTypeIdSchema = z.uuid({ message: OCCASION_TYPE_INVALID_MESSAGE }).nullable()
 
+const personalNoteSchema = z
+  .string()
+  .trim()
+  .max(MAX_LIST_PERSONAL_NOTE_LENGTH, {
+    error: () =>
+      translate('lists.form.personal_note_too_long', { max: MAX_LIST_PERSONAL_NOTE_LENGTH }),
+  })
+  .nullable()
+
 const tagsSchema = z
   .array(resourceTagNameSchema)
   .max(MAX_TAGS_PER_RESOURCE, { message: TAGS_MAX_MESSAGE })
@@ -51,14 +70,24 @@ const editableListFieldsShape = {
   title: titleSchema.optional(),
   description: descriptionSchema.optional(),
   occasionTypeId: occasionTypeIdSchema.optional(),
+  personalNote: personalNoteSchema.optional(),
+  isInspiration: z.boolean().optional(),
   tags: tagsSchema.optional(),
 }
 
-export const updateListInputSchema = z.strictObject(editableListFieldsShape)
+export const updateListInputSchema = z.strictObject({
+  ...editableListFieldsShape,
+  language: listLanguageSchema.optional(),
+})
 
 export type UpdateListInput = z.infer<typeof updateListInputSchema>
 
-export const editListFormResolverSchema = z.object(editableListFieldsShape)
+export const editListFormResolverSchema = z.object({
+  ...editableListFieldsShape,
+  language: listLanguageSchema.nullable().optional(),
+})
+
+export type EditListFormValues = z.infer<typeof editListFormResolverSchema>
 
 export const listItemsPaginationQuerySchema = z.object({ ...basePaginationShape })
 
