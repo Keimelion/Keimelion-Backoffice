@@ -25,6 +25,7 @@ import { ListItemsSubTable } from '@/features/lists/components/list-items-sub-ta
 import { ForbiddenState } from '@/components/shared/forbidden-state'
 import { formatDate } from '@/lib/format-date'
 import { useTranslate } from '@/lib/i18n/use-translate'
+import { LOCALES, LOCALE_FLAGS, LOCALE_NATIVE_NAMES } from '@/lib/i18n/locale'
 import type { TranslateFn } from '@/lib/i18n/use-translate'
 import type { AdminListDetailParsed, ListLanguageParsed } from '@keimelion/sdk/schemas'
 import type { MessageId } from '@/lib/i18n/messages/en'
@@ -43,7 +44,18 @@ const LANGUAGE_BADGE_MESSAGE_IDS: Record<ListLanguageParsed, MessageId> = {
   en: 'lists.table.language_badge.en',
 }
 
-const CLEARABLE_PARAMS = [SEARCH_PARAM, OCCASION_TYPE_PARAM, OWNER_PARAM, SORT_PARAM, ID_PARAM]
+const INSPIRATION_PARAM = 'isInspiration'
+const LANGUAGE_PARAM = 'language'
+
+const CLEARABLE_PARAMS = [
+  SEARCH_PARAM,
+  OCCASION_TYPE_PARAM,
+  OWNER_PARAM,
+  INSPIRATION_PARAM,
+  LANGUAGE_PARAM,
+  SORT_PARAM,
+  ID_PARAM,
+]
 
 export function ListsPageContent(): React.JSX.Element {
   const t = useTranslate()
@@ -126,6 +138,27 @@ export function ListsPageContent(): React.JSX.Element {
         paramName: OWNER_PARAM,
         label: t('lists.filters.owner_label'),
         placeholder: t('lists.filters.owner_placeholder'),
+      },
+      {
+        type: 'select',
+        paramName: INSPIRATION_PARAM,
+        label: t('lists.filters.inspiration_label'),
+        placeholder: t('lists.filters.all_option'),
+        options: [
+          { value: String(true), label: t('lists.filters.inspiration_published') },
+          { value: String(false), label: t('lists.filters.inspiration_not_published') },
+        ],
+      },
+      {
+        type: 'select',
+        paramName: LANGUAGE_PARAM,
+        label: t('lists.filters.language_label'),
+        placeholder: t('lists.filters.all_option'),
+        options: LOCALES.map((locale) => ({
+          value: locale,
+          label: LOCALE_NATIVE_NAMES[locale],
+          icon: LOCALE_FLAGS[locale],
+        })),
       },
     ],
     [t, occasionTypes],

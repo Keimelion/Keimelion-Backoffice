@@ -1,4 +1,5 @@
 import { screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { AdminListDetailParsed, PaginatedResponse } from '@keimelion/sdk/schemas'
 import { TooltipProvider } from '@/components/ui/tooltip'
@@ -93,5 +94,43 @@ describe('ListsPageContent — inspiration badges', () => {
     const row = within(firstDataRow())
     expect(row.queryByText('Inspiration')).not.toBeInTheDocument()
     expect(row.queryByText('EN')).not.toBeInTheDocument()
+  })
+})
+
+describe('ListsPageContent — inspiration and language filters', () => {
+  it('passes the inspiration and language filters kept in the URL to the lists query', () => {
+    mockLists([])
+    useSearchParamsMock.mockReturnValue(new URLSearchParams('isInspiration=false&language=en'))
+    renderContent()
+    expect(vi.mocked(useAdminLists)).toHaveBeenLastCalledWith(
+      expect.objectContaining({ isInspiration: false, language: 'en' }),
+      expect.anything(),
+    )
+  })
+
+  it('drops an invalid inspiration value from the URL', () => {
+    mockLists([])
+    useSearchParamsMock.mockReturnValue(new URLSearchParams('isInspiration=maybe'))
+    renderContent()
+    const lastFilters = vi.mocked(useAdminLists).mock.lastCall?.[0]
+    expect(lastFilters).toBeDefined()
+    expect(lastFilters?.isInspiration).toBeUndefined()
+  })
+
+  it('writes the published inspiration filter to the URL', async () => {
+    mockLists([])
+    renderContent()
+    await userEvent.click(screen.getByRole('combobox', { name: 'Inspiration' }))
+    await userEvent.click(await screen.findByRole('option', { name: 'Published' }))
+    expect(replaceMock).toHaveBeenLastCalledWith('?isInspiration=true', { scroll: false })
+  })
+
+  it('offers the languages with their flag and native name', async () => {
+    mockLists([])
+    renderContent()
+    await userEvent.click(screen.getByRole('combobox', { name: 'Language' }))
+    expect(await screen.findByRole('option', { name: /Français/ })).toHaveTextContent('🇫🇷')
+    await userEvent.click(screen.getByRole('option', { name: /English/ }))
+    expect(replaceMock).toHaveBeenLastCalledWith('?language=en', { scroll: false })
   })
 })

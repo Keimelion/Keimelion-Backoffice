@@ -27,6 +27,8 @@ export const listListsQuerySchema = z.object({
   search: z.string().trim().min(1).optional(),
   occasionTypeId: z.uuid().optional(),
   ownerUserId: z.uuid().optional(),
+  isInspiration: z.stringbool({ truthy: ['true'], falsy: ['false'] }).optional(),
+  language: listLanguageSchema.optional(),
   sort: z.enum(SORT_VALUES).optional(),
 })
 

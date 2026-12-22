@@ -33,6 +33,25 @@ describe('listListsQuerySchema', () => {
     expect(result.success).toBe(false)
   })
 
+  it.each([
+    ['true', true],
+    ['false', false],
+  ])('parses isInspiration=%s from the URL', (raw, expected) => {
+    const result = listListsQuerySchema.safeParse({ isInspiration: raw })
+    expect(result.success).toBe(true)
+    if (!result.success) return
+    expect(result.data.isInspiration).toBe(expected)
+  })
+
+  it('rejects an isInspiration value other than true or false', () => {
+    expect(listListsQuerySchema.safeParse({ isInspiration: 'yes' }).success).toBe(false)
+  })
+
+  it('accepts fr and en as the language filter only', () => {
+    expect(listListsQuerySchema.safeParse({ language: 'en' }).success).toBe(true)
+    expect(listListsQuerySchema.safeParse({ language: 'EN' }).success).toBe(false)
+  })
+
   it('rejects a non-UUID ownerUserId', () => {
     const result = listListsQuerySchema.safeParse({ ownerUserId: 'not-a-uuid' })
     expect(result.success).toBe(false)
