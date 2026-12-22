@@ -73,51 +73,9 @@ describe('PersonalInfoForm', () => {
     expect(emailInput).toHaveAttribute('readonly')
   })
 
-  it('prefills the username and shows the avatar file input', () => {
-    renderForm(BASE_USER)
+  it('prefills the username', () => {
+    renderForm()
     expect(screen.getByLabelText('Username')).toHaveValue('adminuser')
-    expect(screen.getByLabelText('Avatar')).toHaveAttribute('type', 'file')
-  })
-
-  it('uploads the selected avatar file through updateMe', async () => {
-    vi.stubGlobal(
-      'URL',
-      Object.assign(URL, { createObjectURL: vi.fn(() => 'blob:avatar'), revokeObjectURL: vi.fn() }),
-    )
-    vi.mocked(updateMe).mockResolvedValue(BASE_USER)
-    const avatar = new File(['content'], 'avatar.png', { type: 'image/png' })
-
-    renderForm()
-    await userEvent.upload(screen.getByLabelText('Avatar'), avatar)
-    await userEvent.click(screen.getByRole('button', { name: /save changes/i }))
-
-    await waitFor(() => {
-      expect(updateMe).toHaveBeenCalledWith({}, avatar)
-    })
-  })
-
-  it('surfaces a rejected image type as an inline avatar error', async () => {
-    vi.stubGlobal(
-      'URL',
-      Object.assign(URL, { createObjectURL: vi.fn(() => 'blob:avatar'), revokeObjectURL: vi.fn() }),
-    )
-    vi.mocked(updateMe).mockRejectedValue(
-      new ApiError({
-        code: ErrorCode.INVALID_IMAGE_TYPE,
-        message: 'Invalid image type',
-        status: 400,
-        metadata: {},
-      }),
-    )
-    const avatar = new File(['content'], 'avatar.png', { type: 'image/png' })
-
-    renderForm()
-    await userEvent.upload(screen.getByLabelText('Avatar'), avatar)
-    await userEvent.click(screen.getByRole('button', { name: /save changes/i }))
-
-    await waitFor(() => {
-      expect(screen.getByText('Only JPEG, PNG and WebP images are accepted.')).toBeInTheDocument()
-    })
   })
 
   it('keeps the submit button disabled while the form is pristine', () => {

@@ -2,6 +2,7 @@ import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ErrorCode, HttpStatus } from '@keimelion/sdk/enums'
+import type { AdminUserDetailParsed } from '@keimelion/sdk/schemas'
 import { apiErrorBody, createApiMock, type ApiMock } from '@/test/api-mock'
 import { renderWithQueryClient } from '@/test/test-utils'
 import { USER_ID, buildAdminUser } from '@/features/users/users.test-fixtures'
@@ -12,6 +13,21 @@ vi.mock('sonner', () => ({
 }))
 
 const INVALID_OPERATION_MESSAGE = 'An invited staff account cannot be downgraded to user.'
+
+const PHOTO: AdminUserDetailParsed['avatar'] = {
+  id: '66666666-6666-4666-8666-666666666666',
+  hash: 'hash',
+  mime: 'image/webp',
+  sizeBytes: 1024,
+  width: 800,
+  height: 800,
+  createdAt: new Date('2024-01-01T00:00:00.000Z'),
+  urls: {
+    sm: 'https://cdn.example.com/avatar-sm.webp',
+    md: 'https://cdn.example.com/avatar-md.webp',
+    lg: 'https://cdn.example.com/avatar-lg.webp',
+  },
+}
 
 let mock: ApiMock
 
@@ -69,6 +85,28 @@ describe('EditUserDialog', () => {
       expect(mock.history.patch).toHaveLength(1)
     })
     expect(JSON.parse(mock.history.patch[0]?.data as string)).toEqual({ role: 'user' })
+  })
+
+  it('removes the photo of a creator without the demotion confirmation', async () => {
+    mock.onPatch(`/admin/users/${USER_ID}`).reply(HttpStatus.OK, {
+      user: buildAdminUser({ role: 'creator', status: 'active' }),
+    })
+    renderWithQueryClient(
+      <EditUserDialog
+        open
+        onOpenChange={vi.fn()}
+        user={buildAdminUser({ role: 'creator', status: 'active', avatar: PHOTO })}
+      />,
+    )
+
+    await userEvent.click(screen.getByRole('button', { name: 'Remove photo' }))
+    await userEvent.click(screen.getByRole('button', { name: /save/i }))
+
+    await waitFor(() => {
+      expect(mock.history.patch).toHaveLength(1)
+    })
+    expect(JSON.parse(mock.history.patch[0]?.data as string)).toEqual({ clearAvatar: true })
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
   })
 
   it('cancels a creator demotion without calling the API', async () => {

@@ -79,5 +79,8 @@
   "users.ban_dialog.title": "Ban this user?",
   "users.ban_dialog.description": "{email} will lose access to Keimelion immediately.",
   "users.ban_dialog.confirm": "Yes, ban user",
-  "users.ban_dialog.cancel": "No, go back"
+  "users.ban_dialog.cancel": "No, go back",
+  "users.form.remove_photo": "Remove photo",
+  "users.form.keep_photo": "Keep photo",
+  "users.form.remove_photo_notice": "The photo will be removed when you save."
 }
