@@ -22,9 +22,8 @@ import { personalInfoFormSchema } from '@/features/profile/profile.input-schemas
 import type { PersonalInfoFormValues } from '@/features/profile/profile.input-schemas'
 import { useUpdateProfile } from '@/features/profile/hooks/use-update-profile'
 import { RoleBadge } from '@/features/users/components/role-badge'
-import { ImageFileInput } from '@/components/shared/image-file-input'
+import { ProfilePhoto } from '@/features/profile/components/profile-photo'
 import { applyApiValidationIssues } from '@/lib/apply-api-validation-issues'
-import { resolveImageUploadErrorMessageId } from '@/lib/resolve-image-upload-error'
 import { translate } from '@/lib/i18n/translate'
 import { useTranslate } from '@/lib/i18n/use-translate'
 import { notifySuccess } from '@/lib/notify'
@@ -48,8 +47,6 @@ interface PersonalInfoFormProps {
 function buildDefaultValues(user: UserDetailParsed): PersonalInfoFormValues {
   return {
     username: user.username,
-    avatar: null,
-    clearAvatar: false,
     isMarketingOptedIn: user.isMarketingOptedIn,
   }
 }
@@ -74,25 +71,18 @@ export function PersonalInfoForm({ user }: PersonalInfoFormProps): React.JSX.Ele
       EDITABLE_FIELDS,
     ) as UsersUpdateProfileRequestInput
 
-    if (values.clearAvatar && values.avatar === null) patch.clearAvatar = true
-
-    if (Object.keys(patch).length === 0 && values.avatar === null) return
+    if (Object.keys(patch).length === 0) return
 
     mutation.mutate(
-      { input: patch, avatar: values.avatar },
+      { input: patch, avatar: null },
       {
         onSuccess: () => {
           notifySuccess({ title: translate('profile.personal_info.submit_success') })
-          form.reset({ ...values, avatar: null, clearAvatar: false })
+          form.reset(values)
         },
         onError: (error) => {
           if (error instanceof ApiError && error.status === HttpStatus.CONFLICT) {
             form.setError(CONFLICT_FIELD, { message: t('users.form.error.conflict') })
-            return
-          }
-          const imageErrorMessageId = resolveImageUploadErrorMessageId(error)
-          if (imageErrorMessageId !== null) {
-            form.setError('avatar', { message: t(imageErrorMessageId) })
             return
           }
           if (error instanceof ApiError && error.code === ErrorCode.UNPROCESSABLE_ENTITY) {
@@ -112,7 +102,6 @@ export function PersonalInfoForm({ user }: PersonalInfoFormProps): React.JSX.Ele
   const isPending = mutation.isPending
   const { isDirty, errors } = form.formState
   const hasErrors = Object.keys(errors).length > 0
-  const isAvatarCleared = form.watch('clearAvatar')
   const canSubmit = isDirty && !hasErrors && !isPending
 
   return (
@@ -121,7 +110,16 @@ export function PersonalInfoForm({ user }: PersonalInfoFormProps): React.JSX.Ele
         <CardTitle>{t('profile.personal_info.title')}</CardTitle>
         <CardDescription>{t('profile.personal_info.description')}</CardDescription>
       </CardHeader>
-      <CardContent>
+      <CardContent className="flex flex-col gap-6">
+        <div className="flex items-center gap-4">
+          <ProfilePhoto user={user} className="size-16 text-2xl" />
+          <div className="flex min-w-0 flex-col">
+            <p className="font-semibold wrap-anywhere">{user.username ?? user.email}</p>
+            <div className="mt-1">
+              <RoleBadge role={user.role} />
+            </div>
+          </div>
+        </div>
         <Form {...form}>
           <form
             className="flex flex-col gap-4"
@@ -134,13 +132,6 @@ export function PersonalInfoForm({ user }: PersonalInfoFormProps): React.JSX.Ele
               <Label htmlFor={EMAIL_INPUT_ID}>{t('profile.personal_info.email_label')}</Label>
               <Input id={EMAIL_INPUT_ID} value={user.email} disabled readOnly />
               <FormDescription>{t('profile.personal_info.email_help')}</FormDescription>
-            </div>
-
-            <div className="flex flex-col gap-1.5">
-              <Label>{t('profile.personal_info.role_label')}</Label>
-              <div>
-                <RoleBadge role={user.role} />
-              </div>
             </div>
 
             <FormField
@@ -161,35 +152,6 @@ export function PersonalInfoForm({ user }: PersonalInfoFormProps): React.JSX.Ele
                     />
                   </FormControl>
                   <FormDescription>{t('profile.personal_info.username_help')}</FormDescription>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-
-            <FormField
-              control={form.control}
-              name="avatar"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>{t('profile.personal_info.avatar_label')}</FormLabel>
-                  <FormControl>
-                    <ImageFileInput
-                      value={field.value}
-                      currentImageUrl={user.avatar?.urls.md ?? null}
-                      isCurrentImageCleared={isAvatarCleared}
-                      previewAlt={t('profile.personal_info.avatar_preview_alt')}
-                      removeLabel={t('common.image_upload.remove')}
-                      disabled={isPending}
-                      onFileChange={field.onChange}
-                      onClearCurrent={() => {
-                        form.setValue('clearAvatar', true, { shouldDirty: true })
-                      }}
-                      onBlur={field.onBlur}
-                      name={field.name}
-                      ref={field.ref}
-                    />
-                  </FormControl>
-                  <FormDescription>{t('profile.personal_info.avatar_help')}</FormDescription>
                   <FormMessage />
                 </FormItem>
               )}

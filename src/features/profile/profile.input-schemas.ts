@@ -23,8 +23,6 @@ const trimmedUsernameSchema = z
 
 export const personalInfoFormSchema = z.object({
   username: trimmedUsernameSchema.nullable(),
-  avatar: z.file().nullable(),
-  clearAvatar: z.boolean(),
   isMarketingOptedIn: z.boolean(),
 })
 
