@@ -191,7 +191,7 @@ describe('EditListDialog — language', () => {
     renderDialog(list)
 
     await userEvent.click(screen.getByRole('combobox', { name: LANGUAGE_LABEL }))
-    await userEvent.click(await screen.findByRole('option', { name: 'English' }))
+    await userEvent.click(await screen.findByRole('option', { name: '🇬🇧 English' }))
     await userEvent.click(screen.getByRole('button', { name: SAVE_BUTTON_NAME }))
 
     await waitFor(() => {
@@ -202,12 +202,12 @@ describe('EditListDialog — language', () => {
   it('shows the stored language and offers no empty option', async () => {
     renderDialog(buildList('creator', { language: 'fr', isInspiration: true }))
     const select = screen.getByRole('combobox', { name: LANGUAGE_LABEL })
-    expect(select).toHaveTextContent('French')
+    expect(select).toHaveTextContent('🇫🇷 Français')
 
     await userEvent.click(select)
 
     const options = await screen.findAllByRole('option')
-    expect(options.map((option) => option.textContent)).toEqual(['French', 'English'])
+    expect(options.map((option) => option.textContent)).toEqual(['🇫🇷 Français', '🇬🇧 English'])
   })
 
   it('does not send an unchanged language with another field', async () => {
@@ -232,7 +232,7 @@ describe('EditListDialog — language', () => {
     renderDialog(buildList('creator'))
 
     await userEvent.click(screen.getByRole('combobox', { name: LANGUAGE_LABEL }))
-    await userEvent.click(await screen.findByRole('option', { name: 'French' }))
+    await userEvent.click(await screen.findByRole('option', { name: '🇫🇷 Français' }))
     await userEvent.click(screen.getByRole('button', { name: SAVE_BUTTON_NAME }))
 
     expect(await screen.findByText('Invalid language.')).toBeInTheDocument()

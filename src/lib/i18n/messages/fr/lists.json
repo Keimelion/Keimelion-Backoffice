@@ -57,8 +57,6 @@
   "lists.form.inspiration_section.description": "Cette liste appartient à un créateur : publiez-la pour l'afficher sur la page Inspiration. La langue indique dans quelle version du site elle apparaît ; si vous ne la choisissez pas, celle du compte du créateur est utilisée.",
   "lists.form.language_label": "Langue",
   "lists.form.language_placeholder": "Non définie",
-  "lists.form.language_option.fr": "Français",
-  "lists.form.language_option.en": "Anglais",
   "lists.table.language_badge.fr": "FR",
   "lists.table.language_badge.en": "EN",
   "lists.form.is_inspiration_label": "Publier dans l'inspiration",

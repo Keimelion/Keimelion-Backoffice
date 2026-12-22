@@ -15,22 +15,14 @@ import {
   FormMessage,
 } from '@/components/ui/form'
 import { Input } from '@/components/ui/input'
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select'
+import { LocaleSelect } from '@/components/shared/locale-select'
 import { Switch } from '@/components/ui/switch'
 import { Textarea } from '@/components/ui/textarea'
 import {
   MAX_LIST_PERSONAL_NOTE_LENGTH,
   MAX_TAG_NAME_LENGTH,
   MAX_TAGS_PER_RESOURCE,
-  listLanguageSchema,
 } from '@keimelion/sdk/schemas'
-import type { ListLanguageParsed } from '@keimelion/sdk/schemas'
 import {
   editListFormResolverSchema,
   type EditListFormValues,
@@ -39,17 +31,11 @@ import { TagsPicker } from '@/features/items/components/item-form/tags-picker'
 import { OccasionTypePicker } from '@/features/occasion-types/components/occasion-type-picker'
 import { haveSameUnorderedValues } from '@/lib/have-same-unordered-values'
 import { useTranslate } from '@/lib/i18n/use-translate'
-import type { MessageId } from '@/lib/i18n/messages/en'
 import type { AdminListDetailParsed } from '@keimelion/sdk/schemas'
 
 export type ListFormEditValues = EditListFormValues
 
 const INSPIRATION_SECTION_TITLE_ID = 'list-form-inspiration-section-title'
-
-const LANGUAGE_MESSAGE_IDS: Record<ListLanguageParsed, MessageId> = {
-  fr: 'lists.form.language_option.fr',
-  en: 'lists.form.language_option.en',
-}
 
 interface ListFormProps {
   mode: 'edit'
@@ -170,24 +156,16 @@ export function ListForm(props: ListFormProps): React.JSX.Element {
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>{t('lists.form.language_label')}</FormLabel>
-                    <Select
-                      value={field.value ?? ''}
-                      onValueChange={field.onChange}
-                      disabled={isPending}
-                    >
-                      <FormControl>
-                        <SelectTrigger>
-                          <SelectValue placeholder={t('lists.form.language_placeholder')} />
-                        </SelectTrigger>
-                      </FormControl>
-                      <SelectContent>
-                        {listLanguageSchema.options.map((language) => (
-                          <SelectItem key={language} value={language}>
-                            {t(LANGUAGE_MESSAGE_IDS[language])}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
+                    <FormControl>
+                      <LocaleSelect
+                        value={field.value ?? null}
+                        onChange={field.onChange}
+                        placeholder={t('lists.form.language_placeholder')}
+                        disabled={isPending}
+                        name={field.name}
+                        ref={field.ref}
+                      />
+                    </FormControl>
                     <FormMessage />
                   </FormItem>
                 )}

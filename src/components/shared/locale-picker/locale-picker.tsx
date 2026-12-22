@@ -7,15 +7,9 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
-import { LOCALES, LOCALE_NATIVE_NAMES } from '@/lib/i18n/locale'
-import type { Locale } from '@/lib/i18n/locale'
+import { LOCALES, LOCALE_FLAGS, LOCALE_NATIVE_NAMES } from '@/lib/i18n/locale'
 import { useLocaleStore } from '@/lib/i18n/locale-store'
 import { useTranslate } from '@/lib/i18n/use-translate'
-
-const LOCALE_FLAG: Record<Locale, string> = {
-  fr: '🇫🇷',
-  en: '🇬🇧',
-}
 
 export function LocalePicker(): React.JSX.Element {
   const locale = useLocaleStore((state) => state.locale)
@@ -26,7 +20,7 @@ export function LocalePicker(): React.JSX.Element {
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button variant="outline" size="sm" aria-label={t('common.locale_picker.select_language')}>
-          {LOCALE_FLAG[locale]} {LOCALE_NATIVE_NAMES[locale]}
+          {LOCALE_FLAGS[locale]} {LOCALE_NATIVE_NAMES[locale]}
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
@@ -37,7 +31,7 @@ export function LocalePicker(): React.JSX.Element {
               setLocale(localeOption)
             }}
           >
-            {LOCALE_FLAG[localeOption]} {LOCALE_NATIVE_NAMES[localeOption]}
+            {LOCALE_FLAGS[localeOption]} {LOCALE_NATIVE_NAMES[localeOption]}
           </DropdownMenuItem>
         ))}
       </DropdownMenuContent>
