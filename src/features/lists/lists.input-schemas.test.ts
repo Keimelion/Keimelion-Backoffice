@@ -33,18 +33,15 @@ describe('listListsQuerySchema', () => {
     expect(result.success).toBe(false)
   })
 
-  it.each([
-    ['true', true],
-    ['false', false],
-  ])('parses isInspiration=%s from the URL', (raw, expected) => {
-    const result = listListsQuerySchema.safeParse({ isInspiration: raw })
+  it('parses isInspiration=true from the URL', () => {
+    const result = listListsQuerySchema.safeParse({ isInspiration: 'true' })
     expect(result.success).toBe(true)
     if (!result.success) return
-    expect(result.data.isInspiration).toBe(expected)
+    expect(result.data.isInspiration).toBe(true)
   })
 
-  it('rejects an isInspiration value other than true or false', () => {
-    expect(listListsQuerySchema.safeParse({ isInspiration: 'yes' }).success).toBe(false)
+  it.each(['false', 'yes'])('rejects isInspiration=%s', (raw) => {
+    expect(listListsQuerySchema.safeParse({ isInspiration: raw }).success).toBe(false)
   })
 
   it('accepts fr and en as the language filter only', () => {

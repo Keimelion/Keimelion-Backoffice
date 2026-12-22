@@ -21,13 +21,18 @@ const TAGS_MAX_MESSAGE = `A list can have at most ${String(MAX_TAGS_PER_RESOURCE
 
 const SORT_VALUES = buildSortValues(LIST_SORT_FIELDS)
 
+export const INSPIRATION_PUBLISHED_VALUE = 'true'
+
 export const listListsQuerySchema = z.object({
   ...basePaginationShape,
   id: z.uuid().optional(),
   search: z.string().trim().min(1).optional(),
   occasionTypeId: z.uuid().optional(),
   ownerUserId: z.uuid().optional(),
-  isInspiration: z.stringbool({ truthy: ['true'], falsy: ['false'] }).optional(),
+  isInspiration: z
+    .literal(INSPIRATION_PUBLISHED_VALUE)
+    .transform(() => true)
+    .optional(),
   language: listLanguageSchema.optional(),
   sort: z.enum(SORT_VALUES).optional(),
 })

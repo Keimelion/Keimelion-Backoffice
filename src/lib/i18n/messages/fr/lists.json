@@ -20,8 +20,6 @@
   "lists.filters.owner_label": "ID propriétaire",
   "lists.filters.owner_placeholder": "UUID du propriétaire",
   "lists.filters.inspiration_label": "Inspiration",
-  "lists.filters.inspiration_published": "Publiées",
-  "lists.filters.inspiration_not_published": "Non publiées",
   "lists.filters.language_label": "Langue",
   "lists.filters.all_option": "Toutes",
   "lists.sub_table.column.image": "Image",

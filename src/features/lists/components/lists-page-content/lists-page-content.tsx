@@ -15,10 +15,15 @@ import { UserRefCell } from '@/components/shared/user-ref-cell'
 import { useListSearchParams } from '@/components/shared/use-list-search-params'
 import { Badge } from '@/components/ui/badge'
 import { isAdmin } from '@/data-access/_shared/auth-storage'
-import { listListsQuerySchema } from '@/features/lists/lists.input-schemas'
+import {
+  INSPIRATION_PUBLISHED_VALUE,
+  listListsQuerySchema,
+} from '@/features/lists/lists.input-schemas'
 import { useAdminLists } from '@/features/lists/hooks/use-admin-lists'
 import { useCurrentUserRole } from '@/features/auth/hooks/use-current-user-role'
 import { useOccasionTypes } from '@/features/occasion-types/hooks/use-occasion-types'
+import { BadgeToggleFilter } from '@/components/shared/badge-toggle-filter'
+import { InspirationBadge } from '@/features/lists/components/inspiration-badge'
 import { DeleteListDialog } from '@/features/lists/components/delete-list-dialog'
 import { EditListDialog } from '@/features/lists/components/edit-list-dialog'
 import { ListItemsSubTable } from '@/features/lists/components/list-items-sub-table'
@@ -36,8 +41,6 @@ const OWNER_PARAM = 'ownerUserId'
 const SORT_PARAM = 'sort'
 const ID_PARAM = 'id'
 const PRICE_DECIMALS = 2
-const INSPIRATION_BADGE_CLASSES =
-  'border-transparent bg-amber-500 text-xs text-white hover:bg-amber-500/80'
 
 const LANGUAGE_BADGE_MESSAGE_IDS: Record<ListLanguageParsed, MessageId> = {
   fr: 'lists.table.language_badge.fr',
@@ -45,6 +48,7 @@ const LANGUAGE_BADGE_MESSAGE_IDS: Record<ListLanguageParsed, MessageId> = {
 }
 
 const INSPIRATION_PARAM = 'isInspiration'
+const INSPIRATION_FILTER_VALUES = [INSPIRATION_PUBLISHED_VALUE] as const
 const LANGUAGE_PARAM = 'language'
 
 const CLEARABLE_PARAMS = [
@@ -141,16 +145,6 @@ export function ListsPageContent(): React.JSX.Element {
       },
       {
         type: 'select',
-        paramName: INSPIRATION_PARAM,
-        label: t('lists.filters.inspiration_label'),
-        placeholder: t('lists.filters.all_option'),
-        options: [
-          { value: String(true), label: t('lists.filters.inspiration_published') },
-          { value: String(false), label: t('lists.filters.inspiration_not_published') },
-        ],
-      },
-      {
-        type: 'select',
         paramName: LANGUAGE_PARAM,
         label: t('lists.filters.language_label'),
         placeholder: t('lists.filters.all_option'),
@@ -223,6 +217,13 @@ export function ListsPageContent(): React.JSX.Element {
         toolbar={
           <div className="flex flex-wrap items-end gap-3">
             <DataTableFilters filters={listsFilters} />
+            <div className="mb-1.5 h-6 w-px self-end bg-border" />
+            <BadgeToggleFilter<typeof INSPIRATION_PUBLISHED_VALUE>
+              paramName={INSPIRATION_PARAM}
+              label={t('lists.filters.inspiration_label')}
+              values={INSPIRATION_FILTER_VALUES}
+              renderBadge={() => <InspirationBadge />}
+            />
             <ClearFiltersButton paramNames={CLEARABLE_PARAMS} />
           </div>
         }
@@ -284,11 +285,7 @@ function buildColumns({
         <div className="flex flex-col gap-0.5">
           <span className="flex items-center gap-2 font-medium">
             {list.title}
-            {list.isInspiration ? (
-              <Badge className={INSPIRATION_BADGE_CLASSES}>
-                {t('lists.table.inspiration_badge')}
-              </Badge>
-            ) : null}
+            {list.isInspiration ? <InspirationBadge /> : null}
             {list.isInspiration && list.language !== null ? (
               <Badge variant="outline" className="text-xs">
                 {t(LANGUAGE_BADGE_MESSAGE_IDS[list.language])}

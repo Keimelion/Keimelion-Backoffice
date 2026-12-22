@@ -100,29 +100,42 @@ describe('ListsPageContent — inspiration badges', () => {
 describe('ListsPageContent — inspiration and language filters', () => {
   it('passes the inspiration and language filters kept in the URL to the lists query', () => {
     mockLists([])
-    useSearchParamsMock.mockReturnValue(new URLSearchParams('isInspiration=false&language=en'))
+    useSearchParamsMock.mockReturnValue(new URLSearchParams('isInspiration=true&language=en'))
     renderContent()
     expect(vi.mocked(useAdminLists)).toHaveBeenLastCalledWith(
-      expect.objectContaining({ isInspiration: false, language: 'en' }),
+      expect.objectContaining({ isInspiration: true, language: 'en' }),
       expect.anything(),
+    )
+    expect(screen.getByRole('button', { name: 'Inspiration' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
     )
   })
 
-  it('drops an invalid inspiration value from the URL', () => {
+  it.each(['false', 'maybe'])('ignores isInspiration=%s from an old URL', (raw) => {
     mockLists([])
-    useSearchParamsMock.mockReturnValue(new URLSearchParams('isInspiration=maybe'))
+    useSearchParamsMock.mockReturnValue(new URLSearchParams(`isInspiration=${raw}`))
     renderContent()
     const lastFilters = vi.mocked(useAdminLists).mock.lastCall?.[0]
     expect(lastFilters).toBeDefined()
     expect(lastFilters?.isInspiration).toBeUndefined()
   })
 
-  it('writes the published inspiration filter to the URL', async () => {
+  it('turns the inspiration filter on with the pill', async () => {
     mockLists([])
     renderContent()
-    await userEvent.click(screen.getByRole('combobox', { name: 'Inspiration' }))
-    await userEvent.click(await screen.findByRole('option', { name: 'Published' }))
+    const pill = screen.getByRole('button', { name: 'Inspiration' })
+    expect(pill).toHaveAttribute('aria-pressed', 'false')
+    await userEvent.click(pill)
     expect(replaceMock).toHaveBeenLastCalledWith('?isInspiration=true', { scroll: false })
+  })
+
+  it('turns the inspiration filter off when the active pill is clicked again', async () => {
+    mockLists([])
+    useSearchParamsMock.mockReturnValue(new URLSearchParams('isInspiration=true'))
+    renderContent()
+    await userEvent.click(screen.getByRole('button', { name: 'Inspiration' }))
+    expect(replaceMock).toHaveBeenLastCalledWith('?', { scroll: false })
   })
 
   it('offers the languages with their flag and native name', async () => {
