@@ -1,6 +1,6 @@
 import { createElement, useEffect, useEffectEvent } from 'react'
 import type { Area } from 'react-easy-crop'
-import { screen, waitFor } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ErrorCode, HttpStatus } from '@keimelion/sdk/enums'
@@ -137,6 +137,13 @@ afterEach(() => {
 })
 
 describe('EditListDialog — cover', () => {
+  it('sits in the inspiration section', () => {
+    renderDialog(buildList({}))
+
+    const section = screen.getByRole('region', { name: 'Inspiration' })
+    expect(within(section).getByRole('button', { name: 'Add a cover' })).toBeInTheDocument()
+  })
+
   it('is only offered while the list is published to inspiration', async () => {
     renderDialog(buildList({ isInspiration: false }))
     expect(screen.queryByRole('group', { name: 'Cover photo' })).not.toBeInTheDocument()
