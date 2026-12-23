@@ -8,6 +8,8 @@ import { QUARTER_TURN_DEGREES } from '@/lib/crop-photo'
 import type { PhotoCrop } from '@/lib/crop-photo'
 import { useTranslate } from '@/lib/i18n/use-translate'
 import { cn } from '@/lib/utils'
+import { computeCropLayout } from './crop-layout'
+import type { CropFrameMeasure } from './crop-layout'
 import { useIsSettled } from './use-is-settled'
 
 export const PhotoCropFrames = {
@@ -21,7 +23,7 @@ interface FrameStyle {
   aspect: number
   cropShape: 'round' | 'rect'
   className: string
-  isRotatable: boolean
+  frameShare: number
 }
 
 const FRAME_STYLES: Readonly<Record<PhotoCropFrame, FrameStyle>> = {
@@ -29,9 +31,9 @@ const FRAME_STYLES: Readonly<Record<PhotoCropFrame, FrameStyle>> = {
     aspect: 1,
     cropShape: 'round',
     className: 'aspect-square max-sm:max-w-[320px]',
-    isRotatable: true,
+    frameShare: 1,
   },
-  cover: { aspect: 3 / 2, cropShape: 'rect', className: 'aspect-3/2', isRotatable: false },
+  cover: { aspect: 3 / 2, cropShape: 'rect', className: 'aspect-4/3', frameShare: 0.86 },
 }
 
 const MIN_ZOOM = 1
@@ -60,12 +62,19 @@ export function PhotoCropper({
   onUnreadable,
 }: PhotoCropperProps): React.JSX.Element {
   const t = useTranslate()
-  const { aspect, cropShape, className, isRotatable } = FRAME_STYLES[frame]
+  const { aspect, cropShape, className, frameShare } = FRAME_STYLES[frame]
   const [crop, setCrop] = useState(CENTERED)
   const [quarterTurns, setQuarterTurns] = useState(UPRIGHT)
   const [zoom, setZoom] = useState(MIN_ZOOM)
+  const [measure, setMeasure] = useState<CropFrameMeasure | null>(null)
   const frameRef = useRef<HTMLDivElement>(null)
   const isSettled = useIsSettled(frameRef)
+  const { cropSize, minZoom } = computeCropLayout({
+    measure,
+    aspect,
+    frameShare,
+    isSideways: quarterTurns % 2 === 1,
+  })
   const rotate = (addedTurns: number): void => {
     setCrop(CENTERED)
     setQuarterTurns((turns) => (turns + addedTurns) % QUARTER_TURNS_PER_TURN)
@@ -80,17 +89,23 @@ export function PhotoCropper({
           <Cropper
             image={photoUrl}
             crop={crop}
-            zoom={zoom}
+            zoom={zoom * minZoom}
             aspect={aspect}
             rotation={quarterTurns * QUARTER_TURN_DEGREES}
-            minZoom={MIN_ZOOM}
-            maxZoom={MAX_ZOOM}
+            minZoom={MIN_ZOOM * minZoom}
+            maxZoom={MAX_ZOOM * minZoom}
             cropShape={cropShape}
             showGrid={false}
-            objectFit="cover"
+            objectFit="contain"
             keyboardStep={KEYBOARD_STEP_PX}
             onCropChange={setCrop}
-            onZoomChange={setZoom}
+            onZoomChange={(nextZoom) => {
+              setZoom(nextZoom / minZoom)
+            }}
+            setMediaSize={(mediaSize) => {
+              setMeasure({ frameWidth: frameRef.current?.offsetWidth ?? 0, mediaSize })
+            }}
+            {...(cropSize === null ? {} : { cropSize })}
             onCropComplete={(_area, areaPixels) => {
               onCropChange({ photoUrl, area: areaPixels, quarterTurns })
             }}
@@ -104,33 +119,29 @@ export function PhotoCropper({
         ) : null}
       </div>
       <div className="mx-auto flex w-full max-sm:max-w-[320px] items-center gap-3">
-        {isRotatable ? (
-          <Button
-            type="button"
-            variant="outline"
-            size="icon"
-            aria-label={t('common.photo.rotate_left')}
-            onClick={() => {
-              rotate(LEFT_TURN)
-            }}
-          >
-            <RotateCcw aria-hidden="true" />
-          </Button>
-        ) : null}
+        <Button
+          type="button"
+          variant="outline"
+          size="icon"
+          aria-label={t('common.photo.rotate_left')}
+          onClick={() => {
+            rotate(LEFT_TURN)
+          }}
+        >
+          <RotateCcw aria-hidden="true" />
+        </Button>
         <ZoomSlider zoom={zoom} onZoomChange={setZoom} />
-        {isRotatable ? (
-          <Button
-            type="button"
-            variant="outline"
-            size="icon"
-            aria-label={t('common.photo.rotate_right')}
-            onClick={() => {
-              rotate(RIGHT_TURN)
-            }}
-          >
-            <RotateCw aria-hidden="true" />
-          </Button>
-        ) : null}
+        <Button
+          type="button"
+          variant="outline"
+          size="icon"
+          aria-label={t('common.photo.rotate_right')}
+          onClick={() => {
+            rotate(RIGHT_TURN)
+          }}
+        >
+          <RotateCw aria-hidden="true" />
+        </Button>
       </div>
     </div>
   )
