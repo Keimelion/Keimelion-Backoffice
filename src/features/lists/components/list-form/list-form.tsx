@@ -177,6 +177,13 @@ export function ListForm(props: ListFormProps): React.JSX.Element {
                 )}
               />
             </div>
+            {values.isInspiration === true ? (
+              <CoverField
+                control={form.control}
+                currentCoverUrl={list.coverImage?.urls.md ?? null}
+                isDisabled={isPending}
+              />
+            ) : null}
           </section>
         ) : null}
 
@@ -260,14 +267,6 @@ export function ListForm(props: ListFormProps): React.JSX.Element {
             </FormItem>
           )}
         />
-
-        {values.isInspiration === true ? (
-          <CoverField
-            control={form.control}
-            currentCoverUrl={list.coverImage?.urls.md ?? null}
-            isDisabled={isPending}
-          />
-        ) : null}
 
         <FormField
           control={form.control}
