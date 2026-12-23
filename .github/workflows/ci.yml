@@ -48,6 +48,15 @@ jobs:
       - name: Run smoke specs
         run: npm run test:e2e
 
+  # Pre-prod image, pulled by the deploy that starts once this workflow is green.
+  image:
+    needs: [ci, e2e]
+    if: github.event_name == 'push'
+    permissions:
+      contents: read
+      packages: write
+    uses: Keimelion/Keimelion-Infra/.github/workflows/docker-publish.yml@v0.9.0
+
   pr-title:
     if: github.event_name == 'pull_request'
     uses: Keimelion/Keimelion-Infra/.github/workflows/pr-title.yml@v0.6.4
