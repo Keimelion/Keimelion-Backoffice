@@ -12,6 +12,9 @@ import { useCurrencyStore } from '@/lib/i18n/currency-store'
 
 export const LISTS_QUERY_KEY = ['lists'] as const
 
+const IMAGE_FIELD = 'image'
+const CLEARED_FIELD_VALUE = ''
+
 export interface ListAdminListsParams {
   page?: number | undefined
   limit?: number | undefined
@@ -54,8 +57,10 @@ export async function fetchAdminList(id: string): Promise<AdminListDetailParsed>
 export async function updateList(
   id: string,
   input: AdminListsUpdateRequestInput,
+  coverImage: File | null,
 ): Promise<AdminListDetailParsed> {
-  const { list } = await apiClient.admin.lists.update(id, input)
+  const body = coverImage === null ? input : buildUpdateListFormData(input, coverImage)
+  const { list } = await apiClient.admin.lists.update(id, body)
   return list
 }
 
@@ -76,4 +81,19 @@ export async function listAdminListItems(
 
 function getDisplayCurrency(): Currency {
   return useCurrencyStore.getState().currency
+}
+
+function buildUpdateListFormData(input: AdminListsUpdateRequestInput, coverImage: File): FormData {
+  const formData = new FormData()
+  Object.entries(input).forEach(([field, value]) => {
+    if (value === undefined) return
+    formData.set(field, toFormDataValue(value))
+  })
+  formData.set(IMAGE_FIELD, coverImage)
+  return formData
+}
+
+function toFormDataValue(value: unknown): string {
+  if (value === null) return CLEARED_FIELD_VALUE
+  return typeof value === 'string' ? value : JSON.stringify(value)
 }

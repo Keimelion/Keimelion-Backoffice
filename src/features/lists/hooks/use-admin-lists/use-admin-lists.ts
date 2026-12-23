@@ -62,6 +62,7 @@ export function useAdminList(id: string | null): UseQueryResult<AdminListDetailP
 interface UpdateListVariables {
   id: string
   input: AdminListsUpdateRequestInput
+  coverImage: File | null
 }
 
 export function useUpdateList(): UseMutationResult<
@@ -71,7 +72,7 @@ export function useUpdateList(): UseMutationResult<
 > {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: ({ id, input }) => updateList(id, input),
+    mutationFn: ({ id, input, coverImage }) => updateList(id, input, coverImage),
     meta: { silent: true },
     onSuccess: async (_data, variables) => {
       await Promise.all([

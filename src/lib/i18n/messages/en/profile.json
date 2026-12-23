@@ -43,10 +43,6 @@
   "profile.photo.saving": "Saving…",
   "profile.photo.crop_title": "Crop your photo",
   "profile.photo.crop_description": "Drag the photo to place it, and zoom if you like.",
-  "profile.photo.crop_area": "Photo position",
-  "profile.photo.zoom": "Zoom",
-  "profile.photo.rotate_left": "Rotate left",
-  "profile.photo.rotate_right": "Rotate right",
   "profile.photo.crop_cancel": "Cancel",
   "profile.photo.crop_save": "Save photo"
 }

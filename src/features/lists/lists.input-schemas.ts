@@ -78,16 +78,22 @@ const editableListFieldsShape = {
 export const updateListInputSchema = z.strictObject({
   ...editableListFieldsShape,
   language: listLanguageSchema.optional(),
+  clearCoverImage: z.boolean().optional(),
 })
 
 export type UpdateListInput = z.infer<typeof updateListInputSchema>
 
+export const REMOVED_COVER = 'removed'
+
 export const editListFormResolverSchema = z.object({
   ...editableListFieldsShape,
   language: listLanguageSchema.nullable().optional(),
+  coverChange: z.union([z.file(), z.literal(REMOVED_COVER)]).nullable(),
 })
 
 export type EditListFormValues = z.infer<typeof editListFormResolverSchema>
+
+export type ListCoverChange = EditListFormValues['coverChange']
 
 export const listItemsPaginationQuerySchema = z.object({ ...basePaginationShape })
 

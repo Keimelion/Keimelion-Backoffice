@@ -46,6 +46,7 @@ function buildList(
     eventDate: null,
     personalNote: null,
     isInspiration: false,
+    coverImage: null,
     language: null,
     owner: buildAdminUser({ role: ownerRole }),
     tags: [],

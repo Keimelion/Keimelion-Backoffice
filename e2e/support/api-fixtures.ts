@@ -3,6 +3,7 @@ import type {
   AdminItemsGetResponseInput,
   AdminItemsListResponseInput,
   AdminListsListResponseInput,
+  AdminTagsListResponseInput,
   AdminShopsListResponseInput,
   AdminStatsGetResponseInput,
   AdminUsersListResponseInput,
@@ -157,6 +158,7 @@ export const LISTS_LIST_RESPONSE: AdminListsListResponseInput = {
       eventDate: null,
       personalNote: null,
       isInspiration: false,
+      coverImage: null,
       language: null,
       owner: OWNER_USER,
       tags: [],
@@ -168,6 +170,11 @@ export const LISTS_LIST_RESPONSE: AdminListsListResponseInput = {
     },
   ],
   pagination: { ...SINGLE_PAGE, total: 1 },
+}
+
+export const TAGS_LIST_RESPONSE: AdminTagsListResponseInput = {
+  items: [],
+  pagination: { ...SINGLE_PAGE, total: 0 },
 }
 
 export const FEEDBACK_LIST_RESPONSE: AdminFeedbackListResponseInput = {

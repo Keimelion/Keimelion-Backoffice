@@ -7,6 +7,7 @@ import { FormDialog } from '@/components/shared/form-dialog'
 import { ListForm } from '@/features/lists/components/list-form'
 import type { ListFormEditValues } from '@/features/lists/components/list-form'
 import { useUpdateList } from '@/features/lists/hooks/use-admin-lists'
+import { REMOVED_COVER } from '@/features/lists/lists.input-schemas'
 import type { UpdateListInput } from '@/features/lists/lists.input-schemas'
 import { applyApiValidationIssues } from '@/lib/apply-api-validation-issues'
 import { collapseTagsIssuePaths } from '@/lib/collapse-tags-issue-paths'
@@ -14,6 +15,7 @@ import { haveSameUnorderedValues } from '@/lib/have-same-unordered-values'
 import { translate } from '@/lib/i18n/translate'
 import { notifySuccess } from '@/lib/notify'
 import { pickChangedFields } from '@/lib/pick-changed-fields'
+import { resolveImageUploadErrorMessageId } from '@/lib/resolve-image-upload-error'
 import { useTranslate } from '@/lib/i18n/use-translate'
 import type { MessageId } from '@/lib/i18n/messages/en'
 import { ApiError } from '@keimelion/sdk/client'
@@ -79,8 +81,12 @@ export function EditListDialog({
       patch.language = submittedLanguage
     }
 
+    const { coverChange } = values
+    if (coverChange === REMOVED_COVER) patch.clearCoverImage = true
+    const coverImage = coverChange === REMOVED_COVER ? null : coverChange
+
     mutation.mutate(
-      { id: list.id, input: patch },
+      { id: list.id, input: patch, coverImage },
       {
         onSuccess: (updated) => {
           notifySuccess({
@@ -94,6 +100,11 @@ export function EditListDialog({
             setError(canPublishToInspiration ? 'isInspiration' : 'root', {
               message: t(inspirationRefusalMessageId),
             })
+            return
+          }
+          const imageErrorMessageId = resolveImageUploadErrorMessageId(error)
+          if (imageErrorMessageId !== null) {
+            setError('coverChange', { message: t(imageErrorMessageId) })
             return
           }
           if (error instanceof ApiError && error.status === HttpStatus.CONFLICT) {
