@@ -43,10 +43,6 @@
   "profile.photo.saving": "Enregistrement…",
   "profile.photo.crop_title": "Recadrer la photo",
   "profile.photo.crop_description": "Faites glisser la photo pour la placer, et zoomez si besoin.",
-  "profile.photo.crop_area": "Position de la photo",
-  "profile.photo.zoom": "Zoom",
-  "profile.photo.rotate_left": "Pivoter vers la gauche",
-  "profile.photo.rotate_right": "Pivoter vers la droite",
   "profile.photo.crop_cancel": "Annuler",
   "profile.photo.crop_save": "Enregistrer la photo"
 }

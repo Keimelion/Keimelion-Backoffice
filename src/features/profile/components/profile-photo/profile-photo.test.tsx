@@ -8,9 +8,11 @@ import { ErrorCode } from '@keimelion/sdk/enums'
 import type { UserDetailParsed } from '@keimelion/sdk/schemas'
 import { renderWithQueryClient } from '@/test/test-utils'
 
-const cropping = vi.hoisted(() => ({ cropPhoto: vi.fn<(crop: PhotoCrop) => Promise<File>>() }))
+const cropping = vi.hoisted(() => ({
+  cropPhoto: vi.fn<(crop: PhotoCrop, maxWidthPx: number) => Promise<File>>(),
+}))
 
-vi.mock('@/features/profile/crop-photo', () => ({ ...cropping, QUARTER_TURN_DEGREES: 90 }))
+vi.mock('@/lib/crop-photo', () => ({ ...cropping, QUARTER_TURN_DEGREES: 90 }))
 vi.mock('react-easy-crop', () => ({ default: CropperStub }))
 vi.mock('@/data-access/users/profile.api', () => ({ updateMe: vi.fn() }))
 vi.mock('@/data-access/_shared/auth-storage', () => ({
@@ -29,7 +31,7 @@ vi.mock('sonner', () => ({
 
 import { updateMe } from '@/data-access/users/profile.api'
 import { ProfilePhoto } from '@/features/profile/components/profile-photo'
-import type { PhotoCrop } from '@/features/profile/crop-photo'
+import type { PhotoCrop } from '@/lib/crop-photo'
 
 const PHOTO_URL = 'blob:photo'
 const CROP_AREA: Area = { x: 10, y: 20, width: 300, height: 300 }
@@ -138,11 +140,14 @@ describe('ProfilePhoto', () => {
     await waitFor(() => {
       expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
     })
-    expect(cropping.cropPhoto).toHaveBeenCalledWith({
-      photoUrl: PHOTO_URL,
-      area: CROP_AREA,
-      quarterTurns: 3,
-    })
+    expect(cropping.cropPhoto).toHaveBeenCalledWith(
+      {
+        photoUrl: PHOTO_URL,
+        area: CROP_AREA,
+        quarterTurns: 3,
+      },
+      800,
+    )
     expect(updateMe).toHaveBeenCalledExactlyOnceWith({}, CROPPED_PHOTO)
   })
 

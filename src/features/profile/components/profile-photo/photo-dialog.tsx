@@ -11,10 +11,10 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
+import { PhotoCropFrames, PhotoCropper } from '@/components/shared/photo-cropper'
 import { Button } from '@/components/ui/button'
-import type { PhotoCrop } from '@/features/profile/crop-photo'
+import type { PhotoCrop } from '@/lib/crop-photo'
 import { useTranslate } from '@/lib/i18n/use-translate'
-import { PhotoCropper } from './photo-cropper'
 import { PhotoDropFrame } from './photo-drop-frame'
 import { PhotoAvatar } from './photo-avatar'
 
@@ -138,6 +138,7 @@ function PhotoDialogBody({
     return (
       <PhotoCropper
         key={pickedUrl}
+        frame={PhotoCropFrames.CIRCLE}
         photoUrl={pickedUrl}
         isDisabled={isSaving}
         onCropChange={onCropChange}

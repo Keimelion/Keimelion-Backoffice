@@ -27,6 +27,7 @@ import {
   editListFormResolverSchema,
   type EditListFormValues,
 } from '@/features/lists/lists.input-schemas'
+import { CoverField } from '@/features/lists/components/cover-field'
 import { TagsPicker } from '@/features/items/components/item-form/tags-picker'
 import { OccasionTypePicker } from '@/features/occasion-types/components/occasion-type-picker'
 import { haveSameUnorderedValues } from '@/lib/have-same-unordered-values'
@@ -55,6 +56,7 @@ function buildDefaultValues(list: AdminListDetailParsed): ListFormEditValues {
     isInspiration: list.isInspiration,
     language: list.language,
     tags: list.tags.map((tag) => tag.name),
+    coverChange: null,
   }
 }
 
@@ -65,6 +67,7 @@ function computeHasChanges(list: AdminListDetailParsed, values: ListFormEditValu
   if (values.personalNote !== list.personalNote) return true
   if (values.isInspiration !== list.isInspiration) return true
   if (values.language !== list.language) return true
+  if (values.coverChange !== null) return true
   const originalTagNames = list.tags.map((tag) => tag.name)
   const submittedTagNames = values.tags ?? []
   return !haveSameUnorderedValues(originalTagNames, submittedTagNames)
@@ -138,7 +141,10 @@ export function ListForm(props: ListFormProps): React.JSX.Element {
                       <FormControl>
                         <Switch
                           checked={field.value ?? false}
-                          onCheckedChange={field.onChange}
+                          onCheckedChange={(isChecked) => {
+                            field.onChange(isChecked)
+                            if (!isChecked) form.setValue('coverChange', null)
+                          }}
                           disabled={isPending}
                         />
                       </FormControl>
@@ -254,6 +260,14 @@ export function ListForm(props: ListFormProps): React.JSX.Element {
             </FormItem>
           )}
         />
+
+        {values.isInspiration === true ? (
+          <CoverField
+            control={form.control}
+            currentCoverUrl={list.coverImage?.urls.md ?? null}
+            isDisabled={isPending}
+          />
+        ) : null}
 
         <FormField
           control={form.control}

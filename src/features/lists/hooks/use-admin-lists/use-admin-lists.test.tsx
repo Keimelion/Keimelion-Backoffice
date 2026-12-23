@@ -47,6 +47,7 @@ const MOCK_LIST = {
   eventDate: null,
   personalNote: null,
   isInspiration: false,
+  coverImage: null,
   language: null,
   createdAt: new Date('2024-01-01T00:00:00.000Z'),
   updatedAt: new Date('2024-01-01T00:00:00.000Z'),
@@ -147,7 +148,7 @@ describe('useUpdateList', () => {
     const { result } = renderHook(() => useUpdateList(), {
       wrapper: createQueryClientWrapper(),
     })
-    result.current.mutate({ id: LIST_ID, input: { title: 'Renamed' } })
+    result.current.mutate({ id: LIST_ID, input: { title: 'Renamed' }, coverImage: null })
     await waitFor(() => {
       expect(result.current.isSuccess).toBe(true)
     })

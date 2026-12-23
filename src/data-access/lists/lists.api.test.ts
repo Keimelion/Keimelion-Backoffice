@@ -48,6 +48,7 @@ const MOCK_LIST = {
   eventDate: null,
   personalNote: null,
   isInspiration: false,
+  coverImage: null,
   language: null,
   owner: MOCK_OWNER,
   tags: [],
@@ -252,7 +253,7 @@ describe('updateList', () => {
     mock.onPatch(`/admin/lists/${LIST_ID}`).reply(HttpStatus.OK, {
       list: { ...MOCK_LIST, title: 'Renamed' },
     })
-    const list = await updateList(LIST_ID, { title: 'Renamed' })
+    const list = await updateList(LIST_ID, { title: 'Renamed' }, null)
     expect(list.title).toBe('Renamed')
   })
 
@@ -262,7 +263,24 @@ describe('updateList', () => {
       expect(parsed).toEqual({ title: 'Renamed', tags: ['family'] })
       return [HttpStatus.OK, { list: MOCK_LIST }]
     })
-    await updateList(LIST_ID, { title: 'Renamed', tags: ['family'] })
+    await updateList(LIST_ID, { title: 'Renamed', tags: ['family'] }, null)
+  })
+
+  it('sends the cover as multipart, with cleared fields as empty strings', async () => {
+    mock.onPatch(`/admin/lists/${LIST_ID}`).reply((config) => {
+      const body = config.data as FormData
+      expect(body.get('title')).toBe('Renamed')
+      expect(body.get('tags')).toBe('["family"]')
+      expect(body.get('description')).toBe('')
+      expect(body.get('isInspiration')).toBe('true')
+      expect(body.get('image')).toBeInstanceOf(File)
+      return [HttpStatus.OK, { list: MOCK_LIST }]
+    })
+    await updateList(
+      LIST_ID,
+      { title: 'Renamed', tags: ['family'], description: null, isInspiration: true },
+      new File(['cover'], 'photo.jpg', { type: 'image/jpeg' }),
+    )
   })
 
   it('throws ApiError on 422', async () => {
@@ -271,7 +289,7 @@ describe('updateList', () => {
       message: 'Validation failed',
       metadata: { issues: [{ path: 'title', message: 'Required', code: 'invalid_type' }] },
     })
-    await expect(updateList(LIST_ID, { title: '' })).rejects.toBeInstanceOf(ApiError)
+    await expect(updateList(LIST_ID, { title: '' }, null)).rejects.toBeInstanceOf(ApiError)
   })
 })
 

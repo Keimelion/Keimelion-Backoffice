@@ -40,6 +40,7 @@ function buildList(overrides: Partial<AdminListDetailParsed> = {}): AdminListDet
     eventDate: null,
     personalNote: null,
     isInspiration: false,
+    coverImage: null,
     language: null,
     owner: null,
     tags: [],
