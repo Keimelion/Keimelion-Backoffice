@@ -1,23 +1,26 @@
 import { z } from 'zod'
-import { ADMIN_SHOPS_SORT_FIELDS, sortOrderSchema } from '@keimelion/sdk/schemas'
+import {
+  ADMIN_SHOPS_SORT_FIELDS,
+  MAX_CATALOG_SLUG_LENGTH,
+  MAX_SHOP_HOSTNAME_LENGTH,
+  MAX_SHOP_LOGO_URL_LENGTH,
+  MAX_SHOP_NAME_LENGTH,
+  MIN_CATALOG_SLUG_LENGTH,
+  MIN_SHOP_NAME_LENGTH,
+  sortOrderSchema,
+} from '@keimelion/sdk/schemas'
 import { basePaginationShape, buildSortValues } from '@/lib/list-query-input-schema'
 
 const SLUG_REGEX = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
-const SLUG_MIN_LENGTH = 2
-const SLUG_MAX_LENGTH = 60
-const NAME_MIN_LENGTH = 1
-const NAME_MAX_LENGTH = 120
-const DOMAIN_MAX_LENGTH = 253
-const LOGO_URL_MAX_LENGTH = 2048
 
 const SLUG_INVALID_MESSAGE =
   'Slug must be lowercase letters and digits separated by hyphens (e.g. my-shop).'
 const NAME_REQUIRED_MESSAGE = 'Name is required.'
-const NAME_TOO_LONG_MESSAGE = 'Name must be 120 characters or fewer.'
-const DOMAIN_TOO_LONG_MESSAGE = 'Domain must be 253 characters or fewer.'
+const NAME_TOO_LONG_MESSAGE = `Name must be ${String(MAX_SHOP_NAME_LENGTH)} characters or fewer.`
+const DOMAIN_TOO_LONG_MESSAGE = `Domain must be ${String(MAX_SHOP_HOSTNAME_LENGTH)} characters or fewer.`
 const LOGO_URL_INVALID_MESSAGE = 'Logo URL must be a valid URL.'
 const LOGO_URL_HTTPS_MESSAGE = 'Logo URL must use HTTPS.'
-const LOGO_URL_TOO_LONG_MESSAGE = 'Logo URL must be 2048 characters or fewer.'
+const LOGO_URL_TOO_LONG_MESSAGE = `Logo URL must be ${String(MAX_SHOP_LOGO_URL_LENGTH)} characters or fewer.`
 
 const SORT_VALUES = buildSortValues(ADMIN_SHOPS_SORT_FIELDS)
 
@@ -37,25 +40,25 @@ export type ListShopsQuery = z.infer<typeof listShopsQuerySchema>
 const slugSchema = z
   .string()
   .trim()
-  .min(SLUG_MIN_LENGTH, { message: SLUG_INVALID_MESSAGE })
-  .max(SLUG_MAX_LENGTH, { message: SLUG_INVALID_MESSAGE })
+  .min(MIN_CATALOG_SLUG_LENGTH, { message: SLUG_INVALID_MESSAGE })
+  .max(MAX_CATALOG_SLUG_LENGTH, { message: SLUG_INVALID_MESSAGE })
   .regex(SLUG_REGEX, { message: SLUG_INVALID_MESSAGE })
 
 const nameSchema = z
   .string()
   .trim()
-  .min(NAME_MIN_LENGTH, { message: NAME_REQUIRED_MESSAGE })
-  .max(NAME_MAX_LENGTH, { message: NAME_TOO_LONG_MESSAGE })
+  .min(MIN_SHOP_NAME_LENGTH, { message: NAME_REQUIRED_MESSAGE })
+  .max(MAX_SHOP_NAME_LENGTH, { message: NAME_TOO_LONG_MESSAGE })
 
 const domainSchema = z
   .string()
   .trim()
-  .max(DOMAIN_MAX_LENGTH, { message: DOMAIN_TOO_LONG_MESSAGE })
+  .max(MAX_SHOP_HOSTNAME_LENGTH, { message: DOMAIN_TOO_LONG_MESSAGE })
   .nullable()
 
 const logoUrlSchema = z
   .url({ message: LOGO_URL_INVALID_MESSAGE })
-  .max(LOGO_URL_MAX_LENGTH, { message: LOGO_URL_TOO_LONG_MESSAGE })
+  .max(MAX_SHOP_LOGO_URL_LENGTH, { message: LOGO_URL_TOO_LONG_MESSAGE })
   .refine((value) => value.startsWith('https://'), { message: LOGO_URL_HTTPS_MESSAGE })
   .nullable()
 

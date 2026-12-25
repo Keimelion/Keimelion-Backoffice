@@ -6,18 +6,18 @@ import {
   MAX_CATEGORIES_PER_ITEM,
   MAX_ITEM_DESCRIPTION_LENGTH,
   MAX_ITEM_NAME_LENGTH,
+  MAX_SOURCE_URL_LENGTH,
   MAX_TAGS_PER_RESOURCE,
 } from '@keimelion/sdk/schemas'
 import { basePaginationShape, buildSortValues } from '@/lib/list-query-input-schema'
 import { resourceTagNameSchema } from '@/features/tags/tags.input-schemas'
 
-const SOURCE_URL_MAX_LENGTH = 2048
 const PRICE_REGEX = /^\d{1,8}(\.\d{1,2})?$/
 const NAME_MIN_LENGTH = 1
 
 const SOURCE_URL_INVALID_MESSAGE = 'Source URL must be a valid URL.'
 const SOURCE_URL_HTTPS_MESSAGE = 'Source URL must use HTTPS.'
-const SOURCE_URL_TOO_LONG_MESSAGE = 'Source URL must be 2048 characters or fewer.'
+const SOURCE_URL_TOO_LONG_MESSAGE = `Source URL must be ${String(MAX_SOURCE_URL_LENGTH)} characters or fewer.`
 const SOURCE_IDENTIFIER_REQUIRED_MESSAGE = 'A source must have either a URL or a shop.'
 const PRICE_INVALID_MESSAGE =
   'Price must be a decimal with up to 8 digits before the dot and 2 after (e.g. 19.99).'
@@ -33,7 +33,7 @@ const TAGS_MAX_MESSAGE = `An item can have at most ${String(MAX_TAGS_PER_RESOURC
 
 const httpsSourceUrlSchema = z
   .url({ message: SOURCE_URL_INVALID_MESSAGE })
-  .max(SOURCE_URL_MAX_LENGTH, { message: SOURCE_URL_TOO_LONG_MESSAGE })
+  .max(MAX_SOURCE_URL_LENGTH, { message: SOURCE_URL_TOO_LONG_MESSAGE })
   .refine((value) => value.startsWith('https://'), { message: SOURCE_URL_HTTPS_MESSAGE })
 
 const priceSchema = z.string().regex(PRICE_REGEX, { message: PRICE_INVALID_MESSAGE })

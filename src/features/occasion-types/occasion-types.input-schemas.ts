@@ -1,11 +1,13 @@
 import { z } from 'zod'
-import { sortOrderSchema } from '@keimelion/sdk/schemas'
+import {
+  MAX_OCCASION_TYPE_EMOJI_LENGTH,
+  MAX_OCCASION_TYPE_SLUG_LENGTH,
+  MIN_OCCASION_TYPE_SLUG_LENGTH,
+  sortOrderSchema,
+} from '@keimelion/sdk/schemas'
 import { DEFAULT_LOCALE, LOCALES } from '@/lib/i18n/locale'
 
 const SLUG_REGEX = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
-const SLUG_MIN_LENGTH = 2
-const SLUG_MAX_LENGTH = 60
-const EMOJI_MAX_LENGTH = 10
 
 const SLUG_INVALID_MESSAGE =
   'Slug must be lowercase letters and digits separated by hyphens (e.g. my-occasion).'
@@ -28,10 +30,10 @@ const translationsShape = Object.fromEntries(translationsEntries) as {
 export const createOccasionTypeInputSchema = z.object({
   slug: z
     .string()
-    .min(SLUG_MIN_LENGTH, { message: SLUG_INVALID_MESSAGE })
-    .max(SLUG_MAX_LENGTH, { message: SLUG_INVALID_MESSAGE })
+    .min(MIN_OCCASION_TYPE_SLUG_LENGTH, { message: SLUG_INVALID_MESSAGE })
+    .max(MAX_OCCASION_TYPE_SLUG_LENGTH, { message: SLUG_INVALID_MESSAGE })
     .regex(SLUG_REGEX, { message: SLUG_INVALID_MESSAGE }),
-  emoji: z.string().trim().max(EMOJI_MAX_LENGTH).nullable().optional(),
+  emoji: z.string().trim().max(MAX_OCCASION_TYPE_EMOJI_LENGTH).nullable().optional(),
   sortOrder: sortOrderSchema,
   isActive: z.boolean(),
   translations: z.object(translationsShape),
