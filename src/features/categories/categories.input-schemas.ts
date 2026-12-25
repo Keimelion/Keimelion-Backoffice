@@ -1,9 +1,12 @@
 import { z } from 'zod'
-import { MAX_CATEGORY_DEPTH, MAX_CATEGORY_NAME_LENGTH } from '@keimelion/sdk/schemas'
+import {
+  MAX_CATALOG_SLUG_LENGTH,
+  MAX_CATEGORY_DEPTH,
+  MAX_CATEGORY_NAME_LENGTH,
+  MIN_CATALOG_SLUG_LENGTH,
+} from '@keimelion/sdk/schemas'
 
 const SLUG_REGEX = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
-const SLUG_MIN_LENGTH = 2
-const SLUG_MAX_LENGTH = 60
 const NAME_MIN_LENGTH = 1
 
 const SLUG_INVALID_MESSAGE =
@@ -17,8 +20,8 @@ export const CATEGORY_MAX_ALLOWED_DEPTH = MAX_CATEGORY_DEPTH - 1
 const slugSchema = z
   .string()
   .trim()
-  .min(SLUG_MIN_LENGTH, { message: SLUG_INVALID_MESSAGE })
-  .max(SLUG_MAX_LENGTH, { message: SLUG_INVALID_MESSAGE })
+  .min(MIN_CATALOG_SLUG_LENGTH, { message: SLUG_INVALID_MESSAGE })
+  .max(MAX_CATALOG_SLUG_LENGTH, { message: SLUG_INVALID_MESSAGE })
   .regex(SLUG_REGEX, { message: SLUG_INVALID_MESSAGE })
 
 const nameValueSchema = z

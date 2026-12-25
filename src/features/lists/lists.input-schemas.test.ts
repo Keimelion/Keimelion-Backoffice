@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { MAX_LIST_PERSONAL_NOTE_LENGTH } from '@keimelion/sdk/schemas'
+import { MAX_LIST_DESCRIPTION_LENGTH, MAX_LIST_PERSONAL_NOTE_LENGTH } from '@keimelion/sdk/schemas'
 import { listListsQuerySchema, updateListInputSchema } from '@/features/lists/lists.input-schemas'
 
 describe('listListsQuerySchema', () => {
@@ -71,6 +71,12 @@ describe('updateListInputSchema', () => {
       personalNote: 'a'.repeat(MAX_LIST_PERSONAL_NOTE_LENGTH + 1),
     })
     expect(result.success).toBe(false)
+  })
+
+  it('rejects a description longer than the SDK maximum', () => {
+    const description = 'a'.repeat(MAX_LIST_DESCRIPTION_LENGTH)
+    expect(updateListInputSchema.safeParse({ description }).success).toBe(true)
+    expect(updateListInputSchema.safeParse({ description: `${description}a` }).success).toBe(false)
   })
 
   it('accepts fr and en languages but refuses null', () => {

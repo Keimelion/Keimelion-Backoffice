@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import {
   LIST_SORT_FIELDS,
+  MAX_LIST_DESCRIPTION_LENGTH,
   MAX_LIST_PERSONAL_NOTE_LENGTH,
   MAX_LIST_TITLE_LENGTH,
   MAX_TAGS_PER_RESOURCE,
@@ -11,11 +12,10 @@ import { basePaginationShape, buildSortValues } from '@/lib/list-query-input-sch
 import { resourceTagNameSchema } from '@/features/tags/tags.input-schemas'
 
 const TITLE_MIN_LENGTH = 1
-const DESCRIPTION_MAX_LENGTH = 5000
 
 const TITLE_REQUIRED_MESSAGE = 'Title is required.'
 const TITLE_TOO_LONG_MESSAGE = `Title must be ${String(MAX_LIST_TITLE_LENGTH)} characters or fewer.`
-const DESCRIPTION_TOO_LONG_MESSAGE = `Description must be ${String(DESCRIPTION_MAX_LENGTH)} characters or fewer.`
+const DESCRIPTION_TOO_LONG_MESSAGE = `Description must be ${String(MAX_LIST_DESCRIPTION_LENGTH)} characters or fewer.`
 const OCCASION_TYPE_INVALID_MESSAGE = 'Occasion type must be a valid identifier.'
 const TAGS_MAX_MESSAGE = `A list can have at most ${String(MAX_TAGS_PER_RESOURCE)} tags.`
 
@@ -48,7 +48,7 @@ const titleSchema = z
 const descriptionSchema = z
   .string()
   .trim()
-  .max(DESCRIPTION_MAX_LENGTH, { message: DESCRIPTION_TOO_LONG_MESSAGE })
+  .max(MAX_LIST_DESCRIPTION_LENGTH, { message: DESCRIPTION_TOO_LONG_MESSAGE })
   .nullable()
 
 const occasionTypeIdSchema = z.uuid({ message: OCCASION_TYPE_INVALID_MESSAGE }).nullable()
