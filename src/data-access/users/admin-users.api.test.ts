@@ -199,8 +199,6 @@ const INVITED_USER_WIRE = {
   isCgvAccepted: false,
   cgvAcceptedAt: null,
   isMarketingOptedIn: false,
-  firstName: null,
-  lastName: null,
   emailPreferences: { news: false, giftReserved: false },
   locale: 'en' as const,
   defaultCurrency: 'EUR',

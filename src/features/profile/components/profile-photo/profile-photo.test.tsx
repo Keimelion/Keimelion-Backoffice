@@ -50,8 +50,6 @@ const USER: UserDetailParsed = {
   isCgvAccepted: true,
   cgvAcceptedAt: null,
   isMarketingOptedIn: false,
-  firstName: null,
-  lastName: null,
   emailPreferences: { news: false, giftReserved: false },
   locale: 'en',
   defaultCurrency: 'EUR',
