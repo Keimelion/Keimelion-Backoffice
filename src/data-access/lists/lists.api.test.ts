@@ -27,8 +27,6 @@ const MOCK_OWNER = {
   isCgvAccepted: true,
   cgvAcceptedAt: null,
   isMarketingOptedIn: false,
-  firstName: null,
-  lastName: null,
   emailPreferences: { news: false, giftReserved: false },
   locale: 'en' as const,
   emailVerifiedAt: null,

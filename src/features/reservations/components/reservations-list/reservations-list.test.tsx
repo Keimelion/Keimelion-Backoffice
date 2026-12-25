@@ -76,8 +76,6 @@ const BASE_RESERVATION: AdminReservationDetailParsed = {
     isCgvAccepted: true,
     cgvAcceptedAt: new Date('2024-01-01T00:00:00.000Z'),
     isMarketingOptedIn: false,
-    firstName: null,
-    lastName: null,
     emailPreferences: { news: false, giftReserved: false },
     locale: 'en' as const,
     defaultCurrency: 'EUR',
