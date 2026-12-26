@@ -1,3 +1,18 @@
+## [1.1.0](https://github.com/Keimelion/Keimelion-Backoffice/compare/v1.0.0...v1.1.0) (2026-12-26)
+
+### Features
+
+* /lists cover photo on inspiration lists (KEI-295) ([#175](https://github.com/Keimelion/Keimelion-Backoffice/issues/175)) ([b78ffbc](https://github.com/Keimelion/Keimelion-Backoffice/commit/b78ffbcdee19a8f12b32ef342d887b984b79cde1))
+* /lists publish creator lists to inspiration and creator role on /users (KEI-289) ([#173](https://github.com/Keimelion/Keimelion-Backoffice/issues/173)) ([2929e0a](https://github.com/Keimelion/Keimelion-Backoffice/commit/2929e0a5e59c72acbe499aab0c244b21766e9026))
+* /users and /profile manage profile photos (KEI-284) ([#174](https://github.com/Keimelion/Keimelion-Backoffice/issues/174)) ([1b9d627](https://github.com/Keimelion/Keimelion-Backoffice/commit/1b9d62763a49c9035546e7fb0955d30f51bd7d66))
+* /users ban and unban users (KEI-24) ([#172](https://github.com/Keimelion/Keimelion-Backoffice/issues/172)) ([4041be2](https://github.com/Keimelion/Keimelion-Backoffice/commit/4041be23df236d75c13c058bd285e3bb405a25dc))
+* /users create any role and mark an email as verified ([#171](https://github.com/Keimelion/Keimelion-Backoffice/issues/171)) ([e5c0d1b](https://github.com/Keimelion/Keimelion-Backoffice/commit/e5c0d1b956bcf09f2d2670320c40a6fac70117c3))
+
+### Bug Fixes
+
+* /lists cover photo sits in the inspiration section (KEI-295) ([#177](https://github.com/Keimelion/Keimelion-Backoffice/issues/177)) ([e813b59](https://github.com/Keimelion/Keimelion-Backoffice/commit/e813b59c239dae1844ed927bbf7c17fa12dd4086))
+* data-access read users without first and last name (KEI-299) ([#178](https://github.com/Keimelion/Keimelion-Backoffice/issues/178)) ([2ed8318](https://github.com/Keimelion/Keimelion-Backoffice/commit/2ed8318dbc64e6bb130e4dca991fa80942a9f930))
+
 ## [1.0.0](https://github.com/Keimelion/Keimelion-Backoffice/compare/v0.2.0...v1.0.0) (2026-12-19)
 
 ### ⚠ BREAKING CHANGES
