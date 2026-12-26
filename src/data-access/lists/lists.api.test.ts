@@ -27,8 +27,6 @@ const MOCK_OWNER = {
   isCgvAccepted: true,
   cgvAcceptedAt: null,
   isMarketingOptedIn: false,
-  firstName: null,
-  lastName: null,
   emailPreferences: { news: false, giftReserved: false },
   locale: 'en' as const,
   emailVerifiedAt: null,
@@ -46,6 +44,10 @@ const MOCK_LIST = {
   visibility: 'public' as const,
   occasionTypeId: OCCASION_TYPE_ID,
   eventDate: null,
+  personalNote: null,
+  isInspiration: false,
+  coverImage: null,
+  language: null,
   owner: MOCK_OWNER,
   tags: [],
   itemCount: 3,
@@ -182,6 +184,24 @@ describe('listAdminLists', () => {
     expect(response.items).toHaveLength(1)
   })
 
+  it.each([
+    [true, 'true'],
+    [false, 'false'],
+  ])('sends isInspiration[eq]=%s and the language filter', async (isInspiration, expected) => {
+    let sentParams: unknown = null
+    mock.onGet('/admin/lists').reply((config) => {
+      sentParams = config.params
+      return [
+        HttpStatus.OK,
+        { items: [], pagination: { page: 1, limit: 20, total: 0, totalPages: 0 } },
+      ]
+    })
+
+    await listAdminLists({ isInspiration, language: 'fr' })
+
+    expect(sentParams).toMatchObject({ 'isInspiration[eq]': expected, 'language[eq]': 'fr' })
+  })
+
   it('omits optional params when not set', async () => {
     mock.onGet('/admin/lists').reply((config) => {
       expect(config.params).toEqual({ page: '1', limit: '20', currency: 'EUR' })
@@ -231,7 +251,7 @@ describe('updateList', () => {
     mock.onPatch(`/admin/lists/${LIST_ID}`).reply(HttpStatus.OK, {
       list: { ...MOCK_LIST, title: 'Renamed' },
     })
-    const list = await updateList(LIST_ID, { title: 'Renamed' })
+    const list = await updateList(LIST_ID, { title: 'Renamed' }, null)
     expect(list.title).toBe('Renamed')
   })
 
@@ -241,7 +261,24 @@ describe('updateList', () => {
       expect(parsed).toEqual({ title: 'Renamed', tags: ['family'] })
       return [HttpStatus.OK, { list: MOCK_LIST }]
     })
-    await updateList(LIST_ID, { title: 'Renamed', tags: ['family'] })
+    await updateList(LIST_ID, { title: 'Renamed', tags: ['family'] }, null)
+  })
+
+  it('sends the cover as multipart, with cleared fields as empty strings', async () => {
+    mock.onPatch(`/admin/lists/${LIST_ID}`).reply((config) => {
+      const body = config.data as FormData
+      expect(body.get('title')).toBe('Renamed')
+      expect(body.get('tags')).toBe('["family"]')
+      expect(body.get('description')).toBe('')
+      expect(body.get('isInspiration')).toBe('true')
+      expect(body.get('image')).toBeInstanceOf(File)
+      return [HttpStatus.OK, { list: MOCK_LIST }]
+    })
+    await updateList(
+      LIST_ID,
+      { title: 'Renamed', tags: ['family'], description: null, isInspiration: true },
+      new File(['cover'], 'photo.jpg', { type: 'image/jpeg' }),
+    )
   })
 
   it('throws ApiError on 422', async () => {
@@ -250,7 +287,7 @@ describe('updateList', () => {
       message: 'Validation failed',
       metadata: { issues: [{ path: 'title', message: 'Required', code: 'invalid_type' }] },
     })
-    await expect(updateList(LIST_ID, { title: '' })).rejects.toBeInstanceOf(ApiError)
+    await expect(updateList(LIST_ID, { title: '' }, null)).rejects.toBeInstanceOf(ApiError)
   })
 })
 

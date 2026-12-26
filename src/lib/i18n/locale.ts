@@ -11,3 +11,8 @@ export const LOCALE_NATIVE_NAMES: Record<Locale, string> = {
   fr: 'Français',
   en: 'English',
 }
+
+export const LOCALE_FLAGS: Record<Locale, string> = {
+  fr: '🇫🇷',
+  en: '🇬🇧',
+}

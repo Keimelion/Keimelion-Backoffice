@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import {
+  MAX_SHOP_HOSTNAME_LENGTH,
+  MAX_SHOP_LOGO_URL_LENGTH,
+  MAX_SHOP_NAME_LENGTH,
+} from '@keimelion/sdk/schemas'
+import {
   createShopInputSchema,
   listShopsQuerySchema,
   updateShopInputSchema,
@@ -54,6 +59,19 @@ describe('createShopInputSchema', () => {
   it('accepts null domain and logoUrl', () => {
     const result = createShopInputSchema.safeParse({ ...VALID_INPUT, domain: null, logoUrl: null })
     expect(result.success).toBe(true)
+  })
+
+  it.each([
+    { field: 'name', label: 'Name', max: MAX_SHOP_NAME_LENGTH, prefix: '' },
+    { field: 'domain', label: 'Domain', max: MAX_SHOP_HOSTNAME_LENGTH, prefix: '' },
+    { field: 'logoUrl', label: 'Logo URL', max: MAX_SHOP_LOGO_URL_LENGTH, prefix: 'https://a.co/' },
+  ])('names the SDK maximum when $field is too long', ({ field, label, max, prefix }) => {
+    const atMax = prefix.padEnd(max, 'a')
+    expect(createShopInputSchema.safeParse({ ...VALID_INPUT, [field]: atMax }).success).toBe(true)
+    const result = createShopInputSchema.safeParse({ ...VALID_INPUT, [field]: `${atMax}a` })
+    expect(result.error?.issues[0]?.message).toBe(
+      `${label} must be ${String(max)} characters or fewer.`,
+    )
   })
 
   it('rejects a slug with uppercase letters', () => {

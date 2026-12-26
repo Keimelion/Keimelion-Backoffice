@@ -3,17 +3,22 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { UseMutationResult, UseQueryResult } from '@tanstack/react-query'
 import { normalizeFilters } from '@/data-access/_shared/normalize-filters'
+import { LISTS_QUERY_KEY } from '@/data-access/lists/lists.api'
 import {
   ADMIN_USERS_QUERY_KEY,
+  banAdminUser,
   createAdminUser,
   deleteAdminUser,
   listUsers,
-  resendStaffInvitation,
+  resendInvitation,
+  unbanAdminUser,
   updateAdminUser,
+  verifyAdminUserEmail,
 } from '@/data-access/users/admin-users.api'
 import type { ListUsersQuery } from '@/features/users/users.input-schemas'
 import type {
   AdminUserDetailParsed,
+  AdminUsersBanRequestInput,
   AdminUsersCreateRequestInput,
   AdminUsersUpdateRequestInput,
   PaginatedResponse,
@@ -69,7 +74,10 @@ export function useUpdateAdminUser(): UseMutationResult<
     mutationFn: ({ id, input }) => updateAdminUser(id, input),
     meta: { silent: true },
     onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: ADMIN_USERS_QUERY_KEY })
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ADMIN_USERS_QUERY_KEY }),
+        queryClient.invalidateQueries({ queryKey: LISTS_QUERY_KEY }),
+      ])
     },
   })
 }
@@ -84,14 +92,10 @@ export function useDeleteAdminUser(): UseMutationResult<void, Error, string> {
   })
 }
 
-export function useResendStaffInvitation(): UseMutationResult<
-  AdminUserDetailParsed,
-  Error,
-  string
-> {
+export function useResendInvitation(): UseMutationResult<AdminUserDetailParsed, Error, string> {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: resendStaffInvitation,
+    mutationFn: resendInvitation,
     meta: { silent: true },
     onSuccess: (user) => {
       queryClient.setQueriesData<PaginatedResponse<AdminUserDetailParsed>>(
@@ -100,6 +104,53 @@ export function useResendStaffInvitation(): UseMutationResult<
       )
     },
     onError: async () => {
+      await queryClient.invalidateQueries({ queryKey: ADMIN_USERS_QUERY_KEY })
+    },
+  })
+}
+
+export function useVerifyAdminUserEmail(): UseMutationResult<AdminUserDetailParsed, Error, string> {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: verifyAdminUserEmail,
+    meta: { silent: true },
+    onSuccess: (user) => {
+      queryClient.setQueriesData<PaginatedResponse<AdminUserDetailParsed>>(
+        { queryKey: USERS_LIST_QUERY_KEY },
+        (page) => replaceUserInPage(page, user),
+      )
+    },
+    onError: async () => {
+      await queryClient.invalidateQueries({ queryKey: ADMIN_USERS_QUERY_KEY })
+    },
+  })
+}
+
+interface BanAdminUserVariables {
+  id: string
+  input: AdminUsersBanRequestInput
+}
+
+export function useBanAdminUser(): UseMutationResult<
+  AdminUserDetailParsed,
+  Error,
+  BanAdminUserVariables
+> {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: ({ id, input }) => banAdminUser(id, input),
+    meta: { silent: true },
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ADMIN_USERS_QUERY_KEY })
+    },
+  })
+}
+
+export function useUnbanAdminUser(): UseMutationResult<AdminUserDetailParsed, Error, string> {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: unbanAdminUser,
+    onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ADMIN_USERS_QUERY_KEY })
     },
   })

@@ -56,19 +56,11 @@ describe('ResendInvitationButton', () => {
     })
   })
 
-  it.each([
-    [
-      HttpStatus.CONFLICT,
-      ErrorCode.STAFF_INVITATION_NOT_PENDING,
-      'This account has already been activated.',
-    ],
-    [
-      HttpStatus.UNPROCESSABLE_ENTITY,
-      ErrorCode.STAFF_INVITATION_NOT_STAFF_ACCOUNT,
-      'Only staff accounts can be invited.',
-    ],
-  ])('shows the API message for a %i %s error', async (status, code, message) => {
-    mock.onPost(RESEND_PATH).reply(status, apiErrorBody(code, message))
+  it('shows the API message when the invitation is no longer pending', async () => {
+    const message = 'This account has already been activated.'
+    mock
+      .onPost(RESEND_PATH)
+      .reply(HttpStatus.CONFLICT, apiErrorBody(ErrorCode.STAFF_INVITATION_NOT_PENDING, message))
 
     await clickResend()
 

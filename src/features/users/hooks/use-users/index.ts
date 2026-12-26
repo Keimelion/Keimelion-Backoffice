@@ -1,8 +1,11 @@
 export {
+  useBanAdminUser,
   useCreateAdminUser,
   useDeleteAdminUser,
-  useResendStaffInvitation,
+  useResendInvitation,
+  useUnbanAdminUser,
   useUpdateAdminUser,
   useUsers,
+  useVerifyAdminUserEmail,
   buildUsersListKey,
 } from './use-users'

@@ -3,18 +3,28 @@ import { act, renderHook, waitFor } from '@testing-library/react'
 import { QueryClientProvider } from '@tanstack/react-query'
 import { describe, expect, it, vi, beforeEach } from 'vitest'
 import { createQueryClientWrapper, createTestQueryClient } from '@/test/test-utils'
-import { useResendStaffInvitation, useUsers, buildUsersListKey } from './use-users'
+import {
+  useResendInvitation,
+  useUsers,
+  useVerifyAdminUserEmail,
+  buildUsersListKey,
+} from './use-users'
 
 vi.mock(import('@/data-access/users/admin-users.api'), async (importOriginal) => {
   const actual = await importOriginal()
   return {
     ...actual,
     listUsers: vi.fn(),
-    resendStaffInvitation: vi.fn(),
+    resendInvitation: vi.fn(),
+    verifyAdminUserEmail: vi.fn(),
   }
 })
 
-import { listUsers, resendStaffInvitation } from '@/data-access/users/admin-users.api'
+import {
+  listUsers,
+  resendInvitation,
+  verifyAdminUserEmail,
+} from '@/data-access/users/admin-users.api'
 
 const MOCK_USER = {
   id: 'u1',
@@ -27,8 +37,6 @@ const MOCK_USER = {
   isCgvAccepted: true,
   cgvAcceptedAt: null,
   isMarketingOptedIn: false,
-  firstName: null,
-  lastName: null,
   emailPreferences: { news: false, giftReserved: false },
   locale: 'en' as const,
   defaultCurrency: 'EUR' as const,
@@ -105,17 +113,17 @@ describe('buildUsersListKey', () => {
   })
 })
 
-describe('useResendStaffInvitation', () => {
+describe('useResendInvitation', () => {
   const LIST_KEY = buildUsersListKey({ page: 1 })
   const INVITED_USER = { ...MOCK_USER, status: 'invited' as const, activatedAt: null }
 
   function renderResendHook(): {
-    result: { current: ReturnType<typeof useResendStaffInvitation> }
+    result: { current: ReturnType<typeof useResendInvitation> }
     queryClient: ReturnType<typeof createTestQueryClient>
   } {
     const queryClient = createTestQueryClient()
     queryClient.setQueryData(LIST_KEY, { ...MOCK_RESPONSE, items: [INVITED_USER] })
-    const { result } = renderHook(() => useResendStaffInvitation(), {
+    const { result } = renderHook(() => useResendInvitation(), {
       wrapper: ({ children }: { children: ReactNode }) => (
         <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
       ),
@@ -125,7 +133,7 @@ describe('useResendStaffInvitation', () => {
 
   it('replaces the user in the cached list with the user returned by the API', async () => {
     const refreshedUser = { ...INVITED_USER, updatedAt: new Date('2024-02-01T00:00:00.000Z') }
-    vi.mocked(resendStaffInvitation).mockResolvedValue(refreshedUser)
+    vi.mocked(resendInvitation).mockResolvedValue(refreshedUser)
     const { result, queryClient } = renderResendHook()
 
     await act(async () => {
@@ -137,12 +145,61 @@ describe('useResendStaffInvitation', () => {
   })
 
   it('invalidates the users queries on failure so the status is refreshed', async () => {
-    vi.mocked(resendStaffInvitation).mockRejectedValue(new Error('Not pending'))
+    vi.mocked(resendInvitation).mockRejectedValue(new Error('Not pending'))
     const { result, queryClient } = renderResendHook()
     const invalidateSpy = vi.spyOn(queryClient, 'invalidateQueries')
 
     await act(async () => {
       await expect(result.current.mutateAsync(INVITED_USER.id)).rejects.toThrow('Not pending')
+    })
+
+    expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: ['users'] })
+  })
+})
+
+describe('useVerifyAdminUserEmail', () => {
+  const LIST_KEY = buildUsersListKey({ page: 1 })
+  const UNVERIFIED_USER = { ...MOCK_USER, status: 'unverified' as const, emailVerifiedAt: null }
+
+  function renderVerifyHook(): {
+    result: { current: ReturnType<typeof useVerifyAdminUserEmail> }
+    queryClient: ReturnType<typeof createTestQueryClient>
+  } {
+    const queryClient = createTestQueryClient()
+    queryClient.setQueryDefaults(LIST_KEY, { gcTime: Infinity })
+    queryClient.setQueryData(LIST_KEY, { ...MOCK_RESPONSE, items: [UNVERIFIED_USER] })
+    const { result } = renderHook(() => useVerifyAdminUserEmail(), {
+      wrapper: ({ children }: { children: ReactNode }) => (
+        <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+      ),
+    })
+    return { result, queryClient }
+  }
+
+  it('replaces the user in the cached list with the verified user', async () => {
+    const verifiedUser = {
+      ...UNVERIFIED_USER,
+      status: 'active' as const,
+      emailVerifiedAt: new Date('2024-02-01T00:00:00.000Z'),
+    }
+    vi.mocked(verifyAdminUserEmail).mockResolvedValue(verifiedUser)
+    const { result, queryClient } = renderVerifyHook()
+
+    await act(async () => {
+      await result.current.mutateAsync(UNVERIFIED_USER.id)
+    })
+
+    const cached = queryClient.getQueryData<typeof MOCK_RESPONSE>(LIST_KEY)
+    expect(cached?.items[0]).toEqual(verifiedUser)
+  })
+
+  it('invalidates the users queries on failure', async () => {
+    vi.mocked(verifyAdminUserEmail).mockRejectedValue(new Error('Boom'))
+    const { result, queryClient } = renderVerifyHook()
+    const invalidateSpy = vi.spyOn(queryClient, 'invalidateQueries')
+
+    await act(async () => {
+      await expect(result.current.mutateAsync(UNVERIFIED_USER.id)).rejects.toThrow('Boom')
     })
 
     expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: ['users'] })

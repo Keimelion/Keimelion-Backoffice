@@ -60,8 +60,6 @@ const TEST_USER = {
   isCgvAccepted: true,
   cgvAcceptedAt: null,
   isMarketingOptedIn: false,
-  firstName: null,
-  lastName: null,
   emailPreferences: { news: false, giftReserved: false },
   locale: 'en' as const,
   defaultCurrency: 'EUR' as const,

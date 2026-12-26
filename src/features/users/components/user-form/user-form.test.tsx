@@ -27,8 +27,6 @@ const MOCK_USER: AdminUserDetailParsed = {
   isCgvAccepted: true,
   cgvAcceptedAt: null,
   isMarketingOptedIn: false,
-  firstName: null,
-  lastName: null,
   emailPreferences: { news: false, giftReserved: false },
   locale: 'en' as const,
   defaultCurrency: 'EUR' as const,
@@ -46,6 +44,25 @@ const MOCK_USER: AdminUserDetailParsed = {
 }
 
 const EMAIL_PLACEHOLDER = 'name@example.com'
+
+const MOCK_USER_WITH_PHOTO: AdminUserDetailParsed = {
+  ...MOCK_USER,
+  avatarImageId: 'img-1',
+  avatar: {
+    id: 'img-1',
+    hash: 'h',
+    mime: 'image/webp',
+    sizeBytes: 1024,
+    width: 800,
+    height: 800,
+    createdAt: new Date('2024-01-01T00:00:00.000Z'),
+    urls: {
+      sm: 'https://cdn.example.com/avatar-sm.webp',
+      md: 'https://cdn.example.com/avatar-md.webp',
+      lg: 'https://cdn.example.com/avatar-lg.webp',
+    },
+  },
+}
 
 function renderCreateForm(onSubmit = vi.fn(), onDirtyChange = vi.fn()): void {
   renderWithQueryClient(
@@ -144,24 +161,24 @@ describe('UserForm (create mode)', () => {
   })
 })
 
-describe('UserForm (create mode) staff roles', () => {
-  it('only offers staff roles and defaults to moderator', async () => {
+describe('UserForm (create mode) roles', () => {
+  it('offers every role and defaults to user', async () => {
     renderCreateForm()
     const combobox = screen.getByRole('combobox')
-    expect(combobox).toHaveTextContent('Moderator')
+    expect(combobox).toHaveTextContent('User')
     await userEvent.click(combobox)
-    expect(await screen.findByRole('option', { name: 'Admin' })).toBeInTheDocument()
-    expect(screen.queryByRole('option', { name: 'User' })).not.toBeInTheDocument()
+    expect(await screen.findByRole('option', { name: 'Moderator' })).toBeInTheDocument()
+    expect(screen.getByRole('option', { name: 'Admin' })).toBeInTheDocument()
   })
 
-  it('submits the staff role with the create values', async () => {
+  it('submits the default user role with the create values', async () => {
     const onSubmit = vi.fn()
     renderCreateForm(onSubmit)
     await userEvent.type(screen.getByPlaceholderText(EMAIL_PLACEHOLDER), 'new@keimelion.app')
     await userEvent.click(screen.getByRole('button', { name: /create/i }))
     await waitFor(() => {
       expect(onSubmit).toHaveBeenCalledWith(
-        { email: 'new@keimelion.app', username: null, role: 'moderator' },
+        { email: 'new@keimelion.app', username: null, role: 'user' },
         expect.any(Function),
       )
     })
@@ -194,26 +211,54 @@ describe('UserForm (edit mode)', () => {
   })
 
   it('renders the uploaded avatar in the header when provided', () => {
-    renderEditForm({
-      ...MOCK_USER,
-      avatar: {
-        id: 'img-1',
-        hash: 'h',
-        mime: 'image/webp',
-        sizeBytes: 1024,
-        width: 800,
-        height: 800,
-        createdAt: new Date('2024-01-01T00:00:00.000Z'),
-        urls: {
-          sm: 'https://cdn.example.com/avatar-sm.webp',
-          md: 'https://cdn.example.com/avatar-md.webp',
-          lg: 'https://cdn.example.com/avatar-lg.webp',
-        },
-      },
-    })
+    renderEditForm(MOCK_USER_WITH_PHOTO)
     const img = screen.getByAltText('testuser')
     expect(img.tagName).toBe('IMG')
     expect(img).toHaveAttribute('src', 'https://cdn.example.com/avatar-md.webp')
+  })
+
+  it('offers no photo removal for an account without a photo', () => {
+    renderEditForm()
+    expect(screen.queryByRole('button', { name: 'Remove photo' })).not.toBeInTheDocument()
+  })
+
+  it('removes the photo on save, without the role nor its warning', async () => {
+    const onSubmit = vi.fn()
+    renderEditForm(MOCK_USER_WITH_PHOTO, onSubmit)
+    await userEvent.click(screen.getByRole('button', { name: 'Remove photo' }))
+    expect(screen.getByRole('img', { name: 'testuser' })).toHaveTextContent('T')
+    expect(screen.getByRole('status')).toHaveTextContent('The photo will be removed when you save.')
+    expect(screen.queryByText(/changing this user.*sign them out/i)).not.toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: /save/i }))
+    await waitFor(() => {
+      expect(onSubmit).toHaveBeenCalledWith({ clearAvatar: true }, expect.any(Function))
+    })
+  })
+
+  it('brings the photo back before saving', async () => {
+    renderEditForm(MOCK_USER_WITH_PHOTO)
+    await userEvent.click(screen.getByRole('button', { name: 'Remove photo' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Keep photo' }))
+    expect(screen.getByAltText('testuser')).toHaveAttribute(
+      'src',
+      'https://cdn.example.com/avatar-md.webp',
+    )
+    expect(screen.getByRole('button', { name: /save/i })).toBeDisabled()
+  })
+
+  it('sends the role and the photo removal together', async () => {
+    const onSubmit = vi.fn()
+    renderEditForm(MOCK_USER_WITH_PHOTO, onSubmit)
+    await userEvent.click(screen.getByRole('button', { name: 'Remove photo' }))
+    await userEvent.click(screen.getByRole('combobox'))
+    await userEvent.click(await screen.findByRole('option', { name: 'Moderator' }))
+    await userEvent.click(screen.getByRole('button', { name: /save/i }))
+    await waitFor(() => {
+      expect(onSubmit).toHaveBeenCalledWith(
+        { role: 'moderator', clearAvatar: true },
+        expect.any(Function),
+      )
+    })
   })
 
   it('keeps the submit button disabled when role is unchanged', () => {

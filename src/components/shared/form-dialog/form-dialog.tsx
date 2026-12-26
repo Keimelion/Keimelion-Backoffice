@@ -4,12 +4,21 @@ import { useState } from 'react'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { DiscardChangesDialog } from '@/components/shared/discard-changes-dialog'
 import { useTranslate } from '@/lib/i18n/use-translate'
+import { cn } from '@/lib/utils'
+
+type FormDialogSize = 'default' | 'wide'
+
+const SIZE_CLASSES: Record<FormDialogSize, string> = {
+  default: 'max-w-xl',
+  wide: 'w-[calc(100vw-2rem)] max-w-3xl',
+}
 
 interface FormDialogProps {
   open: boolean
   onOpenChange: (open: boolean) => void
   title: string
   isFormDirty: boolean
+  size?: FormDialogSize
   children: React.ReactNode
 }
 
@@ -18,6 +27,7 @@ export function FormDialog({
   onOpenChange,
   title,
   isFormDirty,
+  size = 'default',
   children,
 }: FormDialogProps): React.JSX.Element {
   const t = useTranslate()
@@ -43,7 +53,7 @@ export function FormDialog({
     <>
       <Dialog open={open} onOpenChange={handleDialogOpenChange}>
         <DialogContent
-          className="flex max-h-[calc(100vh-2rem)] max-w-xl flex-col"
+          className={cn('flex max-h-[calc(100vh-2rem)] flex-col', SIZE_CLASSES[size])}
           onInteractOutside={(event) => {
             const originalEvent = event.detail.originalEvent
             const target = originalEvent.target as HTMLElement | null

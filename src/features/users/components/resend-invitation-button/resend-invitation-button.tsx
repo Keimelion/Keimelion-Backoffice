@@ -5,7 +5,7 @@ import { ApiError } from '@keimelion/sdk/client'
 import { ErrorCode } from '@keimelion/sdk/enums'
 import type { AdminUserDetailParsed } from '@keimelion/sdk/schemas'
 import { IconButton } from '@/components/shared/icon-button'
-import { useResendStaffInvitation } from '@/features/users/hooks/use-users'
+import { useResendInvitation } from '@/features/users/hooks/use-users'
 import { translate } from '@/lib/i18n/translate'
 import { useTranslate } from '@/lib/i18n/use-translate'
 import { notifyError, notifySuccess } from '@/lib/notify'
@@ -14,14 +14,9 @@ interface ResendInvitationButtonProps {
   user: AdminUserDetailParsed
 }
 
-const STAFF_INVITATION_ERROR_CODES: readonly string[] = [
-  ErrorCode.STAFF_INVITATION_NOT_PENDING,
-  ErrorCode.STAFF_INVITATION_NOT_STAFF_ACCOUNT,
-]
-
 export function ResendInvitationButton({ user }: ResendInvitationButtonProps): React.JSX.Element {
   const t = useTranslate()
-  const mutation = useResendStaffInvitation()
+  const mutation = useResendInvitation()
 
   function handleClick(): void {
     mutation.mutate(user.id, {
@@ -46,7 +41,7 @@ export function ResendInvitationButton({ user }: ResendInvitationButtonProps): R
 }
 
 function notifyResendError(error: Error): void {
-  if (error instanceof ApiError && STAFF_INVITATION_ERROR_CODES.includes(error.code)) {
+  if (error instanceof ApiError && error.code === ErrorCode.STAFF_INVITATION_NOT_PENDING) {
     notifyError({ title: error.message })
     return
   }
