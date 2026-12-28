@@ -1,6 +1,6 @@
 # Keimelion Backoffice
 
-**The admin backoffice for [Keimelion](https://keimelion.com)** — collaborative wishlists.
+**The admin backoffice for [Keimelion](https://keimelion.app)** — collaborative wishlists.
 
 ![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white)
 ![Next.js](https://img.shields.io/badge/Next.js-15-000000?logo=next.js&logoColor=white)
