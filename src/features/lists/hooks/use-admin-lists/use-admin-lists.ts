@@ -10,6 +10,7 @@ import {
   listAdminLists,
   updateList,
 } from '@/data-access/lists/lists.api'
+import { TAGS_QUERY_KEY } from '@/data-access/tags/tags.api'
 import type { ListListsQuery } from '@/features/lists/lists.input-schemas'
 import { useCurrencyStore } from '@/lib/i18n/currency-store'
 import type { Currency } from '@/lib/i18n/currency'
@@ -78,6 +79,7 @@ export function useUpdateList(): UseMutationResult<
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: LISTS_QUERY_KEY }),
         queryClient.invalidateQueries({ queryKey: buildAdminListKey(variables.id) }),
+        queryClient.invalidateQueries({ queryKey: TAGS_QUERY_KEY }),
       ])
     },
   })

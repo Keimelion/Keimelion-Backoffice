@@ -1,5 +1,6 @@
 import { renderHook, waitFor } from '@testing-library/react'
 import { describe, expect, it, vi, beforeEach } from 'vitest'
+import { useAdminTags } from '@/features/tags/hooks/use-admin-tags'
 import { createQueryClientWrapper } from '@/test/test-utils'
 import {
   buildAdminListKey,
@@ -19,6 +20,11 @@ vi.mock('@/data-access/lists/lists.api', () => ({
   listAdminListItems: vi.fn(),
 }))
 
+vi.mock('@/data-access/tags/tags.api', () => ({
+  TAGS_QUERY_KEY: ['tags'] as const,
+  listAdminTags: vi.fn(),
+}))
+
 vi.mock('sonner', () => ({
   toast: { error: vi.fn(), success: vi.fn(), info: vi.fn(), warning: vi.fn() },
 }))
@@ -29,6 +35,7 @@ import {
   listAdminLists,
   updateList,
 } from '@/data-access/lists/lists.api'
+import { listAdminTags } from '@/data-access/tags/tags.api'
 
 const LIST_ID = '11111111-1111-4111-8111-111111111111'
 
@@ -56,6 +63,11 @@ const MOCK_LIST = {
 const MOCK_RESPONSE = {
   items: [MOCK_LIST],
   pagination: { page: 1, limit: 20, total: 1, totalPages: 1 },
+}
+
+const MOCK_TAGS_RESPONSE = {
+  items: [],
+  pagination: { page: 1, limit: 100, total: 0, totalPages: 0 },
 }
 
 beforeEach(() => {
@@ -155,6 +167,26 @@ describe('useUpdateList', () => {
     expect(updateList).toHaveBeenCalled()
     expect(vi.mocked(updateList).mock.calls[0]?.[0]).toBe(LIST_ID)
     expect(vi.mocked(updateList).mock.calls[0]?.[1]).toEqual({ title: 'Renamed' })
+  })
+
+  it('refetches the tags so a newly created tag is listed', async () => {
+    vi.mocked(listAdminTags).mockResolvedValue(MOCK_TAGS_RESPONSE)
+    vi.mocked(updateList).mockResolvedValue(MOCK_LIST)
+    const { result } = renderHook(
+      () => ({ tags: useAdminTags({ page: 1, limit: 100 }), mutation: useUpdateList() }),
+      { wrapper: createQueryClientWrapper() },
+    )
+    await waitFor(() => {
+      expect(result.current.tags.isSuccess).toBe(true)
+    })
+    result.current.mutation.mutate({
+      id: LIST_ID,
+      input: { tags: ['brand-new'] },
+      coverImage: null,
+    })
+    await waitFor(() => {
+      expect(listAdminTags).toHaveBeenCalledTimes(2)
+    })
   })
 })
 

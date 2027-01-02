@@ -10,6 +10,7 @@ import {
   listAdminItems,
   updateItem,
 } from '@/data-access/items/items.api'
+import { TAGS_QUERY_KEY } from '@/data-access/tags/tags.api'
 import type { CreateItemInput, ListItemsQuery } from '@/features/items/items.input-schemas'
 import type {
   AdminItemDetailParsed,
@@ -65,7 +66,10 @@ export function useCreateItem(): UseMutationResult<
     mutationFn: ({ input, image }) => createItem(input, image),
     meta: { silent: true },
     onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: ITEMS_QUERY_KEY })
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ITEMS_QUERY_KEY }),
+        queryClient.invalidateQueries({ queryKey: TAGS_QUERY_KEY }),
+      ])
     },
   })
 }
@@ -89,6 +93,7 @@ export function useUpdateItem(): UseMutationResult<
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: ITEMS_QUERY_KEY }),
         queryClient.invalidateQueries({ queryKey: buildAdminItemKey(variables.id) }),
+        queryClient.invalidateQueries({ queryKey: TAGS_QUERY_KEY }),
       ])
     },
   })
