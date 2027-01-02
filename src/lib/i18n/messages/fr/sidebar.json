@@ -10,6 +10,9 @@
   "sidebar.nav.feedback": "Retours",
   "sidebar.nav.reports": "Signalements",
   "sidebar.nav.reservations": "Réservations",
-  "sidebar.versions.summary": "Backoffice {backofficeVersion} · API {apiVersion}",
+  "sidebar.versions.backoffice": "Backoffice {version}",
+  "sidebar.versions.api": "API {version}",
+  "sidebar.versions.web": "Web {version}",
+  "sidebar.versions.extension": "Extension {version}",
   "sidebar.versions.unknown": "—"
 }
