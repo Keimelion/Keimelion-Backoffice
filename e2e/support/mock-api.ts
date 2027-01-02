@@ -1,5 +1,6 @@
 import type { Page, Route } from '@playwright/test'
 import {
+  DEPLOYED_VERSIONS_RESPONSE,
   FEEDBACK_LIST_RESPONSE,
   HEALTH_RESPONSE,
   ITEMS_LIST_RESPONSE,
@@ -15,6 +16,7 @@ import {
 
 const API_VERSION_PREFIX = '/v1/'
 const HEALTH_PATH = '/health'
+const DEPLOYED_VERSIONS_PATH = '/api/deployed-versions'
 const HTTP_OK = 200
 const HTTP_NO_CONTENT = 204
 const HTTP_NOT_FOUND = 404
@@ -27,6 +29,7 @@ const CORS_HEADERS = {
 
 const RESPONSES = new Map<string, unknown>([
   [`GET ${HEALTH_PATH}`, HEALTH_RESPONSE],
+  [`GET ${DEPLOYED_VERSIONS_PATH}`, DEPLOYED_VERSIONS_RESPONSE],
   ['POST /v1/auth/login', LOGIN_RESPONSE],
   ['GET /v1/admin/users', USERS_LIST_RESPONSE],
   ['GET /v1/admin/items', ITEMS_LIST_RESPONSE],
@@ -44,7 +47,11 @@ export interface MockApi {
 }
 
 function isApiUrl(url: URL): boolean {
-  return url.pathname.startsWith(API_VERSION_PREFIX) || url.pathname === HEALTH_PATH
+  return (
+    url.pathname.startsWith(API_VERSION_PREFIX) ||
+    url.pathname === HEALTH_PATH ||
+    url.pathname === DEPLOYED_VERSIONS_PATH
+  )
 }
 
 export async function mockApi(page: Page): Promise<MockApi> {

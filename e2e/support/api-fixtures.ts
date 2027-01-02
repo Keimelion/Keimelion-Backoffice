@@ -22,6 +22,8 @@ export const HEALTH_RESPONSE: HealthGetResponseInput = {
   version: '0.0.0-e2e',
 }
 
+export const DEPLOYED_VERSIONS_RESPONSE = { web: '0.0.0-e2e', extension: '0.0.0-e2e' }
+
 export const ADMIN_CREDENTIALS = {
   email: 'admin@keimelion.app',
   password: 'Admin-password-1',

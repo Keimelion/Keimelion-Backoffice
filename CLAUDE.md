@@ -174,3 +174,5 @@ npm run test:e2e   # Playwright smoke specs (e2e/) against the built app; run `n
 ## Environment
 
 `NEXT_PUBLIC_API_URL` — base URL of the Keimelion API (e.g. `http://localhost:3000`). Required.
+
+`NEXT_PUBLIC_WEB_APP_URL` — web app linked from the sidebar, whose deployed version is shown there. Optional, defaults to `https://keimelion.app`.
