@@ -167,15 +167,15 @@ export function CategoriesTree({
     const siblingIds = siblings.map((sibling) => sibling.category.id)
     const categoryIds = moveSiblingToGap(siblingIds, category.id, gapIndex)
     if (categoryIds.every((id, index) => id === siblingIds[index])) return
+    const name = resolveCategoryName(category, locale)
     reorderMutation.mutate(
       { parentId: category.parentId, categoryIds },
       {
+        onSuccess: () => {
+          notifySuccess({ title: translate('categories.mutation.reordered_toast', { name }) })
+        },
         onError: () => {
-          notifyError({
-            title: translate('categories.mutation.reorder_error_toast', {
-              name: resolveCategoryName(category, locale),
-            }),
-          })
+          notifyError({ title: translate('categories.mutation.reorder_error_toast', { name }) })
         },
       },
     )

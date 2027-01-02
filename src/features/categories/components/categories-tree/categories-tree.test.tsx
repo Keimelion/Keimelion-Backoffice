@@ -93,6 +93,19 @@ describe('CategoriesTree reordering', () => {
     })
   })
 
+  it('confirms the new order once it is saved', async () => {
+    const user = userEvent.setup()
+    mock.onPut('/admin/categories/order').reply(HttpStatus.NO_CONTENT)
+    renderTree()
+
+    await user.click(await screen.findByRole('button', { name: 'Move Books down' }))
+
+    await waitFor(() => {
+      expect(toast.success).toHaveBeenCalledWith('Order updated: "Books" moved.', expect.anything())
+    })
+    expect(toast.error).not.toHaveBeenCalled()
+  })
+
   it('disables the buttons that lead nowhere', async () => {
     renderTree()
 
@@ -127,5 +140,6 @@ describe('CategoriesTree reordering', () => {
       expect(toast.error).toHaveBeenCalledOnce()
     })
     expect(readOrder()).toEqual(['Books', 'Novels', 'Games', 'Music'])
+    expect(toast.success).not.toHaveBeenCalled()
   })
 })

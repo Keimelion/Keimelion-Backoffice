@@ -53,6 +53,7 @@
   "categories.mutation.deleted_toast": "Category \"{name}\" deleted.",
   "categories.mutation.moved_toast": "Category \"{name}\" moved.",
   "categories.mutation.move_error_toast": "Could not move \"{name}\". Please try again.",
+  "categories.mutation.reordered_toast": "Order updated: \"{name}\" moved.",
   "categories.mutation.reorder_error_toast": "Could not reorder \"{name}\". The previous order is back.",
   "categories.forbidden.title": "Admins only",
   "categories.forbidden.description": "You need an admin role to manage the categories referential."

@@ -53,6 +53,7 @@
   "categories.mutation.deleted_toast": "Catégorie « {name} » supprimée.",
   "categories.mutation.moved_toast": "Catégorie « {name} » déplacée.",
   "categories.mutation.move_error_toast": "Impossible de déplacer « {name} ». Veuillez réessayer.",
+  "categories.mutation.reordered_toast": "Ordre mis à jour : « {name} » a été déplacée.",
   "categories.mutation.reorder_error_toast": "Impossible de changer l'ordre de « {name} ». L'ordre précédent est rétabli.",
   "categories.forbidden.title": "Réservé aux administrateurs",
   "categories.forbidden.description": "Vous devez disposer d'un rôle administrateur pour gérer le référentiel des catégories."
