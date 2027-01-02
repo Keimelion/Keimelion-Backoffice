@@ -11,6 +11,7 @@ const CATEGORY_FOOD = {
   translations: { en: 'Food', fr: 'Alimentation' },
   slug: 'food',
   depth: 0,
+  sortOrder: null,
   createdAt: new Date('2024-01-01T00:00:00.000Z'),
   updatedAt: new Date('2024-01-01T00:00:00.000Z'),
 }
@@ -21,6 +22,7 @@ const CATEGORY_DESSERTS = {
   translations: { en: 'Desserts', fr: 'Desserts' },
   slug: 'desserts',
   depth: 1,
+  sortOrder: null,
   createdAt: new Date('2024-01-01T00:00:00.000Z'),
   updatedAt: new Date('2024-01-01T00:00:00.000Z'),
 }
@@ -30,6 +32,7 @@ const CATEGORY_FASHION = {
   translations: { en: 'Fashion', fr: 'Mode' },
   slug: 'fashion',
   depth: 0,
+  sortOrder: null,
   createdAt: new Date('2024-01-01T00:00:00.000Z'),
   updatedAt: new Date('2024-01-01T00:00:00.000Z'),
 }

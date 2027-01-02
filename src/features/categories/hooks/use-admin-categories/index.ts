@@ -6,4 +6,5 @@ export {
   useCreateCategory,
   useUpdateCategory,
   useDeleteCategory,
+  useReorderCategories,
 } from './use-admin-categories'

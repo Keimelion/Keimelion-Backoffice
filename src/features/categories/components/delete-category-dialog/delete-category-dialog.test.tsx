@@ -25,6 +25,7 @@ const MOCK_CATEGORY = {
   translations: { fr: 'Électronique', en: 'Electronics' },
   slug: 'electronics',
   depth: 0,
+  sortOrder: null,
   createdAt: new Date('2024-01-01T00:00:00.000Z'),
   updatedAt: new Date('2024-01-01T00:00:00.000Z'),
 }

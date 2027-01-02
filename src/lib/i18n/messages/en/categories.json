@@ -6,7 +6,9 @@
   "categories.tree.search_placeholder": "Filter by name or slug…",
   "categories.tree.create_button": "New category",
   "categories.tree.add_child_label": "Add a child under {name}",
-  "categories.tree.drag_handle_label": "Drag {name} to a new parent",
+  "categories.tree.drag_handle_label": "Drag {name} to reorder it or change its parent",
+  "categories.tree.move_up_label": "Move {name} up",
+  "categories.tree.move_down_label": "Move {name} down",
   "categories.tree.expand_label": "Expand {name}",
   "categories.tree.collapse_label": "Collapse {name}",
   "categories.tree.empty": "No categories yet. Create one to get started.",
@@ -51,6 +53,7 @@
   "categories.mutation.deleted_toast": "Category \"{name}\" deleted.",
   "categories.mutation.moved_toast": "Category \"{name}\" moved.",
   "categories.mutation.move_error_toast": "Could not move \"{name}\". Please try again.",
+  "categories.mutation.reorder_error_toast": "Could not reorder \"{name}\". The previous order is back.",
   "categories.forbidden.title": "Admins only",
   "categories.forbidden.description": "You need an admin role to manage the categories referential."
 }

@@ -8,11 +8,14 @@ import {
   deleteCategory,
   fetchAdminCategory,
   listAdminCategories,
+  reorderCategories,
   updateCategory,
 } from '@/data-access/categories/categories.api'
 import { ITEMS_QUERY_KEY } from '@/data-access/items/items.api'
+import { applySiblingOrder } from '@/features/categories/lib/category-tree'
 import type {
   AdminCategoriesCreateRequestInput,
+  AdminCategoriesReorderRequestInput,
   AdminCategoriesUpdateRequestInput,
   AdminCategoryDetailParsed,
 } from '@keimelion/sdk/schemas'
@@ -78,6 +81,42 @@ export function useUpdateCategory(): UseMutationResult<
         queryClient.invalidateQueries({ queryKey: CATEGORIES_QUERY_KEY }),
         queryClient.invalidateQueries({ queryKey: buildAdminCategoryKey(variables.id) }),
       ])
+    },
+  })
+}
+
+interface ReorderCategoriesContext {
+  previousCategories: AdminCategoryDetailParsed[] | undefined
+}
+
+export function useReorderCategories(): UseMutationResult<
+  void,
+  Error,
+  AdminCategoriesReorderRequestInput,
+  ReorderCategoriesContext
+> {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: reorderCategories,
+    meta: { silent: true },
+    onMutate: async ({ categoryIds }) => {
+      await queryClient.cancelQueries({ queryKey: ADMIN_CATEGORIES_LIST_KEY })
+      const previousCategories =
+        queryClient.getQueryData<AdminCategoryDetailParsed[]>(ADMIN_CATEGORIES_LIST_KEY)
+      if (previousCategories !== undefined) {
+        queryClient.setQueryData<AdminCategoryDetailParsed[]>(
+          ADMIN_CATEGORIES_LIST_KEY,
+          applySiblingOrder(previousCategories, categoryIds),
+        )
+      }
+      return { previousCategories }
+    },
+    onError: (_error, _variables, context) => {
+      if (context?.previousCategories === undefined) return
+      queryClient.setQueryData(ADMIN_CATEGORIES_LIST_KEY, context.previousCategories)
+    },
+    onSettled: () => {
+      void queryClient.invalidateQueries({ queryKey: CATEGORIES_QUERY_KEY })
     },
   })
 }

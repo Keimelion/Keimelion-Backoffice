@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
+  applySiblingOrder,
   buildCategoryForest,
   buildParentPathLabel,
   collectAncestorIds,
@@ -8,6 +9,8 @@ import {
   countDescendants,
   evaluateDrop,
   getSubtreeMaxDepth,
+  moveSiblingToGap,
+  orderCategoriesTree,
   type CategoryNode,
 } from './category-tree'
 import type { AdminCategoryDetailParsed } from '@keimelion/sdk/schemas'
@@ -24,6 +27,7 @@ function makeCategory(
     translations: { en: name },
     slug: name.toLowerCase(),
     depth,
+    sortOrder: null,
     createdAt: new Date('2024-01-01T00:00:00.000Z'),
     updatedAt: new Date('2024-01-01T00:00:00.000Z'),
   }
@@ -254,5 +258,62 @@ describe('evaluateDrop', () => {
         categories: CATEGORIES,
       }),
     ).toEqual({ kind: 'valid' })
+  })
+})
+
+describe('sibling order', () => {
+  const phones = { ...CHILD_A, sortOrder: 1 }
+  const laptops = { ...CHILD_B, sortOrder: 0 }
+  const audio = makeCategory('child-c', 'root', 'Audio', 1)
+  const cameras = makeCategory('child-d', 'root', 'Cameras', 1)
+  const categories = [cameras, phones, audio, GRANDCHILD, laptops, ROOT]
+
+  it('puts ordered siblings first in the tree, then the others by name', () => {
+    const [root] = buildCategoryForest(categories, 'en')
+    expect(root?.children.map(({ category }) => category.id)).toEqual([
+      'child-b',
+      'child-a',
+      'child-c',
+      'child-d',
+    ])
+  })
+
+  it('follows the same order in the flat list used by the pickers', () => {
+    expect(orderCategoriesTree(categories, 'en').map(({ id }) => id)).toEqual([
+      'root',
+      'child-b',
+      'child-a',
+      'grandchild',
+      'child-c',
+      'child-d',
+    ])
+  })
+})
+
+describe('moveSiblingToGap', () => {
+  const siblingIds = ['a', 'b', 'c', 'd']
+
+  it.each([
+    ['to the start', 'c', 0, ['c', 'a', 'b', 'd']],
+    ['to the end', 'b', 4, ['a', 'c', 'd', 'b']],
+    ['one step up', 'c', 1, ['a', 'c', 'b', 'd']],
+    ['one step down', 'b', 3, ['a', 'c', 'b', 'd']],
+    ['to the gap above itself', 'b', 1, siblingIds],
+    ['to the gap below itself', 'b', 2, siblingIds],
+  ])('moves a sibling %s', (_label, categoryId, gapIndex, expected) => {
+    expect(moveSiblingToGap(siblingIds, categoryId, gapIndex)).toEqual(expected)
+  })
+})
+
+describe('applySiblingOrder', () => {
+  it('sets the position of the listed categories only', () => {
+    const ordered = applySiblingOrder(CATEGORIES, ['child-b', 'child-a'])
+    expect(ordered.map(({ id, sortOrder }) => [id, sortOrder])).toEqual([
+      ['root', null],
+      ['child-a', 1],
+      ['child-b', 0],
+      ['grandchild', null],
+      ['unrelated', null],
+    ])
   })
 })

@@ -3,7 +3,7 @@ import { vi } from 'vitest'
 const API_VERSION_PREFIX = '/v1'
 const TEST_ORIGIN = 'http://localhost'
 
-type HttpMethodName = 'get' | 'post' | 'patch' | 'delete'
+type HttpMethodName = 'get' | 'post' | 'patch' | 'put' | 'delete'
 
 export interface ApiMockRequest {
   url: string
@@ -30,6 +30,7 @@ export interface ApiMock {
   onGet: (path: string) => ApiMockRouteBuilder
   onPost: (path: string) => ApiMockRouteBuilder
   onPatch: (path: string) => ApiMockRouteBuilder
+  onPut: (path: string) => ApiMockRouteBuilder
   onDelete: (path: string) => ApiMockRouteBuilder
   history: Record<HttpMethodName, ApiMockRequest[]>
   restore: () => void
@@ -41,6 +42,7 @@ export function createApiMock(): ApiMock {
     get: [],
     post: [],
     patch: [],
+    put: [],
     delete: [],
   }
 
@@ -88,6 +90,7 @@ export function createApiMock(): ApiMock {
     onGet: (path) => buildRoute('get', path),
     onPost: (path) => buildRoute('post', path),
     onPatch: (path) => buildRoute('patch', path),
+    onPut: (path) => buildRoute('put', path),
     onDelete: (path) => buildRoute('delete', path),
     history,
     restore: () => {

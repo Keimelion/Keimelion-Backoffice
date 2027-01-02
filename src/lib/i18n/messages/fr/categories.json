@@ -6,7 +6,9 @@
   "categories.tree.search_placeholder": "Filtrer par nom ou slug…",
   "categories.tree.create_button": "Nouvelle catégorie",
   "categories.tree.add_child_label": "Ajouter une sous-catégorie sous {name}",
-  "categories.tree.drag_handle_label": "Déplacer {name} sous un autre parent",
+  "categories.tree.drag_handle_label": "Glisser {name} pour changer son ordre ou son parent",
+  "categories.tree.move_up_label": "Monter {name}",
+  "categories.tree.move_down_label": "Descendre {name}",
   "categories.tree.expand_label": "Déplier {name}",
   "categories.tree.collapse_label": "Replier {name}",
   "categories.tree.empty": "Aucune catégorie pour le moment. Créez-en une pour commencer.",
@@ -51,6 +53,7 @@
   "categories.mutation.deleted_toast": "Catégorie « {name} » supprimée.",
   "categories.mutation.moved_toast": "Catégorie « {name} » déplacée.",
   "categories.mutation.move_error_toast": "Impossible de déplacer « {name} ». Veuillez réessayer.",
+  "categories.mutation.reorder_error_toast": "Impossible de changer l'ordre de « {name} ». L'ordre précédent est rétabli.",
   "categories.forbidden.title": "Réservé aux administrateurs",
   "categories.forbidden.description": "Vous devez disposer d'un rôle administrateur pour gérer le référentiel des catégories."
 }
