@@ -66,6 +66,8 @@ const ADMIN_USER = {
   lastActiveAt: null,
   createdAt: new Date('2024-01-01T00:00:00.000Z'),
   updatedAt: new Date('2024-01-01T00:00:00.000Z'),
+  hasPassword: true,
+  linkedProviders: [],
 }
 
 function renderLoginForm(): void {

@@ -139,9 +139,7 @@ export function orderCategoriesTree(
     byParent.set(category.parentId, bucket)
   }
   for (const bucket of byParent.values()) {
-    bucket.sort((a, b) =>
-      resolveCategoryName(a, locale).localeCompare(resolveCategoryName(b, locale)),
-    )
+    bucket.sort((a, b) => compareSiblings(a, b, locale))
   }
   const ordered: AdminCategoryDetailParsed[] = []
   const walk = (parentId: string | null): void => {
@@ -178,17 +176,48 @@ export function buildCategoryForest(
     }
     parentNode.children.push(node)
   }
-  sortForestAlphabetically(roots, locale)
+  sortForest(roots, locale)
   return roots
 }
 
-function sortForestAlphabetically(nodes: CategoryNode[], locale: Locale): void {
-  nodes.sort((a, b) =>
-    resolveCategoryName(a.category, locale).localeCompare(resolveCategoryName(b.category, locale)),
-  )
+function sortForest(nodes: CategoryNode[], locale: Locale): void {
+  nodes.sort((a, b) => compareSiblings(a.category, b.category, locale))
   for (const node of nodes) {
-    sortForestAlphabetically(node.children, locale)
+    sortForest(node.children, locale)
   }
+}
+
+function compareSiblings(
+  a: AdminCategoryDetailParsed,
+  b: AdminCategoryDetailParsed,
+  locale: Locale,
+): number {
+  const rankA = a.sortOrder ?? Number.MAX_SAFE_INTEGER
+  const rankB = b.sortOrder ?? Number.MAX_SAFE_INTEGER
+  if (rankA !== rankB) return rankA - rankB
+  return resolveCategoryName(a, locale).localeCompare(resolveCategoryName(b, locale))
+}
+
+export function moveSiblingToGap(
+  siblingIds: readonly string[],
+  categoryId: string,
+  gapIndex: number,
+): string[] {
+  const beforeGap = siblingIds.slice(0, gapIndex).filter((id) => id !== categoryId)
+  const afterGap = siblingIds.slice(gapIndex).filter((id) => id !== categoryId)
+  return [...beforeGap, categoryId, ...afterGap]
+}
+
+export function applySiblingOrder(
+  categories: readonly AdminCategoryDetailParsed[],
+  orderedIds: readonly string[],
+): AdminCategoryDetailParsed[] {
+  const positionById = new Map(orderedIds.map((id, position) => [id, position]))
+  return categories.map((category) => {
+    const position = positionById.get(category.id)
+    if (position === undefined) return category
+    return { ...category, sortOrder: position }
+  })
 }
 
 export function getSubtreeMaxDepth(node: CategoryNode): number {

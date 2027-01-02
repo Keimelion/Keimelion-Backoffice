@@ -62,7 +62,7 @@ const OWNER_USER = {
 export const LOGIN_RESPONSE: LoginResponseInput = {
   accessToken: 'e2e-access-token',
   refreshToken: 'e2e-refresh-token',
-  user: ADMIN_USER,
+  user: { ...ADMIN_USER, hasPassword: true, linkedProviders: [] },
 }
 
 const ADMIN_ONLY_FIELDS = {

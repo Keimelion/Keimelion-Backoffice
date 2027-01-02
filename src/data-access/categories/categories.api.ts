@@ -1,5 +1,6 @@
 import type {
   AdminCategoriesCreateRequestInput,
+  AdminCategoriesReorderRequestInput,
   AdminCategoriesUpdateRequestInput,
   AdminCategoryDetailParsed,
 } from '@keimelion/sdk/schemas'
@@ -30,6 +31,10 @@ export async function updateCategory(
 ): Promise<AdminCategoryDetailParsed> {
   const { category } = await apiClient.admin.categories.update(id, input)
   return category
+}
+
+export async function reorderCategories(input: AdminCategoriesReorderRequestInput): Promise<void> {
+  await apiClient.admin.categories.reorder(input)
 }
 
 export async function deleteCategory(id: string): Promise<void> {

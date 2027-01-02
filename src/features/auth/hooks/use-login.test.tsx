@@ -20,7 +20,7 @@ vi.mock('@/lib/query-client', async () => {
 import { login } from '@/data-access/auth/login'
 import { ApiError } from '@keimelion/sdk/client'
 
-const ADMIN_USER = {
+const STORED_ADMIN_USER = {
   id: 'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee',
   email: 'admin@keimelion.app',
   username: 'admin',
@@ -40,6 +40,8 @@ const ADMIN_USER = {
   createdAt: new Date('2024-01-01T00:00:00.000Z'),
   updatedAt: new Date('2024-01-01T00:00:00.000Z'),
 }
+
+const ADMIN_USER = { ...STORED_ADMIN_USER, hasPassword: true, linkedProviders: [] }
 
 const STANDARD_USER = { ...ADMIN_USER, role: 'user' as const }
 
@@ -65,7 +67,7 @@ describe('useLogin', () => {
 
     expect(getAccessToken()).toBe('tok-abc')
     expect(getRefreshToken()).toBe('refresh-xyz')
-    expect(getStoredUser()).toEqual(ADMIN_USER)
+    expect(getStoredUser()).toEqual(STORED_ADMIN_USER)
   })
 
   it('does NOT persist token when role is user', async () => {

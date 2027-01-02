@@ -13,6 +13,8 @@ import {
   type DragStartEvent,
 } from '@dnd-kit/core'
 import {
+  ArrowDown,
+  ArrowUp,
   ChevronDown,
   ChevronRight,
   CornerDownLeft,
@@ -35,11 +37,20 @@ import {
   computeDropDisabledReason,
   evaluateDrop,
   getSubtreeMaxDepth,
+  moveSiblingToGap,
   type CategoryNode,
   type DropInvalidReason,
 } from '@/features/categories/lib/category-tree'
 import { resolveCategoryName } from '@/features/categories/lib/resolve-category-name'
-import { useUpdateCategory } from '@/features/categories/hooks/use-admin-categories'
+import {
+  useReorderCategories,
+  useUpdateCategory,
+} from '@/features/categories/hooks/use-admin-categories'
+import {
+  preferGapUnderPointer,
+  readGapIndex,
+  SiblingDropGap,
+} from '@/features/categories/components/categories-tree/sibling-drop-gap'
 import { MoveCategoryDialog } from '@/features/categories/components/move-category-dialog'
 import { useLocaleStore } from '@/lib/i18n/locale-store'
 import { translate } from '@/lib/i18n/translate'
@@ -84,6 +95,7 @@ export function CategoriesTree({
     useSensor(PointerSensor, { activationConstraint: { distance: DRAG_ACTIVATION_DISTANCE_PX } }),
   )
   const updateMutation = useUpdateCategory()
+  const reorderMutation = useReorderCategories()
 
   const [searchQuery, setSearchQuery] = useState<string>('')
   const [expandedIds, setExpandedIds] = useState<Set<string>>(() => new Set())
@@ -148,6 +160,27 @@ export function CategoriesTree({
   }, [activeNode, categories])
   const activeSubtreeMaxDepth = activeNode === null ? 0 : getSubtreeMaxDepth(activeNode)
 
+  function moveToGap(category: AdminCategoryDetailParsed, gapIndex: number): void {
+    if (isSearching || reorderMutation.isPending || updateMutation.isPending) return
+    const siblings =
+      category.parentId === null ? forest : (nodeById.get(category.parentId)?.children ?? [])
+    const siblingIds = siblings.map((sibling) => sibling.category.id)
+    const categoryIds = moveSiblingToGap(siblingIds, category.id, gapIndex)
+    if (categoryIds.every((id, index) => id === siblingIds[index])) return
+    const name = resolveCategoryName(category, locale)
+    reorderMutation.mutate(
+      { parentId: category.parentId, categoryIds },
+      {
+        onSuccess: () => {
+          notifySuccess({ title: translate('categories.mutation.reordered_toast', { name }) })
+        },
+        onError: () => {
+          notifyError({ title: translate('categories.mutation.reorder_error_toast', { name }) })
+        },
+      },
+    )
+  }
+
   function handleDragStart(event: DragStartEvent): void {
     setActiveDragId(String(event.active.id))
   }
@@ -159,11 +192,17 @@ export function CategoriesTree({
   function handleDragEnd(event: DragEndEvent): void {
     const activeId = String(event.active.id)
     setActiveDragId(null)
-    const overId = event.over === null ? null : String(event.over.id)
-    if (overId === null) return
+    if (event.over === null) return
 
     const dragged = nodeById.get(activeId)
     if (dragged === undefined) return
+    const gapIndex = readGapIndex(event.over)
+    if (gapIndex !== null) {
+      moveToGap(dragged.category, gapIndex)
+      return
+    }
+
+    const overId = String(event.over.id)
     const newParentId = overId === ROOT_DROP_ID ? null : overId
     if (newParentId === dragged.category.parentId) return
 
@@ -250,6 +289,7 @@ export function CategoriesTree({
 
       <DndContext
         sensors={sensors}
+        collisionDetection={preferGapUnderPointer}
         onDragStart={handleDragStart}
         onDragCancel={handleDragCancel}
         onDragEnd={handleDragEnd}
@@ -263,14 +303,17 @@ export function CategoriesTree({
                 key={node.category.id}
                 node={node}
                 depth={0}
-                isLastChild={index === forest.length - 1}
+                siblingIndex={index}
+                siblingCount={forest.length}
                 expandedIds={effectiveExpandedIds}
                 onToggleExpand={toggleExpanded}
                 matchVisibleIds={matchVisibleIds}
                 activeDragId={activeDragId}
+                activeParentId={activeNode?.category.parentId ?? null}
                 activeDescendantIds={activeDescendantIds}
                 activeSubtreeMaxDepth={activeSubtreeMaxDepth}
                 activeOriginalDepth={activeNode?.category.depth ?? 0}
+                onMoveToGap={moveToGap}
                 onAddChild={onAddChild}
                 onEditCategory={onEditCategory}
                 onDeleteCategory={onDeleteCategory}
@@ -369,14 +412,17 @@ function computeMatchVisibleIds(
 interface TreeNodeProps {
   node: CategoryNode
   depth: number
-  isLastChild: boolean
+  siblingIndex: number
+  siblingCount: number
   expandedIds: ReadonlySet<string>
   onToggleExpand: (id: string) => void
   matchVisibleIds: ReadonlySet<string> | null
   activeDragId: string | null
+  activeParentId: string | null
   activeDescendantIds: ReadonlySet<string>
   activeSubtreeMaxDepth: number
   activeOriginalDepth: number
+  onMoveToGap: (category: AdminCategoryDetailParsed, gapIndex: number) => void
   onAddChild: (parentId: string) => void
   onEditCategory: (category: AdminCategoryDetailParsed) => void
   onDeleteCategory: (category: AdminCategoryDetailParsed) => void
@@ -386,14 +432,17 @@ interface TreeNodeProps {
 function TreeNode({
   node,
   depth,
-  isLastChild,
+  siblingIndex,
+  siblingCount,
   expandedIds,
   onToggleExpand,
   matchVisibleIds,
   activeDragId,
+  activeParentId,
   activeDescendantIds,
   activeSubtreeMaxDepth,
   activeOriginalDepth,
+  onMoveToGap,
   onAddChild,
   onEditCategory,
   onDeleteCategory,
@@ -403,13 +452,15 @@ function TreeNode({
   const locale = useLocaleStore((state) => state.locale)
   const { category } = node
 
-  if (matchVisibleIds !== null && !matchVisibleIds.has(category.id)) return null
-
   const resolvedName = resolveCategoryName(category, locale)
   const isExpanded = expandedIds.has(category.id)
   const hasChildren = node.children.length > 0
   const canAddChild = category.depth < CATEGORY_MAX_ALLOWED_DEPTH
   const isDraggedSelf = activeDragId === category.id
+  const isLastChild = siblingIndex === siblingCount - 1
+  const isReorderDisabled = isMutating || matchVisibleIds !== null
+  const showDropGaps =
+    activeDragId !== null && activeParentId === category.parentId && !isReorderDisabled
 
   const dropDisabledReason = computeDropDisabledReason({
     nodeId: category.id,
@@ -427,6 +478,8 @@ function TreeNode({
 
   const { attributes, listeners, setNodeRef: setDraggableRef } = useDraggable({ id: category.id })
 
+  if (matchVisibleIds !== null && !matchVisibleIds.has(category.id)) return null
+
   const showDropHighlight = isOver && dropDisabledReason === null
 
   return (
@@ -441,6 +494,10 @@ function TreeNode({
         'after:absolute after:left-[11px] after:top-[19px] after:h-px after:w-[13px] after:bg-border',
       )}
     >
+      {showDropGaps ? <SiblingDropGap gapIndex={siblingIndex} edge="top" /> : null}
+      {showDropGaps && isLastChild ? (
+        <SiblingDropGap gapIndex={siblingCount} edge="bottom" />
+      ) : null}
       <div
         ref={setDroppableRef}
         className={cn(
@@ -493,6 +550,24 @@ function TreeNode({
           <span className="truncate font-mono text-xs text-muted-foreground">{category.slug}</span>
 
           <div className="ml-2 flex items-center gap-0.5 opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100">
+            <IconButton
+              label={t('categories.tree.move_up_label', { name: resolvedName })}
+              onClick={() => {
+                onMoveToGap(category, siblingIndex - 1)
+              }}
+              disabled={isReorderDisabled || siblingIndex === 0}
+            >
+              <ArrowUp />
+            </IconButton>
+            <IconButton
+              label={t('categories.tree.move_down_label', { name: resolvedName })}
+              onClick={() => {
+                onMoveToGap(category, siblingIndex + 2)
+              }}
+              disabled={isReorderDisabled || isLastChild}
+            >
+              <ArrowDown />
+            </IconButton>
             {canAddChild ? (
               <IconButton
                 label={t('categories.tree.add_child_label', { name: resolvedName })}
@@ -536,14 +611,17 @@ function TreeNode({
               key={child.category.id}
               node={child}
               depth={depth + 1}
-              isLastChild={index === node.children.length - 1}
+              siblingIndex={index}
+              siblingCount={node.children.length}
               expandedIds={expandedIds}
               onToggleExpand={onToggleExpand}
               matchVisibleIds={matchVisibleIds}
               activeDragId={activeDragId}
+              activeParentId={activeParentId}
               activeDescendantIds={activeDescendantIds}
               activeSubtreeMaxDepth={activeSubtreeMaxDepth}
               activeOriginalDepth={activeOriginalDepth}
+              onMoveToGap={onMoveToGap}
               onAddChild={onAddChild}
               onEditCategory={onEditCategory}
               onDeleteCategory={onDeleteCategory}

@@ -6,6 +6,7 @@ import {
   deleteCategory,
   fetchAdminCategory,
   listAdminCategories,
+  reorderCategories,
   updateCategory,
 } from './categories.api'
 import { ApiError } from '@keimelion/sdk/client'
@@ -19,6 +20,7 @@ const MOCK_CATEGORY = {
   translations: { fr: 'Électronique', en: 'Electronics' },
   slug: 'electronics',
   depth: 0,
+  sortOrder: null,
   createdAt: '2024-01-01T00:00:00.000Z',
   updatedAt: '2024-01-01T00:00:00.000Z',
 }
@@ -163,6 +165,33 @@ describe('updateCategory', () => {
     })
     await expect(
       updateCategory(MOCK_CATEGORY.id, { parentId: MOCK_OTHER_ID }),
+    ).rejects.toBeInstanceOf(ApiError)
+  })
+})
+
+describe('reorderCategories', () => {
+  let mock: ApiMock
+
+  beforeEach(() => {
+    mock = createApiMock()
+  })
+
+  it('puts the parent and every sibling id in order', async () => {
+    const input = { parentId: null, categoryIds: [MOCK_OTHER_ID, MOCK_PARENT_ID] }
+    mock.onPut('/admin/categories/order').reply((config) => {
+      expect(JSON.parse(config.data as string)).toEqual(input)
+      return [HttpStatus.NO_CONTENT]
+    })
+    await expect(reorderCategories(input)).resolves.toBeUndefined()
+  })
+
+  it('throws ApiError when the siblings changed in the meantime', async () => {
+    mock.onPut('/admin/categories/order').reply(HttpStatus.CONFLICT, {
+      code: 'CATEGORIES_ORDER_MISMATCH',
+      message: 'Mismatch',
+    })
+    await expect(
+      reorderCategories({ parentId: null, categoryIds: [MOCK_PARENT_ID] }),
     ).rejects.toBeInstanceOf(ApiError)
   })
 })

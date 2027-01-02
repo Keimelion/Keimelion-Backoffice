@@ -22,6 +22,8 @@ const MOCK_USER = {
   lastActiveAt: null,
   createdAt: '2024-01-01T00:00:00.000Z',
   updatedAt: '2024-01-01T00:00:00.000Z',
+  hasPassword: true,
+  linkedProviders: [],
 }
 
 describe('updateMe', () => {
