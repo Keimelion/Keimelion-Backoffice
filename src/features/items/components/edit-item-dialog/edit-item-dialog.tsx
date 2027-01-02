@@ -124,6 +124,7 @@ export function EditItemDialog({
       onOpenChange={onOpenChange}
       title={t('items.admin.edit_dialog_title')}
       isFormDirty={isFormDirty}
+      size="wide"
     >
       <div className="flex flex-col gap-4">
         <ItemForm

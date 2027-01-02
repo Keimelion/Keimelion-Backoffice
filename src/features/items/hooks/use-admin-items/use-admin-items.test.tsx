@@ -1,5 +1,6 @@
 import { renderHook, waitFor } from '@testing-library/react'
 import { describe, expect, it, vi, beforeEach } from 'vitest'
+import { useAdminTags } from '@/features/tags/hooks/use-admin-tags'
 import { createQueryClientWrapper } from '@/test/test-utils'
 import {
   buildAdminItemsKey,
@@ -18,11 +19,17 @@ vi.mock('@/data-access/items/items.api', () => ({
   deleteItem: vi.fn(),
 }))
 
+vi.mock('@/data-access/tags/tags.api', () => ({
+  TAGS_QUERY_KEY: ['tags'] as const,
+  listAdminTags: vi.fn(),
+}))
+
 vi.mock('sonner', () => ({
   toast: { error: vi.fn(), success: vi.fn(), info: vi.fn(), warning: vi.fn() },
 }))
 
 import { createItem, deleteItem, listAdminItems, updateItem } from '@/data-access/items/items.api'
+import { listAdminTags } from '@/data-access/tags/tags.api'
 
 const MOCK_ITEM = {
   id: 'item-1',
@@ -43,6 +50,11 @@ const MOCK_ITEM = {
 const MOCK_RESPONSE = {
   items: [MOCK_ITEM],
   pagination: { page: 1, limit: 20, total: 1, totalPages: 1 },
+}
+
+const MOCK_TAGS_RESPONSE = {
+  items: [],
+  pagination: { page: 1, limit: 100, total: 0, totalPages: 0 },
 }
 
 beforeEach(() => {
@@ -111,6 +123,25 @@ describe('useCreateItem', () => {
     })
     expect(createItem).toHaveBeenCalled()
   })
+
+  it('refetches the tags so a newly created tag is listed', async () => {
+    vi.mocked(listAdminTags).mockResolvedValue(MOCK_TAGS_RESPONSE)
+    vi.mocked(createItem).mockResolvedValue(MOCK_ITEM)
+    const { result } = renderHook(
+      () => ({ tags: useAdminTags({ page: 1, limit: 100 }), mutation: useCreateItem() }),
+      { wrapper: createQueryClientWrapper() },
+    )
+    await waitFor(() => {
+      expect(result.current.tags.isSuccess).toBe(true)
+    })
+    result.current.mutation.mutate({
+      input: { name: 'New', description: null, sources: [], tags: ['brand-new'] },
+      image: null,
+    })
+    await waitFor(() => {
+      expect(listAdminTags).toHaveBeenCalledTimes(2)
+    })
+  })
 })
 
 describe('useUpdateItem', () => {
@@ -126,6 +157,22 @@ describe('useUpdateItem', () => {
     expect(updateItem).toHaveBeenCalled()
     expect(vi.mocked(updateItem).mock.calls[0]?.[0]).toBe('item-1')
     expect(vi.mocked(updateItem).mock.calls[0]?.[1]).toEqual({ name: 'Renamed' })
+  })
+
+  it('refetches the tags so a newly created tag is listed', async () => {
+    vi.mocked(listAdminTags).mockResolvedValue(MOCK_TAGS_RESPONSE)
+    vi.mocked(updateItem).mockResolvedValue(MOCK_ITEM)
+    const { result } = renderHook(
+      () => ({ tags: useAdminTags({ page: 1, limit: 100 }), mutation: useUpdateItem() }),
+      { wrapper: createQueryClientWrapper() },
+    )
+    await waitFor(() => {
+      expect(result.current.tags.isSuccess).toBe(true)
+    })
+    result.current.mutation.mutate({ id: 'item-1', input: { tags: ['brand-new'] }, image: null })
+    await waitFor(() => {
+      expect(listAdminTags).toHaveBeenCalledTimes(2)
+    })
   })
 })
 
